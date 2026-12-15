@@ -18,6 +18,7 @@ ENV PLAYWRIGHT_BROWSERS_PATH=/ms-playwright
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     ca-certificates \
+    dos2unix \
     && rm -rf /var/lib/apt/lists/*
 
 COPY --from=deps /app/node_modules ./node_modules
@@ -35,7 +36,8 @@ COPY scripts ./scripts
 
 RUN npx playwright install chromium --with-deps
 
-RUN chmod +x /app/scripts/docker-entrypoint.sh
+RUN dos2unix /app/scripts/docker-entrypoint.sh /app/scripts/linux-ci-verify.sh \
+    && chmod +x /app/scripts/docker-entrypoint.sh /app/scripts/linux-ci-verify.sh
 
 RUN mkdir -p /data
 ENV DATABASE_PATH=/data/monday-brief.db

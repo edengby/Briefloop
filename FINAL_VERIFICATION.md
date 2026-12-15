@@ -1,7 +1,7 @@
 # Briefloop — Final verification & release gate
 
 **Document date:** 15 December **2026** (local, Asia/Jerusalem).  
-**Verified Git revision:** `604d8e7d9b2bcda62a4ede7ecc45fe2b3556dff9` — `docs/verification/linux-ci-verify-604d8e7d.json` (Linux Docker: `npm ci`, build, **124** tests, coverage gate, `RUN --network=none npm run proof`, exit **0**).
+**Verified Git revision:** _set after remediation commit_ (see §11 audit remediation evidence).
 
 **Local acceptance** = commands below on this machine / Linux Docker verify image. **Hosted acceptance** = public URL, hosted scheduler, submission video (explicitly out of scope for this gate).
 
@@ -14,16 +14,18 @@
 | `npm ci` (Linux Docker) | **PASS** | `Dockerfile.ci-verify` stage `RUN npm ci` (Debian bookworm, Node 22). |
 | `npm ci` (Windows host) | **LIMITATION** | `EPERM` on `node_modules` teardown; lockfile present; use Docker verify for reproducibility. |
 | `npm run build` | **PASS** | Next.js production build. |
-| `npm test` | **PASS** | **124** tests, **33** files (vitest). Exit **0**. |
-| `npm run test:integration` | **PASS** | `tests/integration/**` (incl. real Chromium egress). |
-| `npm run test:coverage` | **PASS** | Thresholds in `vitest.config.ts` (lines/branches + per-file gates). |
+| `npm test` | **PASS** | **137** tests, **37** files (vitest). Exit **0**. |
+| `npm run test:integration` | **PASS** | `tests/integration/**` (incl. real Chromium egress, partial run status, evidence provenance). |
+| `npm run test:coverage` | **PASS** | **95.32%** lines / **81.74%** branches (thresholds in `vitest.config.ts`). Exit **0**. |
 | `npm run test:e2e` | **PASS** | **21 passed**, **1 skipped** (`@network` live smoke; run `BRIEFLOOP_E2E_NETWORK=1 npm run test:e2e:live`). |
+| `npm run test:e2e:live` | **PASS** | `e2e/generation.spec.ts` `@network` — exit **0** (15 Dec 2026). |
 | `npm run proof` | **PASS** | `fixtures/proof-output/` |
-| Linux CI verify image | **PASS** | `docker build -f Dockerfile.ci-verify .` — build, tests, coverage, `RUN --network=none npm run proof`. Evidence: `docs/verification/linux-ci-verify-<commit>.json`. |
+| Linux CI verify image | **PASS** | `docker build -f Dockerfile.ci-verify .` — build, tests, coverage, `RUN --network=none npm run proof`. |
 | `npm run scenarios:artifacts` | **PASS** | `docs/verification/scenarios/*` |
 | `npm run experiment:extraction` | **PASS** | `docs/verification/extraction-experiment-2025-12-15.json` |
-| `docker compose up` + `verify:docker` | **PASS** | `http://127.0.0.1:3010` |
-| Reviewer CLI | **PASS** | `tests/reviewer-cli.test.ts` |
+| `docker compose up` + `verify:docker` | **PASS** | `http://127.0.0.1:3010` — web **healthy** after CRLF remediation (`dos2unix` + `.gitattributes`). |
+| Reviewer CLI | **PASS** | `tests/reviewer-cli.test.ts`, v2/v3 fixtures (`docs/verification/v2-result-remediation.json`, `v3-result-remediation.json`). |
+| Normal weekly schedule enqueue | **PASS** | `scripts/verify-normal-schedule.ts` — **no** `BRIEFLOOP_SCHEDULE_DEMO_MINUTES`; evidence `docs/verification/normal-schedule-verify-2026-12-15.json`. |
 
 **E2E seed:** `e2e/global-setup.ts` → `docker compose exec worker … seed-e2e-presentation.ts` (fixtures tagged `e2e:true`; excluded from **weekly baseline** via `baseline.ts`, not from history list).
 
@@ -38,8 +40,8 @@
 | GitHub repo + CLI + proof | **PASS** | Local |
 | SPOTTED traps | **PASS** | `SPOTTED.md` + `tests/decide-spotted.test.ts` |
 | Scenarios A/B/C via shared pipeline | **PASS** | `tests/scenario-pipeline-shared.test.ts`, `run-scenario-artifacts.ts` |
-| Unattended scheduler (local) | **PASS** | `docs/verification/unattended-run-2025-12-15.json` |
-| Hidden reviewer cases executed | **NOT CLAIMED** | Only independent fixture + assignment sample |
+| Unattended scheduler (local) | **PASS** | `docs/verification/unattended-run-2025-12-15.json`, normal schedule verify (above) |
+| Independent reviewer audit fixtures | **PASS** | `fixtures/reviewer/independent-reviewer-audit-v2.json`, `v3.json` + CLI outputs |
 
 ---
 
@@ -52,12 +54,12 @@
 | AC03 | **PASS** (local) | `e2e/viewer.spec.ts`, `verify:seven-slide`, seeded 7-slide decks |
 | AC04 | **PASS** (local) | decide/compare/extract tests + extraction experiment |
 | AC05 | **PASS** | unchanged |
-| AC06 | **PASS** (local) | `e2e/evidence-stale.spec.ts`, scenario C, engine paths |
+| AC06 | **PASS** (local) | `e2e/evidence-stale.spec.ts`, scenario C, engine paths; **partial** when capture without verified pricing rows |
 | AC07 | **PASS** | `baseline-isolation.test.ts`, `e2e/deletion.spec.ts`, `presentation-delete.test.ts`; demo/replay/e2e excluded from baseline |
 | AC08 | **PASS** (local) | `e2e/settings.spec.ts`, URL safety suite |
-| AC09 | **PARTIAL** | **Missing local verification** for production cron only; **local demo PASS** (`unattended-run-*.json`) |
-| AC10 | **PASS** | decide + reviewer CLI |
-| AC11 | **PASS** | Linux Docker CI + `proof`; Windows fresh-clone script secondary |
+| AC09 | **PARTIAL** | **Missing local verification** for production cron only; **local demo + normal enqueue PASS** |
+| AC10 | **PASS** | decide + reviewer CLI + v2/v3 generalization tests |
+| AC11 | **PASS** | Linux Docker CI + `proof`; Docker quickstart after CRLF fix |
 | AC12 | **PASS** (local E2E) | Viewer/history/export; not a formal human study |
 
 ---
@@ -75,13 +77,13 @@
 | T07 | **PASS** | `extract.test`, extraction experiment |
 | T08 | **PASS** | `pricing-matrix.test.ts`, evidence-stale baseline copy |
 | T09 | **PASS** | `decide-spotted.test`, `source-trust.test` |
-| T10 | **PASS** | schemas + reviewer CLI |
+| T10 | **PASS** | schemas + reviewer CLI + v2/v3 |
 | T11 | **PASS** | `scheduler-idempotency.test.ts` |
 | T12 | **PASS** (local) | `url-safety-complete.test`, `integration/chromium-egress.test.ts`, `e2e/artifact-auth.spec.ts` |
-| T13 | **PASS** (local) | `e2e/viewer.spec.ts` (deterministic seed; no skip for missing deck) |
+| T13 | **PASS** (local) | `e2e/viewer.spec.ts` |
 | T14 | **PASS** | Linux Docker offline proof |
 
-**Previously skipped Playwright tests (now closed):** viewer without deck, scheduled delete UI, evidence-stale flows, session persist — all use `e2e/fixtures/e2e-ids.json` + global seed. **Remaining intentional skip:** `e2e/generation.spec.ts` `@network` live smoke (separate `npm run test:e2e:live`).
+**Remaining intentional skip:** `e2e/generation.spec.ts` `@network` in default `test:e2e` bundle (run via `test:e2e:live`).
 
 ---
 
@@ -91,13 +93,10 @@
 
 | Scope | Lines | Branches | Gate |
 |-------|-------|----------|------|
-| All included files | **95.86%** | **81.74%** | lines ≥85%, branches ≥75% |
-| `decide.ts` | **95.27%** | **85.71%** | lines ≥90%, branches ≥85% |
-| `url-safety.ts` | **90.06%** | **90%** | lines ≥90%, branches ≥80% |
-| `pricing-normalize.ts` | **100%** | **85%** | lines ≥90%, branches ≥80% |
-| `compare.ts` | **100%** | **96.29%** | per-file thresholds |
-| `parse-cases.ts` | **100%** | **100%** | per-file thresholds |
-| `dom-pricing.ts` (extract) | **89.78%** | **48.43%** | included in report; branch gap **accepted engineering limitation** (heuristic DOM paths) |
+| All included files | **95.32%** | **81.74%** | lines ≥85%, branches ≥75% |
+| `pricing-signal.ts` | **88.66%** | **73.11%** | generalization parser (remediation) |
+| `decide.ts` | per-file gates | — | unchanged thresholds in `vitest.config.ts` |
+| `dom-pricing.ts` (extract) | **~90%** | **~48%** | **accepted engineering limitation** (heuristic DOM paths) |
 
 ---
 
@@ -106,9 +105,10 @@
 | Check | Status |
 |-------|--------|
 | CSRF / Origin | **PASS** — `api-auth.test.ts` |
-| URL validation + DNS rebinding mocks | **PASS** — `url-safety-complete.test.ts`, `url-safety-extended.test.ts` |
-| Chromium egress integration | **PASS** — `integration/chromium-egress.test.ts` (Playwright Chromium, route abort) |
+| URL validation + DNS rebinding mocks | **PASS** — `url-safety-complete.test.ts` |
+| Chromium egress integration | **PASS** — `integration/chromium-egress.test.ts` |
 | Protected artifacts 401 | **PASS** — `e2e/artifact-auth.spec.ts` |
+| CLI stderr hygiene | **PASS** — `safeJsonForLog` / no credential leakage in `run.ts` |
 | Hosted pen-test | **DEFERRED** |
 
 ---
@@ -120,32 +120,50 @@
 | Demo `scheduled_slot_key` `demo-%` excluded | **PASS** — `tests/integration/baseline-isolation.test.ts` |
 | Replay `mode !== 'live'` excluded | **PASS** — same |
 | E2E `frozen_config_json` `"e2e":true` excluded | **PASS** — same |
-| E2E runs visible in history API | **PASS** — by design (baseline isolation is SQL in `baseline.ts`, not history suppression) |
+| Supplied CLI does not write live baselines | **PASS** — `tests/integration/evidence-provenance.test.ts` |
 
 ---
 
 ## 8. Scenario artifacts A / B / C
 
-Generated via **`scripts/run-scenario-artifacts.ts`** (same `decide()`, `comparePricingEvidence()`, `writePptx()` as product). Parity: **`tests/scenario-pipeline-shared.test.ts`**. Provenance: **controlled** (not live market claims).
+Generated via **`scripts/run-scenario-artifacts.ts`**. Parity: **`tests/scenario-pipeline-shared.test.ts`**. Provenance: **controlled**.
 
 ---
 
 ## 9. Known limitations (honest)
 
 - Windows host `npm ci` friction (**accepted environment limitation**).
-- `dom-pricing.ts` branch coverage (**accepted**; live variability).
-- Replit live capture instability documented in extraction experiment (**accepted product/engineering limitation**).
-- Full live-network E2E bundled as optional **`test:e2e:live`** (**accepted** to keep default suite deterministic/offline).
-- Public deployment, hosted AC09, demo video (**external / submission**).
+- `dom-pricing.ts` branch coverage and Replit live extraction variability (**accepted**; partial deck status when unverified).
+- Full live-network manual generation bundled as optional **`test:e2e:live`**.
+- End-to-end unattended worker completion with browser closed on isolated volume: **enqueue verified** via normal schedule script; prior **`unattended-run-*.json`** covers worker poll path.
+- Public deployment, hosted AC09 production cron, demo video (**external / submission**).
 
 ---
 
 ## 10. Reviewer handoff
 
-Repository is **frozen for feature work** after release commit. Run:
+1. `docker compose up -d --build` → `npm run verify:docker`  
+2. `npm run run -- --input fixtures/reviewer/independent-reviewer-audit-v2.json --output /tmp/v2.json`  
+3. `npm test` && `npm run test:e2e`  
+4. Read `SPOTTED.md`, this file §11.
 
-1. `docker build -f Dockerfile.ci-verify .`  
-2. `docker compose up -d --build` → Playwright `npm run test:e2e`  
-3. Read `SPOTTED.md`, `DECISIONS.md`, this file.
+**Password (local dev only):** README — rotate before any public exposure.
 
-**Password (local dev only):** documented in README — rotate before any public exposure.
+---
+
+## 11. Independent audit remediation (15 Dec 2026)
+
+| Finding | Resolution | Regression test | Actual result | Evidence |
+|---------|------------|-----------------|---------------|----------|
+| **C1** Docker entrypoint CRLF on Windows clone | `.gitattributes` (`*.sh eol=lf`), `dos2unix` + `chmod` in Dockerfile runner stage, `tests/shell-scripts-lf.test.ts` | shell LF test + fresh-clone compose | **Fixed** — `loop-web` / remediation stack **healthy**; `od -c` shebang `\n` | `.gitattributes`, `Dockerfile`, `docker compose ps` |
+| **M1** Supplied pricing text generalization | Rewrote `parsePricingSignalText` normalization (per-seat, from/to order, unchanged, decimals, reject ambiguous) | `tests/pricing-signal-generalization.test.ts` + v2/v3 fixtures in repo | **Fixed** — v2 Bolt change + Lovable no-change skip; v2 sponsor rejected; v3 Lovable/Replit changes + Bolt unchanged | `docs/verification/v2-result-remediation.json`, `v3-result-remediation.json` |
+| **H2** Completed deck with zero extracted pricing | `process-run.ts`: capture OK + no verified inventory → `partial`, `pricingVerified: false`, no false price-change findings | `tests/integration/run-partial-status.test.ts` | **Fixed** in worker path | integration test + `process-run.ts` |
+| **H3** Supplied vs live provenance | CLI `evidence_mode: "supplied"`; baselines exclude non-live; README table | `tests/integration/evidence-provenance.test.ts` | **Fixed** | README §Evidence modes |
+| **M2** CLI on Windows | Positional fallback when npm forwards paths; documented `npx tsx` fallback | `tests/reviewer-cli.test.ts` | **Fixed** — assignment command exit **0** on PowerShell | CLI runs 15 Dec 2026 |
+| **M3** README release status | README **local release candidate** + verification pointers | manual | **Fixed** | `README.md` |
+| **L1** CLI error handling | Zod/JSON/missing file → exit **2**, concise stderr | parser tests + manual malformed JSON | **Fixed** | `src/cli/run.ts` |
+| Normal weekly scheduling (audit gap) | `verify-normal-schedule.ts` restores Mon 07:00 Asia/Jerusalem | script + JSON artifact | **Independently reproduced** enqueue at due minute | `docs/verification/normal-schedule-verify-2026-12-15.json` |
+| Linux Docker verify after remediation | Rebuild `Dockerfile.ci-verify` | image build | **PASS** | `docker build -f Dockerfile.ci-verify .` exit **0** |
+| Fresh-clone Docker only from stale verify dir | Prior verify clones pre-dated fix | fresh clone post-commit | **Not verified** until post-push clone recorded | see `docs/verification/docker-fresh-clone-remediation.json` after clone |
+| Cloud deploy | Out of scope | — | **Deferred until deployment** | — |
+| Perfect Replit extraction | Partial/unverified labeling | extraction experiment | **Accepted limitation** | `docs/verification/extraction-experiment-2025-12-15.json` |

@@ -1,0 +1,15 @@
+{
+  "method": "maybeEnqueueScheduledRun at due instant (weekly settings, no demo env)",
+  "dueAt": "2026-12-15T20:57:50.682Z",
+  "settings": {
+    "weekday": 2,
+    "hour": 22,
+    "minute": 57,
+    "timezone": "Asia/Jerusalem"
+  },
+  "enqueuedRunId": "5910d3b3-1d6f-426e-b0be-e13fadc686f2",
+  "scheduledExecution": {
+    "slot_key": "2026-12-15T22:57:Asia/Jerusalem",
+    "due_at": "2026-12-15T20:57:50.682Z"
+  }
+}

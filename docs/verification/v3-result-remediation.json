@@ -1,0 +1,72 @@
+{
+  "built_for": "maya",
+  "items": [
+    {
+      "id": "pricing-zk-9001",
+      "source_ids": [
+        "zk-9001"
+      ],
+      "confidence": 0.85,
+      "action": "Update the Lovable battlecard: Pro is now $30/month (was $25). Brief sales before the next pipeline review.",
+      "why": "lovable.dev/pricing (supplied) shows Pro at $30/monthly, compared to $25/monthly on the selected baseline. Plan and billing interval match.",
+      "competitor": "Lovable",
+      "change_type": "price_change",
+      "previous": {
+        "plan": "Pro",
+        "amount": 25,
+        "currency": "USD",
+        "interval": "monthly"
+      },
+      "current": {
+        "plan": "Pro",
+        "amount": 30,
+        "currency": "USD",
+        "interval": "monthly"
+      },
+      "evidence": {
+        "source": "lovable.dev/pricing",
+        "text_excerpt": "Pro plan shown at $30/month (was $25 last month)."
+      },
+      "evidence_mode": "supplied"
+    },
+    {
+      "id": "pricing-zk-9003",
+      "source_ids": [
+        "zk-9003"
+      ],
+      "confidence": 0.85,
+      "action": "Update the Replit battlecard: Core is now $20/month (was $15). Brief sales before the next pipeline review.",
+      "why": "replit.com/pricing (supplied) shows Core at $20/monthly, compared to $15/monthly on the selected baseline. Plan and billing interval match.",
+      "competitor": "Replit",
+      "change_type": "price_change",
+      "previous": {
+        "plan": "Core",
+        "amount": 15,
+        "currency": "USD",
+        "interval": "monthly"
+      },
+      "current": {
+        "plan": "Core",
+        "amount": 20,
+        "currency": "USD",
+        "interval": "monthly"
+      },
+      "evidence": {
+        "source": "replit.com/pricing",
+        "text_excerpt": "Core plan shown at $20/month (was $15 last week)."
+      },
+      "evidence_mode": "supplied"
+    }
+  ],
+  "skipped": [
+    {
+      "id": "zk-9002",
+      "reason": "No pricing change between prior and current amounts in signal."
+    }
+  ],
+  "run": {
+    "started_at": "2026-12-15T20:54:10.034Z",
+    "cost_usd": 0,
+    "errors": []
+  }
+}

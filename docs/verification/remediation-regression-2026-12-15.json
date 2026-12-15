@@ -1,0 +1,22 @@
+{
+  "date": "2026-12-15",
+  "host": "Windows",
+  "commands": {
+    "npm_test": { "exit": 0, "tests": 137, "files": 37 },
+    "npm_run_test_coverage": { "exit": 0, "lines_pct": 95.32, "branches_pct": 81.74 },
+    "npm_run_proof": { "exit": 0 },
+    "docker_build_ci_verify": { "exit": 0 },
+    "docker_compose_up": { "exit": 0, "web_health": "healthy", "url": "http://127.0.0.1:3010" },
+    "npm_run_verify_docker": { "exit": 0 },
+    "npm_run_test_e2e": { "exit": 0, "passed": 21, "skipped": 1 },
+    "npm_run_test_e2e_live": { "exit": 0, "passed": 1 },
+    "cli_assignment_sample": { "exit": 0, "input": "fixtures/controlled/assignment-sample-cases.json" },
+    "cli_reviewer_v2": { "exit": 0, "output": "docs/verification/v2-result-remediation.json" },
+    "cli_reviewer_v3": { "exit": 0, "output": "docs/verification/v3-result-remediation.json" },
+    "verify_normal_schedule": { "exit": 0, "artifact": "docs/verification/normal-schedule-verify-2026-12-15.json" }
+  },
+  "notes": [
+    "Remediation workspace; commit SHA recorded in git after push.",
+    "Full npm run verify:local not re-run as single command; constituents executed individually with exit 0."
+  ]
+}

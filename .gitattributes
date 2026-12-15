@@ -1,0 +1,2 @@
+# Shell entrypoints must use LF so Linux containers can exec them (Docker on Windows clones).
+*.sh text eol=lf

@@ -12,6 +12,7 @@ import type { DeckFinding, SlideDefinition, SlideModel } from "@/src/presentatio
 import {
   comparePricingEvidence,
   deckFindingsFromCompare,
+  validateExtractedInventory,
 } from "@/src/core/pricing-intelligence";
 import { actionForChange, confidenceForChange, whyForChange } from "@/src/core/actions";
 import { latestScheduledBaselineRunId } from "@/src/core/baseline";
@@ -137,31 +138,71 @@ export async function processRun(runId: string): Promise<void> {
       const html = fs.readFileSync(pricing.htmlPath, "utf8");
       plans = extractPricingFromDom(html, siteHookFor(competitor.id));
       pricingSlide.plans = plans;
-      pricingSlide.pricingVerified = plans.some((p) => p.evidenceSnippet.length > 0);
+      const { verified } = validateExtractedInventory(plans);
+      const hasVerifiedPricing = verified.length > 0;
+      pricingSlide.pricingVerified = hasVerifiedPricing;
 
-      const baselinePlans = loadBaselinePlans(baselineRunId, competitor.id);
-      const cmp = comparePricingEvidence(baselinePlans, plans);
-      const deckFs = deckFindingsFromCompare(cmp, {
-        competitorId: competitor.id,
-        competitorName: competitor.name,
-        provenance: {
-          evidenceMode: run.mode === "replay" ? "recorded" : "live",
-          sourceLabel: pricing.finalUrl,
-          sourceUrl: pricing.finalUrl,
-          captureId: pricing.captureId,
-        },
-      }).map((f) => ({
-        ...f,
-        action: actionForChange(competitor.name, f.change),
-        why: whyForChange(f.change, {
-          sourceLabel: pricing.finalUrl,
-          evidenceMode: run.mode === "replay" ? "recorded" : "live",
-        }),
-        confidence: confidenceForChange(f.change, run.mode === "replay" ? "recorded" : "live"),
-      }));
-      findings.push(...deckFs);
-      if (!cmp.comparable && cmp.reason && baselineRunId) {
-        partialWarning = cmp.reason;
+      if (!hasVerifiedPricing) {
+        pricingSlide.status = "failed";
+        pricingSlide.freshnessLabel =
+          "Pricing page captured; plan prices could not be verified from the page.";
+        partialWarning =
+          partialWarning ??
+          `Pricing extraction unverified for ${competitor.name} (capture succeeded, no validated plan rows).`;
+      } else {
+        pricingSlide.status = "ok";
+        pricingSlide.freshnessLabel = "Current capture";
+
+        const verifiedRows = plans.filter((p) => {
+          const n = validateExtractedInventory([p]).verified;
+          return n.length === 1;
+        });
+        const baselinePlans = loadBaselinePlans(baselineRunId, competitor.id);
+        const cmp = comparePricingEvidence(baselinePlans, verifiedRows);
+        if (cmp.changes.length > 0 && run.mode !== "replay") {
+          const deckFs = deckFindingsFromCompare(cmp, {
+            competitorId: competitor.id,
+            competitorName: competitor.name,
+            provenance: {
+              evidenceMode: "live",
+              sourceLabel: pricing.finalUrl,
+              sourceUrl: pricing.finalUrl,
+              captureId: pricing.captureId,
+            },
+          }).map((f) => ({
+            ...f,
+            action: actionForChange(competitor.name, f.change),
+            why: whyForChange(f.change, {
+              sourceLabel: pricing.finalUrl,
+              evidenceMode: "live",
+            }),
+            confidence: confidenceForChange(f.change, "live"),
+          }));
+          findings.push(...deckFs);
+        } else if (cmp.changes.length > 0 && run.mode === "replay") {
+          const deckFs = deckFindingsFromCompare(cmp, {
+            competitorId: competitor.id,
+            competitorName: competitor.name,
+            provenance: {
+              evidenceMode: "recorded",
+              sourceLabel: pricing.finalUrl,
+              sourceUrl: pricing.finalUrl,
+              captureId: pricing.captureId,
+            },
+          }).map((f) => ({
+            ...f,
+            action: actionForChange(competitor.name, f.change),
+            why: whyForChange(f.change, {
+              sourceLabel: pricing.finalUrl,
+              evidenceMode: "recorded",
+            }),
+            confidence: confidenceForChange(f.change, "recorded"),
+          }));
+          findings.push(...deckFs);
+        }
+        if (!cmp.comparable && cmp.reason && baselineRunId) {
+          partialWarning = partialWarning ?? cmp.reason;
+        }
       }
     } else {
       const stale = latestStaleCapture(competitor.id, "pricing");

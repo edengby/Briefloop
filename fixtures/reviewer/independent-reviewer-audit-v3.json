@@ -1,0 +1,28 @@
+{
+  "week": "2026-W51",
+  "timezone": "Europe/London",
+  "brand": { "name": "Brightloop", "banned_words": ["game-changing"] },
+  "signals": [
+    {
+      "id": "zk-9001",
+      "type": "pricing",
+      "competitor": "Lovable",
+      "source": "lovable.dev/pricing",
+      "text": "Pro plan shown at $30/month (was $25 last month)."
+    },
+    {
+      "id": "zk-9002",
+      "type": "pricing",
+      "competitor": "Bolt",
+      "source": "bolt.new/pricing",
+      "text": "Pro plan shown at $25/month (was $25 last week)."
+    },
+    {
+      "id": "zk-9003",
+      "type": "pricing",
+      "competitor": "Replit",
+      "source": "replit.com/pricing",
+      "text": "Core plan shown at $20/month (was $15 last week)."
+    }
+  ]
+}
