@@ -260,7 +260,7 @@ T01 dollar amounts are synthetic and do not describe current competitor pricing.
 | M1.3 | done 2025-12-15 | `npm test -- auth-api` 401; login/logout routes |
 | M1.4 | done 2025-12-15 | `npm test -- validateUrl` pass |
 | M1.5 | done 2025-12-15 | `npm test -- schemas` pass (input contract + redaction). **Decision-engine / unseen-file AC10:** pending M3.4 |
-| M1.6 | partial 2025-12-15 | `npm run chromium-smoke` pass; `docker compose build` pass (2025-12-15); compose stack starts locally. **Git:** https://github.com/edengby/Briefloop (private). **Public cloud URL:** not provisioned |
+| M1.6 | partial 2025-12-15 | **Docker-first:** `docker compose up --build -d` — web **healthy** on `http://127.0.0.1:3010` (`BRIEFLOOP_HOST_PORT`, 3005 busy on dev host). `npm run verify:docker` pass; worker `[brightloop:kelp]` + `chromium-smoke` in container; restart + re-verify pass. **Git:** https://github.com/edengby/Briefloop. **Cloud URL:** deferred to final release |
 | M1.7 | done 2025-12-15 | AppShell + dashboard; verified on `:3005` |
 | M2.1 | done 2025-12-15 | Queue + worker; ~7s Bolt run with browser tab closed (API path) |
 | M2.2 | done 2025-12-15 | `npm test -- seed` |
@@ -268,7 +268,7 @@ T01 dollar amounts are synthetic and do not describe current competitor pricing.
 | M2.4 | done 2025-12-15 | `npm test -- extract` |
 | M2.5 | done 2025-12-15 | 3 slides, capture API, PPTX 508KB, viewer screenshots |
 | M2.6 | done 2025-12-15 | UI Generate + history + download — [VERTICAL_SLICE_REPORT.md](docs/verification/VERTICAL_SLICE_REPORT.md) |
-| M3.1 | in progress 2025-12-15 | 3 competitors seeded; multi-collect run; lovable T07 fixture test pass; live 7-slide run pending verify | |
+| M3.1 | done 2025-12-15 | `npm run verify:seven-slide` via Docker (7 slides, lovable+replit+bolt, **15.2s** 2025-12-15) | |
 | M3.2 | pending | |
 | M3.3 | pending | |
 | M3.4 | partial 2025-12-15 | `decide()` + `npm run run` on assignment sample; `npm test -- decide` (5 tests). Live/replay adapters + DB compare still pending |

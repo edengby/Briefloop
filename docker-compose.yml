@@ -2,16 +2,31 @@ services:
   web:
     build: .
     ports:
-      - "3000:3000"
+      - "${BRIEFLOOP_HOST_PORT:-3010}:3000"
     environment:
       SESSION_SECRET: ${SESSION_SECRET:-development-secret-minimum-32-characters-long}
       WORKSPACE_PASSWORD_HASH_FILE: /data/workspace-password.hash
       WORKSPACE_PASSWORD_HASH: ${WORKSPACE_PASSWORD_HASH:-}
       DATABASE_PATH: /data/monday-brief.db
       ARTIFACT_ROOT: /data/artifacts
+      HOSTNAME: 0.0.0.0
     volumes:
       - briefloop-data:/data
-    command: sh -c "npm run db:migrate && npm start"
+    entrypoint: ["/app/scripts/docker-entrypoint.sh"]
+    command: ["npm", "start"]
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000/login').then((r)=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 45s
+    restart: unless-stopped
 
   worker:
     build: .
@@ -23,7 +38,12 @@ services:
       ARTIFACT_ROOT: /data/artifacts
     volumes:
       - briefloop-data:/data
-    command: sh -c "npm run db:migrate && npm run worker"
+    entrypoint: ["/app/scripts/docker-entrypoint.sh"]
+    command: ["npm", "run", "worker"]
+    depends_on:
+      web:
+        condition: service_healthy
+    restart: unless-stopped
 
 volumes:
   briefloop-data:

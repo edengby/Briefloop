@@ -18,15 +18,21 @@ Automated competitor intelligence for Maya (Head of Growth) — evidence-backed 
 
 Historical feasibility experiments: [feasibility/README.md](feasibility/README.md) (not imported by the app).
 
-## Quickstart
+## Quickstart (Docker Compose — primary)
+
+```bash
+docker compose up --build -d
+npm run verify:docker   # default http://127.0.0.1:3010 — demo password: mondaybrief
+```
+
+Optional local Node dev (not required when using Compose):
 
 ```bash
 npm ci
 cp .env.example .env
 cp data/workspace-password.hash.example data/workspace-password.hash
-# Set SESSION_SECRET. Local demo password (documented in docs/verification): mondaybrief
 npm run db:migrate
-npm run worker          # separate terminal
+npm run worker
 npx next dev --turbopack -p 3005
 ```
 

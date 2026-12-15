@@ -13,7 +13,9 @@
     "proof": "tsx src/cli/proof.ts",
     "run": "tsx src/cli/run.ts",
     "chromium-smoke": "tsx scripts/chromium-smoke.ts",
-    "verify:slice": "tsx scripts/verify-vertical-slice.ts"
+    "verify:slice": "tsx scripts/verify-vertical-slice.ts",
+    "verify:docker": "tsx scripts/verify-docker-compose.ts",
+    "verify:seven-slide": "tsx scripts/verify-seven-slide-api.ts"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",

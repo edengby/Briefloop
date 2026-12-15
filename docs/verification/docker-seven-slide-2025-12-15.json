@@ -1,0 +1,16 @@
+{
+  "environment": "docker compose",
+  "baseUrl": "http://127.0.0.1:3010",
+  "elapsedSeconds": "15.2",
+  "runId": "4753c0ff-3ec5-41c6-b122-0b1c5599d587",
+  "presentationId": "0b92cbba-0ef3-4727-8cf3-703ea7c84cdb",
+  "slideCount": 7,
+  "competitorSlideCount": 6,
+  "competitors": ["lovable", "replit", "bolt"],
+  "captures": {
+    "lovable": { "home": "ok", "pricing": "ok" },
+    "replit": { "home": "ok", "pricing": "ok" },
+    "bolt": { "home": "ok", "pricing": "ok" }
+  },
+  "command": "npm run verify:seven-slide"
+}

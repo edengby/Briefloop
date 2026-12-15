@@ -1,24 +1,25 @@
-# Deployment (Milestone 1.6+)
+# Deployment
 
-## Local Docker
-
-```bash
-docker build -t briefloop .
-docker run --rm -p 3000:3000 \
-  -e SESSION_SECRET="$(openssl rand -hex 32)" \
-  -e WORKSPACE_PASSWORD_HASH="$(node -e "const b=require('bcryptjs');console.log(b.hashSync('changeme',10))")" \
-  -v briefloop-data:/data \
-  briefloop
-```
-
-Chromium smoke inside image:
+## Local Docker Compose (primary dev + integration)
 
 ```bash
-docker run --rm briefloop npm run chromium-smoke
+docker compose up --build -d
 ```
 
-Run worker as a second container or process with the same `DATABASE_PATH` and `ARTIFACT_ROOT` volume.
+- **App URL:** http://127.0.0.1:3010 (override host port with `BRIEFLOOP_HOST_PORT`; maps container 3000)
+- **Demo login password:** `mondaybrief` (from `data/workspace-password.hash.example` seeded on first volume init)
+- **Override secrets:** set `SESSION_SECRET` in shell or `.env` (not committed)
 
-## Hosted URL
+Checks:
 
-Public login URL: **pending** — configure Railway/Render with persistent volume, set env vars from `.env.example`, deploy web + worker. Record final URL in `TASKS.md` M1.6 when live.
+```bash
+npm run verify:docker
+docker compose exec worker npm run chromium-smoke
+docker compose ps
+```
+
+Persistence lives on volume `briefloop-data` (`/data` in containers). Restart test: `docker compose restart` then re-run `verify:docker`.
+
+## Hosted URL (final release only)
+
+Public login URL: **pending** — deploy the same Compose images/stack after local AC pass. Record URL in `TASKS.md` M1.6 when live.

@@ -35,6 +35,8 @@ COPY scripts ./scripts
 
 RUN npx playwright install chromium --with-deps
 
+RUN chmod +x /app/scripts/docker-entrypoint.sh
+
 RUN mkdir -p /data
 ENV DATABASE_PATH=/data/monday-brief.db
 ENV ARTIFACT_ROOT=/data/artifacts
