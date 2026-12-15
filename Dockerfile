@@ -23,7 +23,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 COPY --from=deps /app/node_modules ./node_modules
 COPY --from=builder /app/.next ./.next
 COPY --from=builder /app/public ./public
-COPY package.json ./
+COPY package.json tsconfig.json ./
 COPY next.config.ts ./
 COPY src ./src
 COPY app ./app
