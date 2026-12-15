@@ -1,0 +1,43 @@
+{
+  "runId": "run-2026-12-15T16-30-43-f19657bf",
+  "competitorId": "replit",
+  "collectedAt": "2026-12-15T16:31:20.142Z",
+  "pricingUrl": "https://replit.com/pricing",
+  "homepageUrl": "https://replit.com/",
+  "pricing": [],
+  "homepage": {
+    "competitorId": "replit",
+    "sourceUrl": "https://replit.com/",
+    "collectedAt": "2026-12-15T16:31:20.142Z",
+    "extractionMethod": "dom",
+    "headline": {
+      "value": "Sorry, you have been blocked",
+      "evidence": {
+        "sourceUrl": "https://replit.com/",
+        "snapshotId": "replit-homepage-1797352281485",
+        "collectedAt": "2026-12-15T16:31:20.142Z",
+        "exactText": "Sorry, you have been blocked"
+      }
+    },
+    "subheadline": {
+      "value": "You are unable to access replit.com",
+      "evidence": {
+        "sourceUrl": "https://replit.com/",
+        "snapshotId": "replit-homepage-1797352281485",
+        "collectedAt": "2026-12-15T16:31:20.142Z",
+        "exactText": "You are unable to access replit.com"
+      }
+    },
+    "positioning": {
+      "value": "Sorry, you have been blocked",
+      "evidence": {
+        "sourceUrl": "https://replit.com/",
+        "snapshotId": "replit-homepage-1797352281485",
+        "collectedAt": "2026-12-15T16:31:20.142Z",
+        "exactText": "Sorry, you have been blocked"
+      }
+    }
+  },
+  "pricingHtmlPath": "E:\\Code\\loop\\feasibility\\artifacts\\replay\\run-2026-12-15T16-30-43-f19657bf\\http-bodies\\01e4fa09f4f64fe33cbd228fbdd4f318.html",
+  "homepageHtmlPath": "E:\\Code\\loop\\feasibility\\artifacts\\replay\\run-2026-12-15T16-30-43-f19657bf\\http-bodies\\a43b09802f608ff6c4e92d7f8b6bc1b3.html"
+}

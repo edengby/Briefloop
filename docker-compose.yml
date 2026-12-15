@@ -1,0 +1,29 @@
+services:
+  web:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      SESSION_SECRET: ${SESSION_SECRET:-development-secret-minimum-32-characters-long}
+      WORKSPACE_PASSWORD_HASH_FILE: /data/workspace-password.hash
+      WORKSPACE_PASSWORD_HASH: ${WORKSPACE_PASSWORD_HASH:-}
+      DATABASE_PATH: /data/monday-brief.db
+      ARTIFACT_ROOT: /data/artifacts
+    volumes:
+      - briefloop-data:/data
+    command: sh -c "npm run db:migrate && npm start"
+
+  worker:
+    build: .
+    environment:
+      SESSION_SECRET: ${SESSION_SECRET:-development-secret-minimum-32-characters-long}
+      WORKSPACE_PASSWORD_HASH_FILE: /data/workspace-password.hash
+      WORKSPACE_PASSWORD_HASH: ${WORKSPACE_PASSWORD_HASH:-}
+      DATABASE_PATH: /data/monday-brief.db
+      ARTIFACT_ROOT: /data/artifacts
+    volumes:
+      - briefloop-data:/data
+    command: sh -c "npm run db:migrate && npm run worker"
+
+volumes:
+  briefloop-data:

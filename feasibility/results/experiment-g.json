@@ -1,0 +1,10 @@
+{
+  "experiment": "G",
+  "startedAt": "2026-12-15T16:33:46.051Z",
+  "fixtureLabel": "PROVISIONAL_NOT_OFFICIAL_BASE44_SAMPLE",
+  "signalCount": 5,
+  "accounted": true,
+  "outputPath": "E:\\Code\\loop\\feasibility\\artifacts\\normalized\\decision-output-replay.json",
+  "webSignalCount": 3,
+  "status": "PASS"
+}

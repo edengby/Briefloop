@@ -1,0 +1,168 @@
+{
+  "experiment": "B",
+  "runId": "run-2026-12-15T16-30-02-6d437882",
+  "startedAt": "2026-12-15T16:30:02.252Z",
+  "artifacts": [
+    {
+      "competitorId": "lovable",
+      "pageKind": "homepage",
+      "url": "https://lovable.dev",
+      "mode": "fullpage",
+      "path": "E:\\Code\\loop\\feasibility\\artifacts\\screenshots\\lovable\\homepage-run-2026-12-15T16-30-02-6d437882-fullpage.png",
+      "leadershipReady": "yes",
+      "notes": []
+    },
+    {
+      "competitorId": "lovable",
+      "pageKind": "homepage",
+      "url": "https://lovable.dev",
+      "mode": "viewport",
+      "path": "E:\\Code\\loop\\feasibility\\artifacts\\screenshots\\lovable\\homepage-run-2026-12-15T16-30-02-6d437882-viewport.png",
+      "leadershipReady": "yes",
+      "notes": []
+    },
+    {
+      "competitorId": "lovable",
+      "pageKind": "pricing",
+      "url": "https://lovable.dev/pricing",
+      "mode": "fullpage",
+      "path": "E:\\Code\\loop\\feasibility\\artifacts\\screenshots\\lovable\\pricing-run-2026-12-15T16-30-02-6d437882-fullpage.png",
+      "leadershipReady": "partial",
+      "notes": [
+        "May need crop for deck density"
+      ]
+    },
+    {
+      "competitorId": "lovable",
+      "pageKind": "pricing",
+      "url": "https://lovable.dev/pricing",
+      "mode": "viewport",
+      "path": "E:\\Code\\loop\\feasibility\\artifacts\\screenshots\\lovable\\pricing-run-2026-12-15T16-30-02-6d437882-viewport.png",
+      "leadershipReady": "yes",
+      "notes": []
+    },
+    {
+      "competitorId": "lovable",
+      "pageKind": "pricing",
+      "url": "https://lovable.dev/pricing",
+      "mode": "element",
+      "path": "E:\\Code\\loop\\feasibility\\artifacts\\screenshots\\lovable\\pricing-run-2026-12-15T16-30-02-6d437882-element.png",
+      "leadershipReady": "yes",
+      "notes": [
+        "selector: [id*=\"pricing\"]"
+      ]
+    },
+    {
+      "competitorId": "replit",
+      "pageKind": "homepage",
+      "url": "https://replit.com",
+      "mode": "fullpage",
+      "path": "E:\\Code\\loop\\feasibility\\artifacts\\screenshots\\replit\\homepage-run-2026-12-15T16-30-02-6d437882-fullpage.png",
+      "leadershipReady": "yes",
+      "notes": []
+    },
+    {
+      "competitorId": "replit",
+      "pageKind": "homepage",
+      "url": "https://replit.com",
+      "mode": "viewport",
+      "path": "E:\\Code\\loop\\feasibility\\artifacts\\screenshots\\replit\\homepage-run-2026-12-15T16-30-02-6d437882-viewport.png",
+      "leadershipReady": "yes",
+      "notes": []
+    },
+    {
+      "competitorId": "replit",
+      "pageKind": "pricing",
+      "url": "https://replit.com/pricing",
+      "mode": "fullpage",
+      "path": "E:\\Code\\loop\\feasibility\\artifacts\\screenshots\\replit\\pricing-run-2026-12-15T16-30-02-6d437882-fullpage.png",
+      "leadershipReady": "partial",
+      "notes": [
+        "May need crop for deck density"
+      ]
+    },
+    {
+      "competitorId": "replit",
+      "pageKind": "pricing",
+      "url": "https://replit.com/pricing",
+      "mode": "viewport",
+      "path": "E:\\Code\\loop\\feasibility\\artifacts\\screenshots\\replit\\pricing-run-2026-12-15T16-30-02-6d437882-viewport.png",
+      "leadershipReady": "yes",
+      "notes": []
+    },
+    {
+      "competitorId": "replit",
+      "pageKind": "pricing",
+      "url": "https://replit.com/pricing",
+      "mode": "element",
+      "path": "E:\\Code\\loop\\feasibility\\artifacts\\screenshots\\replit\\pricing-run-2026-12-15T16-30-02-6d437882-viewport.png",
+      "leadershipReady": "partial",
+      "notes": [
+        "No pricing container matched; viewport used"
+      ]
+    },
+    {
+      "competitorId": "bolt",
+      "pageKind": "homepage",
+      "url": "https://bolt.new",
+      "mode": "fullpage",
+      "path": "E:\\Code\\loop\\feasibility\\artifacts\\screenshots\\bolt\\homepage-run-2026-12-15T16-30-02-6d437882-fullpage.png",
+      "leadershipReady": "yes",
+      "notes": []
+    },
+    {
+      "competitorId": "bolt",
+      "pageKind": "homepage",
+      "url": "https://bolt.new",
+      "mode": "viewport",
+      "path": "E:\\Code\\loop\\feasibility\\artifacts\\screenshots\\bolt\\homepage-run-2026-12-15T16-30-02-6d437882-viewport.png",
+      "leadershipReady": "yes",
+      "notes": []
+    },
+    {
+      "competitorId": "bolt",
+      "pageKind": "pricing",
+      "url": "https://bolt.new/pricing",
+      "mode": "fullpage",
+      "path": "E:\\Code\\loop\\feasibility\\artifacts\\screenshots\\bolt\\pricing-run-2026-12-15T16-30-02-6d437882-fullpage.png",
+      "leadershipReady": "partial",
+      "notes": [
+        "May need crop for deck density"
+      ]
+    },
+    {
+      "competitorId": "bolt",
+      "pageKind": "pricing",
+      "url": "https://bolt.new/pricing",
+      "mode": "viewport",
+      "path": "E:\\Code\\loop\\feasibility\\artifacts\\screenshots\\bolt\\pricing-run-2026-12-15T16-30-02-6d437882-viewport.png",
+      "leadershipReady": "yes",
+      "notes": []
+    },
+    {
+      "competitorId": "bolt",
+      "pageKind": "pricing",
+      "url": "https://bolt.new/pricing",
+      "mode": "element",
+      "path": "E:\\Code\\loop\\feasibility\\artifacts\\screenshots\\bolt\\pricing-run-2026-12-15T16-30-02-6d437882-element.png",
+      "leadershipReady": "yes",
+      "notes": [
+        "selector: [class*=\"pricing\"]"
+      ]
+    }
+  ],
+  "genericOps": [
+    "viewport 1440x900",
+    "fullPage screenshot",
+    "viewport screenshot",
+    "cookie dismiss helper",
+    "pricing section locator heuristics"
+  ],
+  "perCompetitorConfig": [
+    "lovable: cookie selectors",
+    "replit: cookie selectors",
+    "replit: pricing section selectors",
+    "bolt: cookie selectors"
+  ],
+  "status": "PASS"
+}

@@ -1,0 +1,23 @@
+[
+  {
+    "competitorId": "fixture",
+    "planName": "Pro",
+    "price": {
+      "kind": "known",
+      "amount": 25,
+      "currency": "USD",
+      "interval": "monthly",
+      "rawText": "$25/mo"
+    },
+    "sourceUrl": "https://example.com/pricing",
+    "collectedAt": "2026-01-01T00:00:00.000Z",
+    "supportingText": "Pro plan $25/mo",
+    "evidence": {
+      "sourceUrl": "https://example.com/pricing",
+      "snapshotId": "controlled-v1",
+      "collectedAt": "2026-01-01T00:00:00.000Z",
+      "exactText": "Pro plan $25/mo"
+    },
+    "extractionMethod": "dom"
+  }
+]

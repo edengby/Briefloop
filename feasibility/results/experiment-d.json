@@ -1,0 +1,41 @@
+{
+  "experiment": "D",
+  "runId": "run-2026-12-15T16-28-13-95e6dd8e",
+  "startedAt": "2026-12-15T16:32:54.221Z",
+  "totalClaims": 6,
+  "verifiedClaims": 6,
+  "evidenceCoveragePct": 100,
+  "details": [
+    {
+      "competitorId": "lovable",
+      "claims": 2,
+      "failures": [],
+      "changeCheck": {
+        "valid": false,
+        "reason": "no previous snapshot for comparison"
+      },
+      "snapshotsPersisted": true
+    },
+    {
+      "competitorId": "replit",
+      "claims": 2,
+      "failures": [],
+      "changeCheck": {
+        "valid": false,
+        "reason": "no previous snapshot for comparison"
+      },
+      "snapshotsPersisted": true
+    },
+    {
+      "competitorId": "bolt",
+      "claims": 2,
+      "failures": [],
+      "changeCheck": {
+        "valid": false,
+        "reason": "no previous snapshot for comparison"
+      },
+      "snapshotsPersisted": true
+    }
+  ],
+  "status": "PASS"
+}

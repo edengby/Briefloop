@@ -1,0 +1,110 @@
+{
+  "runId": "run-2026-12-15T16-32-55-9618ae60",
+  "competitorId": "lovable",
+  "collectedAt": "2026-12-15T16:32:55.910Z",
+  "pricingUrl": "https://lovable.dev/pricing",
+  "homepageUrl": "https://lovable.dev/",
+  "pricing": [
+    {
+      "competitorId": "lovable",
+      "planName": "Free",
+      "price": {
+        "kind": "known",
+        "amount": 0,
+        "currency": "unknown",
+        "interval": "monthly",
+        "rawText": "Free"
+      },
+      "freeTier": true,
+      "sourceUrl": "https://lovable.dev/pricing",
+      "collectedAt": "2026-12-15T16:32:55.910Z",
+      "supportingText": "Free, plus100 ",
+      "evidence": {
+        "sourceUrl": "https://lovable.dev/pricing",
+        "snapshotId": "lovable-pricing-1797352412567",
+        "collectedAt": "2026-12-15T16:33:32.635Z",
+        "exactText": "Free, plus100 "
+      },
+      "extractionMethod": "dom"
+    },
+    {
+      "competitorId": "lovable",
+      "planName": "Pro",
+      "price": {
+        "kind": "known",
+        "amount": 50,
+        "currency": "USD",
+        "interval": "monthly",
+        "rawText": "$50/ month"
+      },
+      "freeTier": false,
+      "enterprise": false,
+      "usageLimits": "Pro creditsCredit rolloversCredits roll over for 1 month on monthly plans",
+      "sourceUrl": "https://lovable.dev/pricing",
+      "collectedAt": "2026-12-15T16:32:55.910Z",
+      "supportingText": "Pro creditsCredit rolloversCredits roll over for 1 month on monthly plans, or until one month after the end of your annual plan.On-demand credit top-upsUnlimited lovable.app domainsCustom domainsUser roles & permissionsPer-member credit limitsRemove the Lovable badgeEmail support",
+      "evidence": {
+        "sourceUrl": "https://lovable.dev/pricing",
+        "snapshotId": "lovable-pricing-1797352412567",
+        "collectedAt": "2026-12-15T16:33:32.635Z",
+        "exactText": "$50/ month — Pro creditsCredit rolloversCredits roll over for 1 month on monthly plans, or until one month after the end of your annual plan.On-demand credit top-upsUnlimited lovable.app domainsCustom domainsUser roles & permissionsPer-member credit limitsRemove the Lovable badgeEmail support"
+      },
+      "extractionMethod": "dom"
+    },
+    {
+      "competitorId": "lovable",
+      "planName": "Enterprise",
+      "price": {
+        "kind": "contact_sales",
+        "rawText": "Enterprise, cloud or self-hostedPrivate npm registryNamed CSM, onboarding and deploymentCustom SLALovable for studentsVerify student status and get access to up to 50% off Lovable Pro.Get startedLovable for campusBilling and administrative "
+      },
+      "enterprise": true,
+      "freeTier": false,
+      "sourceUrl": "https://lovable.dev/pricing",
+      "collectedAt": "2026-12-15T16:32:55.910Z",
+      "supportingText": "Enterprise, cloud or self-hostedPrivate npm registryNamed CSM, onboarding and deploymentCustom SLALovable for studentsVerify student status and get access to up to 50% off Lovable Pro.Get startedLovable for campusBilling and administrative ",
+      "evidence": {
+        "sourceUrl": "https://lovable.dev/pricing",
+        "snapshotId": "lovable-pricing-1797352412567",
+        "collectedAt": "2026-12-15T16:33:32.635Z",
+        "exactText": "Enterprise, cloud or self-hostedPrivate npm registryNamed CSM, onboarding and deploymentCustom SLALovable for studentsVerify student status and get access to up to 50% off Lovable Pro.Get startedLovable for campusBilling and administrative "
+      },
+      "extractionMethod": "dom"
+    }
+  ],
+  "homepage": {
+    "competitorId": "lovable",
+    "sourceUrl": "https://lovable.dev/",
+    "collectedAt": "2026-12-15T16:32:55.910Z",
+    "extractionMethod": "dom",
+    "headline": {
+      "value": "lovable.dev",
+      "evidence": {
+        "sourceUrl": "https://lovable.dev/",
+        "snapshotId": "lovable-homepage-1797352412567",
+        "collectedAt": "2026-12-15T16:32:55.910Z",
+        "exactText": "lovable.dev"
+      }
+    },
+    "subheadline": {
+      "value": "Performing security verification",
+      "evidence": {
+        "sourceUrl": "https://lovable.dev/",
+        "snapshotId": "lovable-homepage-1797352412567",
+        "collectedAt": "2026-12-15T16:32:55.910Z",
+        "exactText": "Performing security verification"
+      }
+    },
+    "positioning": {
+      "value": "lovable.dev",
+      "evidence": {
+        "sourceUrl": "https://lovable.dev/",
+        "snapshotId": "lovable-homepage-1797352412567",
+        "collectedAt": "2026-12-15T16:32:55.910Z",
+        "exactText": "lovable.dev"
+      }
+    }
+  },
+  "pricingHtmlPath": "E:\\Code\\loop\\feasibility\\artifacts\\replay\\run-2026-12-15T16-32-55-9618ae60\\http-bodies\\c46d25b37b4a61e171eaf4a697752770.html",
+  "homepageHtmlPath": "E:\\Code\\loop\\feasibility\\artifacts\\replay\\run-2026-12-15T16-32-55-9618ae60\\http-bodies\\e03018d4ad67dc5718c181caa9642588.html"
+}

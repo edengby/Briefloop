@@ -1,0 +1,64 @@
+{
+  "runId": "run-2026-12-15T16-30-43-f19657bf",
+  "competitorId": "lovable",
+  "collectedAt": "2026-12-15T16:30:43.525Z",
+  "pricingUrl": "https://lovable.dev/pricing",
+  "homepageUrl": "https://lovable.dev/",
+  "pricing": [
+    {
+      "competitorId": "lovable",
+      "planName": "Lovable for campus",
+      "price": {
+        "kind": "contact_sales",
+        "rawText": "Lovable for campusBilling and administrative controls for universities and colleges.Contact sales"
+      },
+      "enterprise": false,
+      "freeTier": false,
+      "sourceUrl": "https://lovable.dev/pricing",
+      "collectedAt": "2026-12-15T16:30:43.525Z",
+      "supportingText": "Lovable for campusBilling and administrative controls for universities and colleges.Contact sales",
+      "evidence": {
+        "sourceUrl": "https://lovable.dev/pricing",
+        "snapshotId": "lovable-pricing-1797352280085",
+        "collectedAt": "2026-12-15T16:31:20.141Z",
+        "exactText": "Lovable for campusBilling and administrative controls for universities and colleges.Contact sales"
+      },
+      "extractionMethod": "dom"
+    }
+  ],
+  "homepage": {
+    "competitorId": "lovable",
+    "sourceUrl": "https://lovable.dev/",
+    "collectedAt": "2026-12-15T16:30:43.525Z",
+    "extractionMethod": "dom",
+    "headline": {
+      "value": "lovable.dev",
+      "evidence": {
+        "sourceUrl": "https://lovable.dev/",
+        "snapshotId": "lovable-homepage-1797352280085",
+        "collectedAt": "2026-12-15T16:30:43.525Z",
+        "exactText": "lovable.dev"
+      }
+    },
+    "subheadline": {
+      "value": "Performing security verification",
+      "evidence": {
+        "sourceUrl": "https://lovable.dev/",
+        "snapshotId": "lovable-homepage-1797352280085",
+        "collectedAt": "2026-12-15T16:30:43.525Z",
+        "exactText": "Performing security verification"
+      }
+    },
+    "positioning": {
+      "value": "lovable.dev",
+      "evidence": {
+        "sourceUrl": "https://lovable.dev/",
+        "snapshotId": "lovable-homepage-1797352280085",
+        "collectedAt": "2026-12-15T16:30:43.525Z",
+        "exactText": "lovable.dev"
+      }
+    }
+  },
+  "pricingHtmlPath": "E:\\Code\\loop\\feasibility\\artifacts\\replay\\run-2026-12-15T16-30-43-f19657bf\\http-bodies\\c46d25b37b4a61e171eaf4a697752770.html",
+  "homepageHtmlPath": "E:\\Code\\loop\\feasibility\\artifacts\\replay\\run-2026-12-15T16-30-43-f19657bf\\http-bodies\\e03018d4ad67dc5718c181caa9642588.html"
+}

@@ -1,0 +1,43 @@
+{
+  "built_for": "maya",
+  "items": [
+    {
+      "id": "item-sig-pricing-lovable-001",
+      "source_ids": [
+        "sig-pricing-lovable-001"
+      ],
+      "confidence": 0.85,
+      "action": "Verify Free at https://lovable.dev/pricing — Free (monthly); Verify Pro at https://lovable.dev/pricing — $50/ month (monthly)",
+      "why": "Evidence-backed pricing signal with 2 numeric plan(s) and source link(s).",
+      "source_urls": [
+        "https://lovable.dev/pricing"
+      ],
+      "evidence_snapshot_ids": [
+        "lovable-pricing-1797352412567"
+      ]
+    }
+  ],
+  "skipped": [
+    {
+      "id": "sig-ad-example-001",
+      "reason": "MVP scope: ad signals not evaluated in Monday Brief feasibility (pricing-only focus)"
+    },
+    {
+      "id": "sig-launch-example-001",
+      "reason": "MVP scope: launch signals not evaluated in Monday Brief feasibility (pricing-only focus)"
+    },
+    {
+      "id": "sig-pricing-replit-001",
+      "reason": "No pricing observation available for signal"
+    },
+    {
+      "id": "sig-pricing-unseen-001",
+      "reason": "No pricing observation available for signal"
+    }
+  ],
+  "run": {
+    "started_at": "2026-12-15T16:33:46.043Z",
+    "cost_usd": null,
+    "errors": []
+  }
+}

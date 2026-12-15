@@ -1,0 +1,139 @@
+{
+  "runId": "run-2026-12-15T16-32-55-9618ae60",
+  "competitorId": "bolt",
+  "collectedAt": "2026-12-15T16:33:34.120Z",
+  "pricingUrl": "https://bolt.new/pricing",
+  "homepageUrl": "https://bolt.new/",
+  "pricing": [
+    {
+      "competitorId": "bolt",
+      "planName": "Business",
+      "price": {
+        "kind": "known",
+        "amount": 10,
+        "currency": "USD",
+        "interval": "monthly",
+        "rawText": "$10"
+      },
+      "freeTier": false,
+      "enterprise": true,
+      "usageLimits": "h usage and hosting limits",
+      "sourceUrl": "https://bolt.new/pricing",
+      "collectedAt": "2026-12-15T16:33:34.120Z",
+      "supportingText": "Business →Custom apps for your business, built in an afternoon — no code, no developer, no $100K project.Top Use CasesAI App BuilderAI Website BuilderSaaS DevPrototypingAll Use CasesBusiness TypeEntrepreneursSmall BusinessAgenciesEnterpriseAll SolutionsBolt Templates →Production-",
+      "evidence": {
+        "sourceUrl": "https://bolt.new/pricing",
+        "snapshotId": "bolt-pricing-1797352423887",
+        "collectedAt": "2026-12-15T16:33:43.929Z",
+        "exactText": "Business →Custom apps for your business, built in an afternoon — no code, no developer, no $100K project.Top Use CasesAI App BuilderAI Website BuilderSaaS DevPrototypingAll Use CasesBusiness TypeEntrepreneursSmall BusinessAgenciesEnterpriseAll SolutionsBolt Templates →Production-"
+      },
+      "extractionMethod": "dom"
+    },
+    {
+      "competitorId": "bolt",
+      "planName": "Pro",
+      "price": {
+        "kind": "contact_sales",
+        "rawText": "Pro, plus collaboration tools. Great for small teams.Start a team10M tokens/month with rolloverNo daily token limitUnlimited collaboratorsPriority supportSecure data storage with SOC 2 Type IICustomizable publishing and sharing settingsPriv"
+      },
+      "enterprise": false,
+      "freeTier": false,
+      "sourceUrl": "https://bolt.new/pricing",
+      "collectedAt": "2026-12-15T16:33:34.120Z",
+      "supportingText": "Pro, plus collaboration tools. Great for small teams.Start a team10M tokens/month with rolloverNo daily token limitUnlimited collaboratorsPriority supportSecure data storage with SOC 2 Type IICustomizable publishing and sharing settingsPriv",
+      "evidence": {
+        "sourceUrl": "https://bolt.new/pricing",
+        "snapshotId": "bolt-pricing-1797352423887",
+        "collectedAt": "2026-12-15T16:33:43.930Z",
+        "exactText": "Pro, plus collaboration tools. Great for small teams.Start a team10M tokens/month with rolloverNo daily token limitUnlimited collaboratorsPriority supportSecure data storage with SOC 2 Type IICustomizable publishing and sharing settingsPriv"
+      },
+      "extractionMethod": "dom"
+    },
+    {
+      "competitorId": "bolt",
+      "planName": "Free",
+      "price": {
+        "kind": "known",
+        "amount": 0,
+        "currency": "unknown",
+        "interval": "monthly",
+        "rawText": "Free"
+      },
+      "freeTier": true,
+      "sourceUrl": "https://bolt.new/pricing",
+      "collectedAt": "2026-12-15T16:33:34.120Z",
+      "supportingText": "Free plan?Are you ready?Start building todayJoin thousands of teams shipping faster with our enterprise platform.Start buildingSolutionsAI App BuilderAI Website BuilderSaaS DevPrototypingSmall BusinessEnterpriseResourcesBlogCommunityHelp Ce",
+      "evidence": {
+        "sourceUrl": "https://bolt.new/pricing",
+        "snapshotId": "bolt-pricing-1797352423887",
+        "collectedAt": "2026-12-15T16:33:43.930Z",
+        "exactText": "Free plan?Are you ready?Start building todayJoin thousands of teams shipping faster with our enterprise platform.Start buildingSolutionsAI App BuilderAI Website BuilderSaaS DevPrototypingSmall BusinessEnterpriseResourcesBlogCommunityHelp Ce"
+      },
+      "extractionMethod": "dom"
+    }
+  ],
+  "homepage": {
+    "competitorId": "bolt",
+    "sourceUrl": "https://bolt.new/",
+    "collectedAt": "2026-12-15T16:33:34.120Z",
+    "extractionMethod": "dom",
+    "headline": {
+      "value": "What will you build today?",
+      "evidence": {
+        "sourceUrl": "https://bolt.new/",
+        "snapshotId": "bolt-homepage-1797352423887",
+        "collectedAt": "2026-12-15T16:33:34.120Z",
+        "exactText": "What will you build today?"
+      }
+    },
+    "subheadline": {
+      "value": "Create stunning apps & websites by chatting with AI.",
+      "evidence": {
+        "sourceUrl": "https://bolt.new/",
+        "snapshotId": "bolt-homepage-1797352423887",
+        "collectedAt": "2026-12-15T16:33:34.120Z",
+        "exactText": "Create stunning apps & websites by chatting with AI."
+      }
+    },
+    "primaryCta": {
+      "value": "AI App Builder",
+      "evidence": {
+        "sourceUrl": "https://bolt.new/",
+        "snapshotId": "bolt-homepage-1797352423887",
+        "collectedAt": "2026-12-15T16:33:34.120Z",
+        "exactText": "AI App Builder"
+      }
+    },
+    "positioning": {
+      "value": "What will you build today?",
+      "evidence": {
+        "sourceUrl": "https://bolt.new/",
+        "snapshotId": "bolt-homepage-1797352423887",
+        "collectedAt": "2026-12-15T16:33:34.120Z",
+        "exactText": "What will you build today?"
+      }
+    },
+    "features": [
+      {
+        "value": "IntelligenceHigh",
+        "evidence": {
+          "sourceUrl": "https://bolt.new/",
+          "snapshotId": "bolt-homepage-1797352423887",
+          "collectedAt": "2026-12-15T16:33:34.120Z",
+          "exactText": "IntelligenceHigh"
+        }
+      },
+      {
+        "value": "Token costBalanced",
+        "evidence": {
+          "sourceUrl": "https://bolt.new/",
+          "snapshotId": "bolt-homepage-1797352423887",
+          "collectedAt": "2026-12-15T16:33:34.120Z",
+          "exactText": "Token costBalanced"
+        }
+      }
+    ]
+  },
+  "pricingHtmlPath": "E:\\Code\\loop\\feasibility\\artifacts\\replay\\run-2026-12-15T16-32-55-9618ae60\\http-bodies\\3ad266557cf2450192099d6bae400065.html",
+  "homepageHtmlPath": "E:\\Code\\loop\\feasibility\\artifacts\\replay\\run-2026-12-15T16-32-55-9618ae60\\http-bodies\\bd041f54a105f5dd2c87d49de81d063e.html"
+}

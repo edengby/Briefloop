@@ -1,0 +1,7 @@
+competitor,plan,amount,rawText,exactText,evidence_ok,method
+lovable,Free,0,"Free","Free, plus100 ",yes,dom
+lovable,Pro,50,"$50/ month","$50/ month — Pro creditsCredit rolloversCredits roll over for 1 month on monthly",no,dom
+replit,Plan 1,20,"$20 ","Core$20 $18 / month, billed annuallyFor personal projects and simple apps.Up to ",yes,dom
+replit,Plan 2,100,"$100 ","Pro$100 $90 / month, billed annuallyFor commercial and professional builds.Every",yes,dom
+bolt,Business,10,"$10","Business →Custom apps for your business, built in an afternoon — no code, no dev",no,dom
+bolt,Free,0,"Free","Free plan?Are you ready?Start building todayJoin thousands of teams shipping fas",yes,dom

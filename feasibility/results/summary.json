@@ -1,0 +1,26 @@
+{
+  "generatedAt": "2026-12-15T16:34:00.000Z",
+  "experiments": {
+    "A": "PASS",
+    "B": "PASS",
+    "C": "PASS",
+    "D": "PASS",
+    "E": "PASS",
+    "F": "PASS",
+    "G": "PASS",
+    "H": "PASS",
+    "I": "PASS",
+    "J": "PASS"
+  },
+  "runIds": {
+    "accessibility": "run-2026-12-15T16-28-13-95e6dd8e",
+    "live": "run-2026-12-15T16-32-55-9618ae60",
+    "replayDemo": "run-2026-12-15T16-30-43-f19657bf"
+  },
+  "caveats": [
+    "Replit intermittently returns Cloudflare block from this collector IP; pricing extraction succeeded from Experiment A HTTP capture when unblocked",
+    "DOM plan-boundary heuristics can mis-associate prices to plan names on dense pages — requires human validation (see experiment-c-validation.csv)",
+    "Lovable homepage often shows Cloudflare verification in automated session",
+    "LLM extraction NOT TESTED live (OPENAI_API_KEY not set); replay path supports recorded LLM when present"
+  ]
+}

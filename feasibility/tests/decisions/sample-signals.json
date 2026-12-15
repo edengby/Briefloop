@@ -1,0 +1,35 @@
+{
+  "_label": "PROVISIONAL_CONTROLLED_FIXTURE_NOT_OFFICIAL_BASE44_SAMPLE",
+  "signals": [
+    {
+      "id": "sig-pricing-lovable-001",
+      "type": "pricing",
+      "competitorId": "lovable",
+      "payload": { "note": "controlled test signal" }
+    },
+    {
+      "id": "sig-pricing-replit-001",
+      "type": "pricing",
+      "competitorId": "replit",
+      "payload": {}
+    },
+    {
+      "id": "sig-ad-example-001",
+      "type": "ad",
+      "competitorId": "bolt",
+      "payload": { "headline": "example ad copy — not verified live" }
+    },
+    {
+      "id": "sig-launch-example-001",
+      "type": "launch",
+      "competitorId": "v0",
+      "payload": { "product": "example launch — fixture only" }
+    },
+    {
+      "id": "sig-pricing-unseen-001",
+      "type": "pricing",
+      "competitorId": "nonexistent-competitor",
+      "payload": {}
+    }
+  ]
+}

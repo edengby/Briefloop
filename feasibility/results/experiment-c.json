@@ -1,0 +1,178 @@
+{
+  "experiment": "C",
+  "runId": "run-2026-12-15T16-28-13-95e6dd8e",
+  "startedAt": "2026-12-15T16:32:43.288Z",
+  "llmUsed": false,
+  "llmSkipped": true,
+  "results": [
+    {
+      "competitorId": "lovable",
+      "collectionBlocked": false,
+      "domCount": 3,
+      "llmCount": 0,
+      "hybridCount": 3,
+      "claims": 1,
+      "auditFailures": [
+        {
+          "claimId": "lovable-Pro",
+          "reason": "exactText not found in stored HTML corpus"
+        }
+      ],
+      "homepage": {
+        "competitorId": "lovable",
+        "sourceUrl": "https://lovable.dev",
+        "collectedAt": "2026-12-15T16:32:43.088Z",
+        "extractionMethod": "dom"
+      }
+    },
+    {
+      "competitorId": "replit",
+      "collectionBlocked": false,
+      "domCount": 3,
+      "llmCount": 0,
+      "hybridCount": 3,
+      "claims": 2,
+      "auditFailures": [],
+      "homepage": {
+        "competitorId": "replit",
+        "sourceUrl": "https://replit.com",
+        "collectedAt": "2026-12-15T16:32:43.205Z",
+        "extractionMethod": "dom",
+        "headline": {
+          "value": "What will you build?",
+          "evidence": {
+            "sourceUrl": "https://replit.com",
+            "snapshotId": "replit-home-1797352363184",
+            "collectedAt": "2026-12-15T16:32:43.205Z",
+            "exactText": "What will you build?"
+          }
+        },
+        "subheadline": {
+          "value": "Meet Replit",
+          "evidence": {
+            "sourceUrl": "https://replit.com",
+            "snapshotId": "replit-home-1797352363184",
+            "collectedAt": "2026-12-15T16:32:43.205Z",
+            "exactText": "Meet Replit"
+          }
+        },
+        "primaryCta": {
+          "value": "Design",
+          "evidence": {
+            "sourceUrl": "https://replit.com",
+            "snapshotId": "replit-home-1797352363184",
+            "collectedAt": "2026-12-15T16:32:43.205Z",
+            "exactText": "Design"
+          }
+        },
+        "positioning": {
+          "value": "What will you build?",
+          "evidence": {
+            "sourceUrl": "https://replit.com",
+            "snapshotId": "replit-home-1797352363184",
+            "collectedAt": "2026-12-15T16:32:43.205Z",
+            "exactText": "What will you build?"
+          }
+        },
+        "features": [
+          {
+            "value": "Integrations",
+            "evidence": {
+              "sourceUrl": "https://replit.com",
+              "snapshotId": "replit-home-1797352363184",
+              "collectedAt": "2026-12-15T16:32:43.205Z",
+              "exactText": "Integrations"
+            }
+          },
+          {
+            "value": "BY USE CASEAppsWebsitesLanding PagesDesignSlides",
+            "evidence": {
+              "sourceUrl": "https://replit.com",
+              "snapshotId": "replit-home-1797352363184",
+              "collectedAt": "2026-12-15T16:32:43.205Z",
+              "exactText": "BY USE CASEAppsWebsitesLanding PagesDesignSlides"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "competitorId": "bolt",
+      "collectionBlocked": false,
+      "domCount": 3,
+      "llmCount": 0,
+      "hybridCount": 3,
+      "claims": 1,
+      "auditFailures": [
+        {
+          "claimId": "bolt-Business",
+          "reason": "exactText not found in stored HTML corpus"
+        }
+      ],
+      "homepage": {
+        "competitorId": "bolt",
+        "sourceUrl": "https://bolt.new",
+        "collectedAt": "2026-12-15T16:32:43.287Z",
+        "extractionMethod": "dom",
+        "headline": {
+          "value": "What will you build today?",
+          "evidence": {
+            "sourceUrl": "https://bolt.new",
+            "snapshotId": "bolt-home-1797352363281",
+            "collectedAt": "2026-12-15T16:32:43.287Z",
+            "exactText": "What will you build today?"
+          }
+        },
+        "subheadline": {
+          "value": "Create stunning apps & websites by chatting with AI.",
+          "evidence": {
+            "sourceUrl": "https://bolt.new",
+            "snapshotId": "bolt-home-1797352363281",
+            "collectedAt": "2026-12-15T16:32:43.287Z",
+            "exactText": "Create stunning apps & websites by chatting with AI."
+          }
+        },
+        "primaryCta": {
+          "value": "AI App Builder",
+          "evidence": {
+            "sourceUrl": "https://bolt.new",
+            "snapshotId": "bolt-home-1797352363281",
+            "collectedAt": "2026-12-15T16:32:43.287Z",
+            "exactText": "AI App Builder"
+          }
+        },
+        "positioning": {
+          "value": "What will you build today?",
+          "evidence": {
+            "sourceUrl": "https://bolt.new",
+            "snapshotId": "bolt-home-1797352363281",
+            "collectedAt": "2026-12-15T16:32:43.287Z",
+            "exactText": "What will you build today?"
+          }
+        },
+        "features": [
+          {
+            "value": "IntelligenceHigh",
+            "evidence": {
+              "sourceUrl": "https://bolt.new",
+              "snapshotId": "bolt-home-1797352363281",
+              "collectedAt": "2026-12-15T16:32:43.287Z",
+              "exactText": "IntelligenceHigh"
+            }
+          },
+          {
+            "value": "Token costBalanced",
+            "evidence": {
+              "sourceUrl": "https://bolt.new",
+              "snapshotId": "bolt-home-1797352363281",
+              "collectedAt": "2026-12-15T16:32:43.287Z",
+              "exactText": "Token costBalanced"
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "validationCsv": "E:\\Code\\loop\\feasibility\\results\\experiment-c-validation.csv",
+  "status": "PASS"
+}

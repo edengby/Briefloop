@@ -1,0 +1,67 @@
+# Briefloop — Decision Log
+
+**Draft — 15 December 2026.** Update with actual results before submission.
+
+## Implementation tracking (live)
+
+| Item | Status |
+|------|--------|
+| Published sample `cases.json` | In repo as `fixtures/controlled/assignment-sample-cases.json`; Zod input/output frozen (M1.5). Hidden reviewer cases are same schema — engine must generalize (M3.4+) |
+| Implementation order | [TASKS.md](TASKS.md) is the single source of truth | Short answers follow the assignment's five prompts. Interview episodes are simulated; implementation choices are not test results.
+
+## 1. What happened to the user?
+
+- **Simulated episode (Maya, Head of Growth):** our discovery notes describe Monday 08:30–10:30 spent rebuilding a competitor Google Slides deck for the 11:00 leadership meeting, using screenshots of Lovable, Replit and Bolt homepages and pricing pages. Half the work was described as cropping.
+- Another reported episode: an AI summary claimed a 30% competitor price cut that was incorrect; leadership reacted. Maya now needs a source link beside any number. Her relevant success measure is Monday preparation time, not signup predictions.
+- These observations are from fictional discovery, not product usage. The later Maya transcript should be cross-checked before quoting it verbatim.
+
+## 2. Why this problem and this scope?
+
+- Automate a recurring, concrete deliverable using public pages. Target <=15 minutes of active review versus the simulated 120-minute baseline; no measured savings yet. Three default competitors reflect Maya's workflow, not a fixed system limit.
+- Pricing-only change detection and homepage captures; weekly plus manual generation, evidence links, editable PPTX download. No ads, launch intelligence or homepage messaging analysis. No complex editor, user management or Google Slides API.
+- Daniel's ad idea/approval problem would require performance/approval context we cannot reliably access; predicted CTR is not observed performance. Noa's launch workflow requires multi-source identity resolution and rumor verification. Both are legitimate problems, but neither is the selected user task.
+- Only public data and authorized access; do not invent missing evidence. Source structures and anti-bot restrictions limit reliable automation. Reviewer CLI and zero-key replay are required, not optional extras.
+
+## 3. What else could solve the need?
+
+| Alternative | Trade-off |
+| --- | --- |
+| Screenshot-only weekly deck | Cheapest, highly transparent, but Maya still manually checks prices across weeks. |
+| LLM-based competitor analyst | Flexible summaries across novel sites, but harder to validate, incurs model dependency/cost and risks unsupported claims; broader than the immediate workflow. |
+| **Chosen: deterministic deck builder with verified pricing comparison** | Automates collection, comparison and assembly; reproducible, testable and no runtime model key. Requires site adapters and abstention on unsupported fields. |
+
+AI tools may assist development; no LLM is needed inside the MVP unless evidence shows deterministic extraction cannot meet the task. Use DOM first, not OCR. Prefer explicit unknown over plausible guessing. The UI is a read-only slide viewer and history, not a chat interface or full presentation editor.
+
+## 4. What assumption could make this fail?
+
+**Risky assumption:** the default public pricing pages expose sufficiently stable, unambiguous plan/price/term associations that a deterministic parser can reliably detect useful changes and avoid false claims.
+
+**Proposed acceptance experiment (not yet run under these thresholds):**
+
+- Before executing, freeze a manual reference set of visible pricing cards and terms for the three official sources, including free, annual/monthly, usage and ambiguous tiers. Run fresh collection twice per source; compare against independently checked labels. Test controlled change, unchanged, missing and misleading plan-price cases through the same engine.
+- **Success boundary:** at least two of three default pricing sources provide complete, verified comparable pricing for the scoped fields on both captures; every emitted numeric field matches its correct plan context; zero unsupported changes; unchanged, failure and missing-baseline tests pass. All three are the desired coverage, not a guaranteed outcome. A run with one failed source remains Partial.
+- **Failure boundary:** any wrong price/plan association or unsupported numerical claim, fewer than two reliably comparable sources, or an unknown source reported as unchanged. Tighten validation or narrow support; if deterministic parsing is insufficient, reconsider a bounded extraction helper only after evaluating its evidence accuracy. Never weaken verification to pass the test.
+- **Usability hypothesis (unrun):** time a human completing the first-use workflow and reviewing a generated deck with evidence. Target <=15 minutes including corrections. Report actual time and reviewer identity/context, not a fictional Maya usability validation.
+
+Prior feasibility report supplied in conversation described a conditional go for Playwright, PPTX, replay and 10 tests, but also Replit anti-bot variability and a Lovable price association risk. It is preliminary and not independently checked here; the experiment above is a new prospective gate, not a claim that those thresholds were predeclared for earlier experiments.
+
+## 5. What remains unproven?
+
+- Actual extraction accuracy and resilience across source redesigns, localized billing variants and blocked pages; complete unseen-input behavior; real hosted browser/worker reliability and costs; actual unattended scheduled execution. Validate these on the final implementation.
+- Manual work remains: inspect evidence, confirm unusual changes or unknown sources, review slide crop/readability, and import/edit/present in Google Slides if desired. Human review is not replaced by an automatic pricing recommendation.
+- No real adoption, no validated conversion impact, no measured time saved. Fictional interviewees cannot open links or test the product.
+- A shared-password single workspace and single-host storage are deliberately limited MVP choices; individual accounts, RBAC/SSO, scaling and email delivery are deferred unless core is complete. No employer material may be reused; confirm provenance before release.
+
+## Additional product decisions (implementation reference)
+
+| Decision | Reason |
+| --- | --- |
+| Weekly baseline, not last manual run | Preserve changes since prior leadership cycle. Missing weekly baseline is unknown. |
+| Automated decks retained; manual decks deletable | Maintain comparison history and allow cleanup of experiments. |
+| Background jobs, durable status and log | Close the tab; retain actual run outcome and destination. |
+| Stale screenshot only as labeled fallback | Preserve context without claiming old facts are current. |
+| Google Slides-style viewer + simple history, Linear-inspired styling | Familiar slide navigation without implementing an editor. |
+| App delivery by default; email opt-in future | Avoid dependency while preserving a useful delivery destination. |
+| CLI instead of additional reviewer upload UI | Meets file contract with less UI work; invitation explicitly asks for command. |
+
+**Finalization checklist:** replace this draft's prospective statements with actual experiment outcomes, run/test references and measured limitations; do not retroactively change success thresholds or report proposed features as shipped.

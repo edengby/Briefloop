@@ -1,0 +1,33 @@
+{
+  "experiment": "E",
+  "runId": "run-2026-12-15T16-28-13-95e6dd8e",
+  "startedAt": "2026-12-15T16:32:46.282Z",
+  "liveRuns": [
+    {
+      "competitorId": "lovable",
+      "hashStable": true,
+      "repeatDiff": "no_relevant_change",
+      "selfDiff": "no_relevant_change"
+    },
+    {
+      "competitorId": "replit",
+      "hashStable": true,
+      "repeatDiff": "no_relevant_change",
+      "selfDiff": "no_relevant_change"
+    },
+    {
+      "competitorId": "bolt",
+      "hashStable": true,
+      "repeatDiff": "no_relevant_change",
+      "selfDiff": "no_relevant_change"
+    }
+  ],
+  "controlledFixture": {
+    "label": "CONTROLLED_FIXTURE",
+    "classification": "meaningful",
+    "changes": [
+      "Price change Pro: 25 → 20 (-20.0%)"
+    ]
+  },
+  "status": "PASS"
+}

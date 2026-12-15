@@ -1,0 +1,359 @@
+{
+  "experiment": "A",
+  "runId": "run-2026-12-15T16-28-13-95e6dd8e",
+  "startedAt": "2026-12-15T16:28:13.733Z",
+  "observations": [
+    {
+      "competitorId": "lovable",
+      "pageKind": "homepage",
+      "requestedUrl": "https://lovable.dev",
+      "finalUrl": "https://lovable.dev/",
+      "httpStatus": 403,
+      "durationMs": 21625,
+      "renderMode": "playwright",
+      "jsRequired": true,
+      "meaningfulContent": true,
+      "authRequired": false,
+      "cookieBanner": false,
+      "antiBotSignals": [
+        "http_403",
+        "cloudflare_hint",
+        "captcha_in_html",
+        "playwright_403"
+      ],
+      "geoCurrencyNotes": [],
+      "collectionRestrictions": [],
+      "recommendedMethod": "playwright",
+      "rawHtmlPath": "E:\\Code\\loop\\feasibility\\artifacts\\raw\\run-2026-12-15T16-28-13-95e6dd8e\\lovable-homepage-http.html",
+      "visibleTextLength": 311,
+      "title": "Just a moment...",
+      "runId": "run-2026-12-15T16-28-13-95e6dd8e",
+      "snapshotId": "lovable-homepage-1797352093733",
+      "collectedAt": "2026-12-15T16:28:13.733Z"
+    },
+    {
+      "competitorId": "lovable",
+      "pageKind": "pricing",
+      "requestedUrl": "https://lovable.dev/pricing",
+      "finalUrl": "https://lovable.dev/pricing",
+      "httpStatus": 200,
+      "durationMs": 18704,
+      "renderMode": "playwright",
+      "jsRequired": true,
+      "meaningfulContent": true,
+      "authRequired": false,
+      "cookieBanner": false,
+      "antiBotSignals": [
+        "cloudflare_hint"
+      ],
+      "geoCurrencyNotes": [
+        "USD symbols present"
+      ],
+      "collectionRestrictions": [],
+      "recommendedMethod": "playwright",
+      "rawHtmlPath": "E:\\Code\\loop\\feasibility\\artifacts\\raw\\run-2026-12-15T16-28-13-95e6dd8e\\lovable-pricing-http.html",
+      "visibleTextLength": 9336,
+      "title": "Lovable Pricing",
+      "runId": "run-2026-12-15T16-28-13-95e6dd8e",
+      "snapshotId": "lovable-pricing-1797352115387",
+      "collectedAt": "2026-12-15T16:28:35.387Z"
+    },
+    {
+      "competitorId": "replit",
+      "pageKind": "homepage",
+      "requestedUrl": "https://replit.com",
+      "finalUrl": "https://replit.com/",
+      "httpStatus": 200,
+      "durationMs": 848,
+      "renderMode": "http",
+      "jsRequired": false,
+      "meaningfulContent": true,
+      "authRequired": false,
+      "cookieBanner": false,
+      "antiBotSignals": [
+        "cloudflare_hint",
+        "playwright_403"
+      ],
+      "geoCurrencyNotes": [
+        "USD symbols present"
+      ],
+      "collectionRestrictions": [],
+      "recommendedMethod": "http",
+      "rawHtmlPath": "E:\\Code\\loop\\feasibility\\artifacts\\raw\\run-2026-12-15T16-28-13-95e6dd8e\\replit-homepage-http.html",
+      "visibleTextLength": 746,
+      "title": "Attention Required! | Cloudflare",
+      "runId": "run-2026-12-15T16-28-13-95e6dd8e",
+      "snapshotId": "replit-homepage-1797352134165",
+      "collectedAt": "2026-12-15T16:28:54.165Z"
+    },
+    {
+      "competitorId": "replit",
+      "pageKind": "pricing",
+      "requestedUrl": "https://replit.com/pricing",
+      "finalUrl": "https://replit.com/pricing",
+      "httpStatus": 200,
+      "durationMs": 848,
+      "renderMode": "http",
+      "jsRequired": false,
+      "meaningfulContent": true,
+      "authRequired": false,
+      "cookieBanner": false,
+      "antiBotSignals": [
+        "cloudflare_hint",
+        "playwright_403"
+      ],
+      "geoCurrencyNotes": [
+        "USD symbols present"
+      ],
+      "collectionRestrictions": [],
+      "recommendedMethod": "http",
+      "rawHtmlPath": "E:\\Code\\loop\\feasibility\\artifacts\\raw\\run-2026-12-15T16-28-13-95e6dd8e\\replit-pricing-http.html",
+      "visibleTextLength": 746,
+      "title": "Attention Required! | Cloudflare",
+      "runId": "run-2026-12-15T16-28-13-95e6dd8e",
+      "snapshotId": "replit-pricing-1797352135064",
+      "collectedAt": "2026-12-15T16:28:55.064Z"
+    },
+    {
+      "competitorId": "bolt",
+      "pageKind": "homepage",
+      "requestedUrl": "https://bolt.new",
+      "finalUrl": "https://bolt.new/",
+      "httpStatus": 200,
+      "durationMs": 6519,
+      "renderMode": "http",
+      "jsRequired": false,
+      "meaningfulContent": true,
+      "authRequired": false,
+      "cookieBanner": false,
+      "antiBotSignals": [
+        "cloudflare_hint"
+      ],
+      "geoCurrencyNotes": [
+        "USD symbols present"
+      ],
+      "collectionRestrictions": [],
+      "recommendedMethod": "http",
+      "rawHtmlPath": "E:\\Code\\loop\\feasibility\\artifacts\\raw\\run-2026-12-15T16-28-13-95e6dd8e\\bolt-homepage-http.html",
+      "visibleTextLength": 3252,
+      "title": "Bolt AI builder: Websites, apps & prototypes",
+      "runId": "run-2026-12-15T16-28-13-95e6dd8e",
+      "snapshotId": "bolt-homepage-1797352135931",
+      "collectedAt": "2026-12-15T16:28:55.931Z"
+    },
+    {
+      "competitorId": "bolt",
+      "pageKind": "pricing",
+      "requestedUrl": "https://bolt.new/pricing",
+      "finalUrl": "https://bolt.new/pricing",
+      "httpStatus": 200,
+      "durationMs": 5443,
+      "renderMode": "http",
+      "jsRequired": false,
+      "meaningfulContent": true,
+      "authRequired": false,
+      "cookieBanner": false,
+      "antiBotSignals": [
+        "cloudflare_hint"
+      ],
+      "geoCurrencyNotes": [
+        "USD symbols present"
+      ],
+      "collectionRestrictions": [],
+      "recommendedMethod": "http",
+      "rawHtmlPath": "E:\\Code\\loop\\feasibility\\artifacts\\raw\\run-2026-12-15T16-28-13-95e6dd8e\\bolt-pricing-http.html",
+      "visibleTextLength": 5128,
+      "title": "Plans & pricing: Bolt’s AI powered website and app builder",
+      "runId": "run-2026-12-15T16-28-13-95e6dd8e",
+      "snapshotId": "bolt-pricing-1797352143166",
+      "collectedAt": "2026-12-15T16:29:03.166Z"
+    },
+    {
+      "competitorId": "v0",
+      "pageKind": "homepage",
+      "requestedUrl": "https://v0.dev",
+      "finalUrl": "https://v0.app/",
+      "httpStatus": 200,
+      "durationMs": 3582,
+      "renderMode": "http",
+      "jsRequired": false,
+      "meaningfulContent": true,
+      "authRequired": false,
+      "cookieBanner": false,
+      "antiBotSignals": [],
+      "geoCurrencyNotes": [
+        "USD symbols present"
+      ],
+      "collectionRestrictions": [],
+      "recommendedMethod": "http",
+      "rawHtmlPath": "E:\\Code\\loop\\feasibility\\artifacts\\raw\\run-2026-12-15T16-28-13-95e6dd8e\\v0-homepage-http.html",
+      "visibleTextLength": 3692,
+      "title": "v0 by Vercel - Build Full-Stack Web Apps with AI",
+      "runId": "run-2026-12-15T16-28-13-95e6dd8e",
+      "snapshotId": "v0-homepage-1797352148942",
+      "collectedAt": "2026-12-15T16:29:08.942Z"
+    },
+    {
+      "competitorId": "v0",
+      "pageKind": "pricing",
+      "requestedUrl": "https://v0.dev/pricing",
+      "finalUrl": "https://v0.app/pricing",
+      "httpStatus": 200,
+      "durationMs": 3777,
+      "renderMode": "http",
+      "jsRequired": false,
+      "meaningfulContent": true,
+      "authRequired": false,
+      "cookieBanner": true,
+      "antiBotSignals": [],
+      "geoCurrencyNotes": [
+        "USD symbols present"
+      ],
+      "collectionRestrictions": [],
+      "recommendedMethod": "http",
+      "rawHtmlPath": "E:\\Code\\loop\\feasibility\\artifacts\\raw\\run-2026-12-15T16-28-13-95e6dd8e\\v0-pricing-http.html",
+      "visibleTextLength": 2844,
+      "title": "v0 by Vercel",
+      "runId": "run-2026-12-15T16-28-13-95e6dd8e",
+      "snapshotId": "v0-pricing-1797352152942",
+      "collectedAt": "2026-12-15T16:29:12.942Z"
+    },
+    {
+      "competitorId": "claude-code",
+      "pageKind": "homepage",
+      "requestedUrl": "https://www.anthropic.com/claude-code",
+      "finalUrl": "https://claude.com/product/claude-code",
+      "httpStatus": 200,
+      "durationMs": 2726,
+      "renderMode": "playwright",
+      "jsRequired": true,
+      "meaningfulContent": true,
+      "authRequired": false,
+      "cookieBanner": false,
+      "antiBotSignals": [
+        "cloudflare_hint"
+      ],
+      "geoCurrencyNotes": [
+        "USD symbols present"
+      ],
+      "collectionRestrictions": [],
+      "recommendedMethod": "playwright",
+      "rawHtmlPath": "E:\\Code\\loop\\feasibility\\artifacts\\raw\\run-2026-12-15T16-28-13-95e6dd8e\\claude-code-homepage-http.html",
+      "visibleTextLength": 17202,
+      "title": "Claude Code by Anthropic | AI coding agent and assistant",
+      "runId": "run-2026-12-15T16-28-13-95e6dd8e",
+      "snapshotId": "claude-code-homepage-1797352157183",
+      "collectedAt": "2026-12-15T16:29:17.183Z"
+    },
+    {
+      "competitorId": "claude-code",
+      "pageKind": "pricing",
+      "requestedUrl": "https://www.anthropic.com/pricing",
+      "finalUrl": "https://claude.com/pricing",
+      "httpStatus": 200,
+      "durationMs": 2879,
+      "renderMode": "http",
+      "jsRequired": false,
+      "meaningfulContent": true,
+      "authRequired": false,
+      "cookieBanner": false,
+      "antiBotSignals": [
+        "cloudflare_hint"
+      ],
+      "geoCurrencyNotes": [
+        "USD symbols present"
+      ],
+      "collectionRestrictions": [],
+      "recommendedMethod": "http",
+      "rawHtmlPath": "E:\\Code\\loop\\feasibility\\artifacts\\raw\\run-2026-12-15T16-28-13-95e6dd8e\\claude-code-pricing-http.html",
+      "visibleTextLength": 23861,
+      "title": "Plans & pricing | Claude by Anthropic",
+      "runId": "run-2026-12-15T16-28-13-95e6dd8e",
+      "snapshotId": "claude-code-pricing-1797352160070",
+      "collectedAt": "2026-12-15T16:29:20.070Z"
+    },
+    {
+      "competitorId": "openai-codex",
+      "pageKind": "homepage",
+      "requestedUrl": "https://openai.com/codex/",
+      "finalUrl": "https://openai.com/codex/",
+      "httpStatus": 200,
+      "durationMs": 20462,
+      "renderMode": "http",
+      "jsRequired": false,
+      "meaningfulContent": false,
+      "authRequired": false,
+      "cookieBanner": false,
+      "antiBotSignals": [
+        "cloudflare_hint",
+        "playwright_403"
+      ],
+      "geoCurrencyNotes": [
+        "USD symbols present"
+      ],
+      "collectionRestrictions": [],
+      "recommendedMethod": "http",
+      "rawHtmlPath": "E:\\Code\\loop\\feasibility\\artifacts\\raw\\run-2026-12-15T16-28-13-95e6dd8e\\openai-codex-homepage-http.html",
+      "visibleTextLength": 58,
+      "title": "Just a moment...",
+      "runId": "run-2026-12-15T16-28-13-95e6dd8e",
+      "snapshotId": "openai-codex-homepage-1797352163133",
+      "collectedAt": "2026-12-15T16:29:23.133Z"
+    },
+    {
+      "competitorId": "openai-codex",
+      "pageKind": "pricing",
+      "requestedUrl": "https://openai.com/api/pricing/",
+      "finalUrl": "https://openai.com/api/pricing/",
+      "httpStatus": 200,
+      "durationMs": 18476,
+      "renderMode": "http",
+      "jsRequired": false,
+      "meaningfulContent": false,
+      "authRequired": false,
+      "cookieBanner": false,
+      "antiBotSignals": [
+        "cloudflare_hint",
+        "playwright_403"
+      ],
+      "geoCurrencyNotes": [
+        "USD symbols present"
+      ],
+      "collectionRestrictions": [],
+      "recommendedMethod": "http",
+      "rawHtmlPath": "E:\\Code\\loop\\feasibility\\artifacts\\raw\\run-2026-12-15T16-28-13-95e6dd8e\\openai-codex-pricing-http.html",
+      "visibleTextLength": 58,
+      "title": "Just a moment...",
+      "runId": "run-2026-12-15T16-28-13-95e6dd8e",
+      "snapshotId": "openai-codex-pricing-1797352183634",
+      "collectedAt": "2026-12-15T16:29:43.634Z"
+    }
+  ],
+  "urlRegistry": {
+    "lovable": {
+      "homepage": "https://lovable.dev",
+      "pricing": "https://lovable.dev/pricing"
+    },
+    "replit": {
+      "homepage": "https://replit.com",
+      "pricing": "https://replit.com/pricing"
+    },
+    "bolt": {
+      "homepage": "https://bolt.new",
+      "pricing": "https://bolt.new/pricing"
+    },
+    "v0": {
+      "homepage": "https://v0.dev",
+      "pricing": "https://v0.dev/pricing"
+    },
+    "claude-code": {
+      "homepage": "https://www.anthropic.com/claude-code",
+      "pricing": "https://www.anthropic.com/pricing"
+    },
+    "openai-codex": {
+      "homepage": "https://openai.com/codex/",
+      "pricing": "https://openai.com/api/pricing/"
+    }
+  },
+  "status": "PASS"
+}

@@ -1,0 +1,51 @@
+import fs from "node:fs";
+import path from "node:path";
+import { NextResponse } from "next/server";
+import { isAuthenticated } from "@/src/lib/auth";
+import { getArtifactRoot, getDb } from "@/src/storage/db";
+
+export async function GET(
+  request: Request,
+  context: { params: Promise<{ id: string }> },
+) {
+  if (!(await isAuthenticated())) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+  const { id } = await context.params;
+  const url = new URL(request.url);
+  const kind = url.searchParams.get("kind");
+  if (kind !== "home" && kind !== "pricing") {
+    return NextResponse.json({ error: "Invalid kind" }, { status: 400 });
+  }
+
+  const db = getDb();
+  const pres = db
+    .prepare(`SELECT run_id AS runId FROM presentations WHERE id = ?`)
+    .get(id) as { runId: string } | undefined;
+  if (!pres) {
+    return NextResponse.json({ error: "Not found" }, { status: 404 });
+  }
+
+  const cap = db
+    .prepare(
+      `SELECT screenshot_path AS screenshotPath FROM captures
+       WHERE run_id = ? AND kind = ? AND status = 'ok' ORDER BY collected_at DESC LIMIT 1`,
+    )
+    .get(pres.runId, kind) as { screenshotPath: string } | undefined;
+
+  const shot = cap?.screenshotPath;
+  if (!shot || !fs.existsSync(shot)) {
+    return NextResponse.json({ error: "Capture not found" }, { status: 404 });
+  }
+
+  const root = path.resolve(getArtifactRoot());
+  const resolved = path.resolve(shot);
+  if (!resolved.startsWith(root)) {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
+
+  const buf = fs.readFileSync(resolved);
+  return new NextResponse(buf, {
+    headers: { "Content-Type": "image/png", "Cache-Control": "private, max-age=3600" },
+  });
+}

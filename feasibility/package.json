@@ -1,0 +1,38 @@
+{
+  "name": "brightloop-feasibility",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc",
+    "test": "vitest run",
+    "feasibility": "tsx scripts/run-all.ts",
+    "exp:a": "tsx src/cli/exp-a.ts",
+    "exp:b": "tsx src/cli/exp-b.ts",
+    "exp:c": "tsx src/cli/exp-c.ts",
+    "exp:d": "tsx src/cli/exp-d.ts",
+    "exp:e": "tsx src/cli/exp-e.ts",
+    "exp:f": "tsx src/cli/exp-f.ts",
+    "exp:g": "tsx src/cli/exp-g.ts",
+    "exp:h": "tsx src/cli/exp-h.ts",
+    "exp:j": "tsx src/cli/exp-j.ts",
+    "collect:live": "tsx src/cli/collect-live.ts",
+    "process:replay": "tsx src/cli/process-replay.ts",
+    "report": "tsx src/cli/report.ts"
+  },
+  "dependencies": {
+    "cheerio": "^1.0.0",
+    "node-cron": "^3.0.3",
+    "pptxgenjs": "^3.12.0",
+    "zod": "^3.24.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.49.1",
+    "@types/node": "^22.10.2",
+    "@types/node-cron": "^3.0.11",
+    "playwright": "^1.49.1",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8"
+  }
+}

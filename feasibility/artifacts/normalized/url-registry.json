@@ -1,0 +1,29 @@
+{
+  "runId": "run-2026-12-15T16-28-13-95e6dd8e",
+  "registry": {
+    "lovable": {
+      "homepage": "https://lovable.dev",
+      "pricing": "https://lovable.dev/pricing"
+    },
+    "replit": {
+      "homepage": "https://replit.com",
+      "pricing": "https://replit.com/pricing"
+    },
+    "bolt": {
+      "homepage": "https://bolt.new",
+      "pricing": "https://bolt.new/pricing"
+    },
+    "v0": {
+      "homepage": "https://v0.dev",
+      "pricing": "https://v0.dev/pricing"
+    },
+    "claude-code": {
+      "homepage": "https://www.anthropic.com/claude-code",
+      "pricing": "https://www.anthropic.com/pricing"
+    },
+    "openai-codex": {
+      "homepage": "https://openai.com/codex/",
+      "pricing": "https://openai.com/api/pricing/"
+    }
+  }
+}

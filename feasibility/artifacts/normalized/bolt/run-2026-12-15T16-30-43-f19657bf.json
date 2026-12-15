@@ -1,0 +1,72 @@
+{
+  "runId": "run-2026-12-15T16-30-43-f19657bf",
+  "competitorId": "bolt",
+  "collectedAt": "2026-12-15T16:31:21.490Z",
+  "pricingUrl": "https://bolt.new/pricing",
+  "homepageUrl": "https://bolt.new/",
+  "pricing": [],
+  "homepage": {
+    "competitorId": "bolt",
+    "sourceUrl": "https://bolt.new/",
+    "collectedAt": "2026-12-15T16:31:21.490Z",
+    "extractionMethod": "dom",
+    "headline": {
+      "value": "What will you build today?",
+      "evidence": {
+        "sourceUrl": "https://bolt.new/",
+        "snapshotId": "bolt-homepage-1797352291162",
+        "collectedAt": "2026-12-15T16:31:21.490Z",
+        "exactText": "What will you build today?"
+      }
+    },
+    "subheadline": {
+      "value": "Create stunning apps & websites by chatting with AI.",
+      "evidence": {
+        "sourceUrl": "https://bolt.new/",
+        "snapshotId": "bolt-homepage-1797352291162",
+        "collectedAt": "2026-12-15T16:31:21.490Z",
+        "exactText": "Create stunning apps & websites by chatting with AI."
+      }
+    },
+    "primaryCta": {
+      "value": "AI App Builder",
+      "evidence": {
+        "sourceUrl": "https://bolt.new/",
+        "snapshotId": "bolt-homepage-1797352291162",
+        "collectedAt": "2026-12-15T16:31:21.490Z",
+        "exactText": "AI App Builder"
+      }
+    },
+    "positioning": {
+      "value": "What will you build today?",
+      "evidence": {
+        "sourceUrl": "https://bolt.new/",
+        "snapshotId": "bolt-homepage-1797352291162",
+        "collectedAt": "2026-12-15T16:31:21.490Z",
+        "exactText": "What will you build today?"
+      }
+    },
+    "features": [
+      {
+        "value": "IntelligenceHigh",
+        "evidence": {
+          "sourceUrl": "https://bolt.new/",
+          "snapshotId": "bolt-homepage-1797352291162",
+          "collectedAt": "2026-12-15T16:31:21.490Z",
+          "exactText": "IntelligenceHigh"
+        }
+      },
+      {
+        "value": "Token costBalanced",
+        "evidence": {
+          "sourceUrl": "https://bolt.new/",
+          "snapshotId": "bolt-homepage-1797352291162",
+          "collectedAt": "2026-12-15T16:31:21.490Z",
+          "exactText": "Token costBalanced"
+        }
+      }
+    ]
+  },
+  "pricingHtmlPath": "E:\\Code\\loop\\feasibility\\artifacts\\replay\\run-2026-12-15T16-30-43-f19657bf\\http-bodies\\3ad266557cf2450192099d6bae400065.html",
+  "homepageHtmlPath": "E:\\Code\\loop\\feasibility\\artifacts\\replay\\run-2026-12-15T16-30-43-f19657bf\\http-bodies\\bd041f54a105f5dd2c87d49de81d063e.html"
+}

@@ -1,0 +1,25 @@
+{
+  "elapsedSeconds": "5.7",
+  "runId": "2e8c384a-f1c8-40f5-a7e0-b0bf737a53c4",
+  "presentationId": "4047a10c-a7c1-45a3-8e78-d480009548b8",
+  "pptxExists": true,
+  "pptxBytes": 508545,
+  "modelPath": "E:\\Code\\loop\\data\\artifacts\\2e8c384a-f1c8-40f5-a7e0-b0bf737a53c4\\slide-model.json",
+  "captures": [
+    {
+      "kind": "home",
+      "status": "ok",
+      "screenshotExists": true,
+      "screenshotBytes": 317609,
+      "collectedAt": "2026-12-15T18:08:53.538Z"
+    },
+    {
+      "kind": "pricing",
+      "status": "ok",
+      "screenshotExists": true,
+      "screenshotBytes": 131557,
+      "collectedAt": "2026-12-15T18:08:56.200Z"
+    }
+  ],
+  "artifactRoot": "E:\\Code\\loop\\data\\artifacts"
+}
