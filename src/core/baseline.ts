@@ -7,8 +7,12 @@ export function latestScheduledBaselineRunId(
   const row = db
     .prepare(
       `SELECT id FROM runs
-       WHERE trigger = 'scheduled' AND status IN ('completed', 'partial')
-       AND (? IS NULL OR queued_at < ?)
+       WHERE trigger = 'scheduled'
+         AND mode = 'live'
+         AND status IN ('completed', 'partial')
+         AND (scheduled_slot_key IS NULL OR scheduled_slot_key NOT LIKE 'demo-%')
+         AND (frozen_config_json IS NULL OR frozen_config_json NOT LIKE '%"e2e":true%')
+         AND (? IS NULL OR queued_at < ?)
        ORDER BY queued_at DESC LIMIT 1`,
     )
     .get(beforeIso ?? null, beforeIso ?? null) as { id: string } | undefined;

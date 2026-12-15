@@ -24,6 +24,14 @@ describe("url-safety extended", () => {
     ).rejects.toMatchObject({ reason: "dns_rebinding" });
   });
 
+  it("rejects redirect chains that are too long", async () => {
+    await expect(
+      validateRedirectChain("https://lovable.dev/", "https://lovable.dev/pricing", 99, {
+        checkDns: false,
+      }),
+    ).rejects.toMatchObject({ reason: "too_many_redirects" });
+  });
+
   it("validates redirect chains within hop limit", async () => {
     const u = await validateRedirectChain(
       "https://lovable.dev/",

@@ -23,7 +23,7 @@ export async function GET() {
          r.progress_json AS progressJson
        FROM runs r
        LEFT JOIN presentations p ON p.run_id = r.id AND p.deleted_at IS NULL
-       WHERE r.trigger = 'manual'
+       WHERE r.trigger IN ('manual', 'scheduled')
        ORDER BY r.queued_at DESC
        LIMIT 50`,
     )

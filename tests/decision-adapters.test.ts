@@ -2,9 +2,13 @@ import { describe, expect, it } from "vitest";
 import { decide } from "@/src/core/decide";
 import { parseCasesJson } from "@/src/core/schemas/parse-cases";
 import {
+  assignmentItemFromChange,
   comparePricingEvidence,
+  deckFindingsFromCompare,
   plansFromSuppliedClaim,
+  validateExtractedInventory,
 } from "@/src/core/pricing-intelligence";
+import type { PricingChange } from "@/src/core/compare";
 import { parsePricingSignalText } from "@/src/core/pricing-signal";
 
 describe("shared decision pipeline", () => {
@@ -57,5 +61,86 @@ describe("shared decision pipeline", () => {
     ];
     const cmp = comparePricingEvidence(baseline, current);
     expect(cmp.changes).toHaveLength(1);
+  });
+
+  it("assignmentItemFromChange covers non price_change shapes", () => {
+    const added: PricingChange = { kind: "plan_added", planName: "Starter" };
+    const item = assignmentItemFromChange("sig-1", "Bolt", added, {
+      evidenceMode: "live",
+      sourceLabel: "bolt.new/pricing",
+    });
+    expect(item.change_type).toBe("plan_added");
+    expect(item.current).toBeUndefined();
+
+    const removed: PricingChange = { kind: "plan_removed", planName: "Legacy" };
+    expect(assignmentItemFromChange("sig-2", "Bolt", removed, {
+      evidenceMode: "recorded",
+      sourceLabel: "bolt.new/pricing",
+    }).action).toMatch(/removed/i);
+
+    const interval: PricingChange = {
+      kind: "interval_change",
+      planKey: "pro",
+      planName: "Pro",
+      previous: "monthly",
+      current: "annual",
+    };
+    expect(assignmentItemFromChange("sig-3", "Bolt", interval, {
+      evidenceMode: "supplied",
+      sourceLabel: "bolt.new/pricing",
+    }).action).toMatch(/billing-term change/i);
+  });
+
+  it("deckFindingsFromCompare maps compare rows to deck findings", () => {
+    const baseline = [
+      {
+        planKey: "pro",
+        planName: "Pro",
+        amountText: "$20",
+        currency: "USD",
+        interval: "monthly",
+        evidenceSnippet: "Pro plan $20/month on official pricing page",
+      },
+    ];
+    const current = [
+      {
+        planKey: "pro",
+        planName: "Pro",
+        amountText: "$25",
+        currency: "USD",
+        interval: "monthly",
+        evidenceSnippet: "Pro plan $25/month on official pricing page",
+      },
+    ];
+    const findings = deckFindingsFromCompare(comparePricingEvidence(baseline, current), {
+      competitorId: "lovable",
+      competitorName: "Lovable",
+      provenance: { evidenceMode: "live", sourceLabel: "lovable.dev/pricing", captureId: "cap-1" },
+    });
+    expect(findings[0]?.evidenceMode).toBe("live");
+    expect(findings[0]?.evidenceCaptureId).toBe("cap-1");
+  });
+
+  it("validateExtractedInventory splits verified rows", () => {
+    const { verified, rejected } = validateExtractedInventory([
+      {
+        planKey: "pro",
+        planName: "Pro",
+        amountText: "$25",
+        currency: "USD",
+        interval: "monthly",
+        evidenceSnippet: "Pro plan $25/month billed monthly",
+      },
+      {
+        planKey: "ghost",
+        planName: "Ghost",
+        amountText: "$9",
+        currency: "USD",
+        interval: "monthly",
+        evidenceSnippet: "no plan name or price alignment",
+      },
+    ]);
+    expect(verified.length).toBe(1);
+    expect(rejected.length).toBe(1);
   });
 });

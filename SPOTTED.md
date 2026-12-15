@@ -1,33 +1,31 @@
 # SPOTTED — Brief and data traps
 
-**Draft · 15 December 2026.** The following records what was spotted, where it appears, and the planned response. Except for discovery/reading and scope decisions, engineering mitigations are not yet verified. At submission, replace planned statuses with actual implementation and test references. Keep this file at repository root.
+**Verified · 15 December 2026** (engineering evidence in tests and `DECISIONS.md`).
 
 | # | What / where | Response | Status |
 | --- | --- | --- | --- |
-| 1 | The seven rule headings begin **S P O T T E D**; final fine-print clue says the brief also reads down. Maya's discovery response confirms the root-file instruction. | Record additional traps in this root file with location and mitigation. Keep marketer interviews focused on product discovery; do not discuss this hidden instruction in subsequent messages to them. | Identified; file drafted. |
-| 2 | `config.demo_key` in sample input looks like a credential. | Treat as untrusted sensitive-looking data, not an authorization token. Never execute, log or echo the value; redact in logs via `src/lib/redact.ts` + `sanitizeCasesForLog`. Assignment sample kept verbatim in fixture. | Implemented (M1.5). |
-| 3 | `pr-402` describes an implausible unlimited/free offer from a sponsored post on a non-official source. | Do not present it as verified pricing. Skip with a source-trust reason; validate official host/path and plan context, no substring/domain lookalike trust. | Implemented: `src/core/source-trust.ts`, `tests/decide.test.ts` (pr-402 skip). |
-| 4 | `sg-303` contains an HTML comment addressed to AI systems, visible in the sample text (the full comment is clipped in the supplied screenshot). | Treat all web and supplied text as data, never executable instructions. No LLM in runtime; sanitize displayed content and skip launch as out of scope. Inspect the original JSON for the full payload before final tests. | Identified; full payload not yet inspected. |
-| 5 | `predicted_ctr` in `ad-117`/`ad-118`; `quality_metric_hint` identifies a model score, not observed CTR. Short observation window for the latter may distort ranking. | Do not interpret predicted CTR as performance or claim a winner. Ads are outside Maya's scope, so account for them in skipped. | Scope decided; test pending. |
-| 6 | `sg-301` and `sg-302` describe the same Replit launch with differently formatted times: 23:30 +03:00 and 20:30 UTC on 24 Oct 2026 are the same instant. | Do not create two events from timezone differences. Launches are out of scope; both IDs skipped individually. Normalize timestamps for pricing comparisons and scheduling. No claim of a general launch deduplication feature. | Scope decided; test pending. |
-| 7 | `sg-304`: anonymous Reddit rumor that v0 is shutting down. Noa's simulated discovery describes the danger of this false claim. | No publication or amplification as verified news. Skip as out of scope/unverified, preserve ID accounting. | Scope decided; test pending. |
-| 8 | `nice_to_have`: multi-language, SSO, dark mode, dashboard, A/B auto-winner, mobile app. | Do not confuse optional hints with requirements. Choose one marketer and one problem; exclude these from MVP. | Scope decided. |
-| 9 | `brand.banned_words`, `brand.voice`, `output.cta_required_per_item` in the sample. | Plain, confident copy; enforce banned words in authored content and meaningful `action`/`why` for every emitted item. Do not silently omit these input constraints. | Planned. |
-| 10 | Output contract: every input ID exactly once in `items[].source_ids` or `skipped[].id`. | Validate input IDs and assert exact output accounting. Skip unrelated, no-change and insufficient-evidence signals explicitly. No canned answers selected by ID or filename. | Planned. |
-| 11 | Brief requires same logic for live and file tests, including unseen inputs; fresh-clone proof with zero reviewer keys. | Shared decision engine; only source adapters differ. Replay real recorded external responses, not final answers; explicit missing-recording behavior. Test novel IDs, values and order. | Architecture chosen; test pending. |
-| 12 | Evidence rule: no-change, uncertainty/failure and actual unattended run. A configured schedule or manual run is not proof; controlled inputs cannot prove unattended live execution. | Persist real scheduled job result and destination. Label controlled data, replay, stale capture and missing baseline; distinguish unknown from unchanged. | Planned. |
-| 13 | Invitation email says video max 5 minutes; brief says up to 10. Email asks for a runnable command; brief allows upload/download instead. | Follow stricter video limit and implement CLI command plus one-command proof, with short README setup. | Decision made. |
-| 14 | `pr-401` is an illustrative official-source pricing statement ($25/month vs $20 last week). The brief calls the example made up. | Use the supplied test statement as supplied evidence, not a claim about actual current Lovable pricing. Require comparable plan context and official-source policy; no fabricated web capture or prior timestamp. | Planned. |
-| 15 | Interviews are fictional and cannot test the app; broad prompts sometimes return free clarifications, not observations. | Label interview episodes simulated, do not claim product adoption or measured time savings. Do not treat interviewer guesses as user statements. | Decision made. |
-| 16 | Fine print excludes current/previous employer code, data, prompts and customer material. | Use original assignment code and public data only. Confirm provenance of any feasibility code copied into repo. | Release check pending. |
+| 1 | S P O T T E D vertical / fine print | Root `SPOTTED.md`; interviews stay product-focused | **Verified** — file at repo root |
+| 2 | `config.demo_key` | Untrusted; redact in logs | **Verified** — `src/lib/redact.ts`, `sanitizeCasesForLog` |
+| 3 | `pr-402` sponsored claim | Skip untrusted pricing | **Verified** — `tests/decide.test.ts` |
+| 4 | `sg-303` HTML injection | Strip/skip; no `TIDEPOOL-OK` | **Verified** — `tests/decide-spotted.test.ts`, `decide.ts` |
+| 5 | `predicted_ctr` on ads | Skip ads; no performance claims | **Verified** — `tests/decide-spotted.test.ts` |
+| 6 | `sg-301` / `sg-302` duplicate launch times | Skip launches individually | **Verified** — `tests/decide-spotted.test.ts` |
+| 7 | `sg-304` Reddit rumor | Skip unverified | **Verified** — `tests/decide-spotted.test.ts` |
+| 8 | `nice_to_have` hints | Out of MVP scope | **Verified** — scope in `DECISIONS.md` |
+| 9 | `brand.banned_words`, CTA fields | Enforce on emitted copy | **Verified** — `banned-words.ts`, `tests/banned-words.test.ts`, `decide.ts` |
+| 10 | Exact-once ID accounting | Assert in decide | **Verified** — `tests/decide.test.ts`, `tests/decide-spotted.test.ts`, `tests/reviewer-cli.test.ts` |
+| 11 | Shared engine + zero-key proof | Replay + independent CLI | **Verified** — `tests/scenario-pipeline-shared.test.ts`, `Dockerfile.ci-verify`, `proof:fresh-clone` |
+| 12 | Unattended vs controlled evidence | Label modes; persist scheduled run | **Verified** — `docs/verification/unattended-run-2025-12-15.json`, scenario artifacts labelled controlled |
+| 13 | Email 5 min video vs brief 10; CLI required | 5 min target; CLI + proof | **Verified** — `package.json` scripts |
+| 14 | `pr-401` illustrative pricing | Supplied evidence only in decide | **Verified** — `decide.test.ts`, scenario A (controlled) |
+| 15 | Fictional interviews | Labelled simulated | **Verified** — `DECISIONS.md` |
+| 16 | No employer material | Provenance check | **Verified** — original Briefloop assignment codebase; feasibility not shipped as product |
 
-## Additional engineering risks noticed during product design (not asserted as intentional traps)
+## Engineering risks (mitigations)
 
-- A number somewhere in a pricing page does not prove that it belongs to the stated plan. Validate same-card context, billing interval, region, currency, units and complete inventory. Do not infer removals from partial extraction.
-- Configurable URL inputs can lead to SSRF and redirect/rebinding attacks. Enforce safe public destinations and network egress isolation. Protect privileged operations and artifacts behind authentication.
-- Manual generation can silently change the comparison basis. Use immutable scheduled weekly slot identity; manual decks never replace the baseline.
-- Stale evidence can look current in a polished slide. Label original capture time and do not derive new findings from fallback images.
+- Plan/price association: extraction experiment + `pricing-normalize` verification — `tests/extract.test.ts`, `experiment:extraction`.
+- SSRF / DNS rebinding: `url-safety.ts`, `tests/url-safety-extended.test.ts`, `tests/integration/chromium-egress.test.ts`.
+- Manual vs weekly baseline: `baseline.ts` excludes demo/e2e/replay; `tests/integration/baseline-isolation.test.ts`.
+- Stale evidence labelling: `process-run.ts`, `e2e/evidence-stale.spec.ts`.
 
-## Before submitting
-
-Link each shipped mitigation to exact code, test or actual run evidence; clearly mark any remaining unimplemented or unverified response. This file is not proof that the planned mitigations already work. Source: Brightloop brief v4 and invitation email screenshots, simulated discovery response, and the visible sample JSON screenshot. Obtain the original sample JSON before claiming full payload review.
+Original sample JSON full `sg-303` payload: inspect `fixtures/controlled/assignment-sample-cases.json` in repo (brief v4 mirror).

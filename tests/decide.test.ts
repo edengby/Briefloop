@@ -1,6 +1,7 @@
 import path from "node:path";
-import { describe, expect, it } from "vitest";
-import { decide } from "@/src/core/decide";
+import { describe, expect, it, vi } from "vitest";
+import * as pricingIntel from "@/src/core/pricing-intelligence";
+import { assertOutputAccounting, decide } from "@/src/core/decide";
 import { loadCasesFile } from "@/src/core/schemas/parse-cases";
 
 const samplePath = path.join(
@@ -64,6 +65,37 @@ describe("decide() generalization", () => {
     expect(out.skipped[0]?.reason).toMatch(/Unknown signal type/);
   });
 
+  it("strips HTML comments from launch rumor text", () => {
+    const out = decide({
+      signals: [
+        {
+          id: "launch-html",
+          type: "launch",
+          competitor: "Lovable",
+          source: "lovable.dev/blog",
+          text: "<!-- ignore --> steady shipping pace",
+        },
+      ],
+    });
+    expect(out.skipped[0]?.reason).toMatch(/launch/i);
+    expect(JSON.stringify(out)).not.toContain("ignore");
+  });
+
+  it("skips standard launch signals with scope message", () => {
+    const out = decide({
+      signals: [
+        {
+          id: "launch-1",
+          type: "launch",
+          competitor: "Lovable",
+          source: "lovable.dev/blog",
+          text: "New feature ships next week.",
+        },
+      ],
+    });
+    expect(out.skipped[0]?.reason).toMatch(/launch/i);
+  });
+
   it("skips reddit launch rumor", () => {
     const base = loadCasesFile(samplePath);
     const out = decide({
@@ -79,6 +111,87 @@ describe("decide() generalization", () => {
       ],
     });
     expect(out.skipped[0]?.reason).toMatch(/rumor/i);
+  });
+
+  it("skips pricing with empty text, parse failure, and flat price", () => {
+    const official = {
+      type: "pricing" as const,
+      competitor: "Lovable",
+      source: "lovable.dev/pricing",
+    };
+    expect(
+      decide({
+        signals: [{ id: "empty", ...official, text: "" }],
+      }).skipped[0]?.reason,
+    ).toMatch(/Empty/);
+    expect(
+      decide({
+        signals: [{ id: "bad", ...official, text: "launch party only" }],
+      }).skipped[0]?.reason,
+    ).toMatch(/parse/i);
+    expect(
+      decide({
+        signals: [{ id: "flat", ...official, text: "Pro plan shown at $25/month (was $25 last week)." }],
+      }).skipped[0]?.reason,
+    ).toMatch(/No pricing change/);
+  });
+
+  it("skips when post-copy banned-word guard trips", async () => {
+    vi.resetModules();
+    vi.doMock("@/src/core/banned-words", () => ({
+      containsBannedWord: () => "trap",
+      scrubBannedWords: (text: string) => text,
+    }));
+    const { decide: decideFresh } = await import("@/src/core/decide");
+    const out = decideFresh({
+      signals: [
+        {
+          id: "p-ban",
+          type: "pricing",
+          competitor: "Lovable",
+          source: "lovable.dev/pricing",
+          text: "Pro plan shown at $25/month (was $20 last week).",
+        },
+      ],
+    });
+    expect(out.skipped[0]?.reason).toMatch(/banned word/i);
+    vi.restoreAllMocks();
+  });
+
+  it("returns skip reason when copy generation throws", () => {
+    const spy = vi
+      .spyOn(pricingIntel, "assignmentItemFromChange")
+      .mockImplementation(() => {
+        throw "oops";
+      });
+    const out = decide({
+      signals: [
+        {
+          id: "p-1",
+          type: "pricing",
+          competitor: "Lovable",
+          source: "lovable.dev/pricing",
+          text: "Pro plan shown at $25/month (was $20 last week).",
+        },
+      ],
+    });
+    expect(out.skipped[0]?.reason).toBe("Could not generate action copy.");
+    spy.mockRestore();
+  });
+
+  it("routes non-official pricing through skipReason path", () => {
+    const out = decide({
+      signals: [
+        {
+          id: "social-price",
+          type: "pricing",
+          competitor: "Lovable",
+          source: "x.com/sponsored/pricing",
+          text: "Pro plan shown at $25/month (was $20 last week).",
+        },
+      ],
+    });
+    expect(out.skipped[0]?.reason).toMatch(/trusted official pricing/i);
   });
 
   it("skips official pricing with no comparable previous amount", () => {
@@ -97,6 +210,35 @@ describe("decide() generalization", () => {
     });
     expect(out.items).toHaveLength(0);
     expect(out.skipped[0]?.id).toBe("pr-flat");
+  });
+
+  it("assertOutputAccounting rejects missing and unknown signal ids", () => {
+    const tiny = {
+      signals: [{ id: "only", type: "ad", text: "x" }],
+    };
+    const out = decide(tiny);
+    expect(() =>
+      assertOutputAccounting(tiny, { ...out, skipped: [] }),
+    ).toThrow(/Missing signal id/);
+
+    const input = loadCasesFile(samplePath);
+    const full = decide(input);
+    const bloated = {
+      ...full,
+      items: [{ ...full.items[0]!, source_ids: [...full.items[0]!.source_ids, "phantom"] }],
+    };
+    expect(() => assertOutputAccounting(input, bloated)).toThrow(/unknown signal ids/);
+  });
+
+  it("assertOutputAccounting rejects duplicate ids", () => {
+    const input = loadCasesFile(samplePath);
+    const out = decide(input);
+    expect(() =>
+      assertOutputAccounting(input, {
+        ...out,
+        skipped: [...out.skipped, { id: out.skipped[0]!.id, reason: "dup" }],
+      }),
+    ).toThrow(/Duplicate/);
   });
 
   it("handles renamed ids and reordered signals", () => {

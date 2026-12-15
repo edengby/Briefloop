@@ -9,8 +9,12 @@ export default defineConfig({
       include: ["src/core/**", "src/collectors/extract/**"],
       thresholds: {
         lines: 85,
+        branches: 75,
         "src/core/compare.ts": { lines: 95, branches: 90 },
+        "src/core/decide.ts": { lines: 90, branches: 85 },
         "src/core/schemas/parse-cases.ts": { lines: 95, branches: 90 },
+        "src/core/url-safety.ts": { lines: 90, branches: 80 },
+        "src/core/pricing-normalize.ts": { lines: 90, branches: 80 },
       },
     },
   },

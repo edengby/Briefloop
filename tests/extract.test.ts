@@ -16,6 +16,16 @@ Pro Designed for teams $25 / month Business $50 / month
     expect(business?.amountText).toBe("$50");
   });
 
+  it("falls back to block extraction when rendered comment is empty", () => {
+    const html = fs.readFileSync(
+      path.join(process.cwd(), "fixtures/recorded/bolt-pricing-snippet.html"),
+      "utf8",
+    );
+    const withoutComment = html.replace(/<!-- briefloop-rendered-text[\s\S]*?-->/, "");
+    const rows = extractPricingFromDom(withoutComment, "bolt");
+    expect(rows.length).toBeGreaterThanOrEqual(1);
+  });
+
   it("extracts plan-scoped prices from recorded HTML", () => {
     const html = fs.readFileSync(
       path.join(process.cwd(), "fixtures/recorded/bolt-pricing-snippet.html"),

@@ -10,7 +10,7 @@
     "failOnFlakyTests": false,
     "forbidOnly": false,
     "fullyParallel": false,
-    "globalSetup": null,
+    "globalSetup": "E:\\Code\\loop\\e2e\\global-setup.ts",
     "globalTeardown": null,
     "globalTimeout": 0,
     "grep": {},
@@ -129,12 +129,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 23,
+                      "duration": 58,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-15T19:47:03.716Z",
+                      "startTime": "2026-12-15T20:15:26.962Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -163,12 +163,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 338,
+                      "duration": 466,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-15T19:47:03.762Z",
+                      "startTime": "2026-12-15T20:15:27.042Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -197,12 +197,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 300,
+                      "duration": 289,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-15T19:47:04.155Z",
+                      "startTime": "2026-12-15T20:15:27.565Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -213,6 +213,125 @@
               "id": "268b55824a70a8c6b15d-d5a19e7638a24383be78",
               "file": "api-security.spec.ts",
               "line": 19,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "artifact-auth.spec.ts",
+      "file": "artifact-auth.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "T12 protected artifacts",
+          "file": "artifact-auth.spec.ts",
+          "line": 4,
+          "column": 6,
+          "specs": [
+            {
+              "title": "unauthenticated presentation JSON returns 401",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 9,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-15T20:15:27.864Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "8fdade616aa204d3f795-27c7bab6394221d9d9d8",
+              "file": "artifact-auth.spec.ts",
+              "line": 5,
+              "column": 3
+            },
+            {
+              "title": "unauthenticated PPTX download returns 401",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 8,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-15T20:15:27.876Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "8fdade616aa204d3f795-b7969019e0a1cd313dfd",
+              "file": "artifact-auth.spec.ts",
+              "line": 10,
+              "column": 3
+            },
+            {
+              "title": "unauthenticated capture image returns 401",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 7,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-15T20:15:27.886Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "8fdade616aa204d3f795-cff8a2fd8fd124e8aa20",
+              "file": "artifact-auth.spec.ts",
+              "line": 17,
               "column": 3
             }
           ]
@@ -248,12 +367,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 15236,
+                      "duration": 21293,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-15T19:47:04.463Z",
+                      "startTime": "2026-12-15T20:15:27.899Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -282,12 +401,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 300,
+                      "duration": 252,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-15T19:47:19.705Z",
+                      "startTime": "2026-12-15T20:15:49.195Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -316,12 +435,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 356,
+                      "duration": 316,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-15T19:47:20.010Z",
+                      "startTime": "2026-12-15T20:15:49.451Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -348,7 +467,7 @@
         {
           "title": "deletion rules (AC07)",
           "file": "deletion.spec.ts",
-          "line": 4,
+          "line": 5,
           "column": 6,
           "specs": [
             {
@@ -358,51 +477,31 @@
               "tests": [
                 {
                   "timeout": 120000,
-                  "annotations": [
-                    {
-                      "type": "skip",
-                      "description": "No scheduled presentation visible in history",
-                      "location": {
-                        "file": "E:\\Code\\loop\\e2e\\deletion.spec.ts",
-                        "line": 18,
-                        "column": 10
-                      }
-                    }
-                  ],
-                  "expectedStatus": "skipped",
+                  "annotations": [],
+                  "expectedStatus": "passed",
                   "projectId": "",
                   "projectName": "",
                   "results": [
                     {
                       "workerIndex": 0,
                       "parallelIndex": 0,
-                      "status": "skipped",
-                      "duration": 342,
+                      "status": "passed",
+                      "duration": 304,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-15T19:47:20.379Z",
-                      "annotations": [
-                        {
-                          "type": "skip",
-                          "description": "No scheduled presentation visible in history",
-                          "location": {
-                            "file": "E:\\Code\\loop\\e2e\\deletion.spec.ts",
-                            "line": 18,
-                            "column": 10
-                          }
-                        }
-                      ],
+                      "startTime": "2026-12-15T20:15:49.774Z",
+                      "annotations": [],
                       "attachments": []
                     }
                   ],
-                  "status": "skipped"
+                  "status": "expected"
                 }
               ],
               "id": "5e41bb235fd50df9e5ba-e56fc9a9b49df9c31191",
               "file": "deletion.spec.ts",
-              "line": 5,
+              "line": 6,
               "column": 3
             },
             {
@@ -412,51 +511,150 @@
               "tests": [
                 {
                   "timeout": 120000,
-                  "annotations": [
-                    {
-                      "type": "skip",
-                      "description": "Scheduled decks are not exposed on /api/presentations; covered in integration/ presentation-delete.test.ts",
-                      "location": {
-                        "file": "E:\\Code\\loop\\e2e\\deletion.spec.ts",
-                        "line": 22,
-                        "column": 10
-                      }
-                    }
-                  ],
-                  "expectedStatus": "skipped",
+                  "annotations": [],
+                  "expectedStatus": "passed",
                   "projectId": "",
                   "projectName": "",
                   "results": [
                     {
                       "workerIndex": 0,
                       "parallelIndex": 0,
-                      "status": "skipped",
-                      "duration": 85,
+                      "status": "passed",
+                      "duration": 280,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-15T19:47:20.729Z",
-                      "annotations": [
-                        {
-                          "type": "skip",
-                          "description": "Scheduled decks are not exposed on /api/presentations; covered in integration/ presentation-delete.test.ts",
-                          "location": {
-                            "file": "E:\\Code\\loop\\e2e\\deletion.spec.ts",
-                            "line": 22,
-                            "column": 10
-                          }
-                        }
-                      ],
+                      "startTime": "2026-12-15T20:15:50.081Z",
+                      "annotations": [],
                       "attachments": []
                     }
                   ],
-                  "status": "skipped"
+                  "status": "expected"
                 }
               ],
               "id": "5e41bb235fd50df9e5ba-539b54167149335852cb",
               "file": "deletion.spec.ts",
-              "line": 21,
+              "line": 16,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "evidence-stale.spec.ts",
+      "file": "evidence-stale.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "T03/T04/T08 evidence states",
+          "file": "evidence-stale.spec.ts",
+          "line": 5,
+          "column": 6,
+          "specs": [
+            {
+              "title": "T03 stale pricing shows original date label (no false current claim)",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 391,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-15T20:15:50.368Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "b14441758ece811f69b7-dfa80cc8a0502aacfc22",
+              "file": "evidence-stale.spec.ts",
+              "line": 6,
+              "column": 3
+            },
+            {
+              "title": "T04 unavailable source shows unavailable placeholder",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 363,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-15T20:15:50.761Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "b14441758ece811f69b7-c6b27cfe7dfc6e8c0a10",
+              "file": "evidence-stale.spec.ts",
+              "line": 15,
+              "column": 3
+            },
+            {
+              "title": "missing baseline summary text on first-run fixture",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 296,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-15T20:15:51.127Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "b14441758ece811f69b7-46822c6d6b01dbd570a9",
+              "file": "evidence-stale.spec.ts",
+              "line": 24,
               "column": 3
             }
           ]
@@ -492,12 +690,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 639,
+                      "duration": 565,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-15T19:47:20.824Z",
+                      "startTime": "2026-12-15T20:15:51.430Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -546,12 +744,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "skipped",
-                      "duration": 92,
+                      "duration": 71,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-15T19:47:21.468Z",
+                      "startTime": "2026-12-15T20:15:51.998Z",
                       "annotations": [
                         {
                           "type": "skip",
@@ -572,6 +770,57 @@
               "id": "3fa35f77379691647ef9-d337407d276e259dee7a",
               "file": "generation.spec.ts",
               "line": 26,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "session-persist.spec.ts",
+      "file": "session-persist.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "AC02 browser persistence",
+          "file": "session-persist.spec.ts",
+          "line": 5,
+          "column": 6,
+          "specs": [
+            {
+              "title": "session survives closing browser context",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 18596,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-15T20:15:52.074Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "84edb4240b73a86a172f-68e2fe8c0b73d45401ad",
+              "file": "session-persist.spec.ts",
+              "line": 6,
               "column": 3
             }
           ]
@@ -607,12 +856,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 15604,
+                      "duration": 631,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-15T19:47:21.574Z",
+                      "startTime": "2026-12-15T20:16:10.675Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -641,12 +890,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 720,
+                      "duration": 696,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-15T19:47:37.182Z",
+                      "startTime": "2026-12-15T20:16:11.309Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -675,12 +924,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 642,
+                      "duration": 633,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-15T19:47:37.908Z",
+                      "startTime": "2026-12-15T20:16:12.008Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -707,7 +956,7 @@
         {
           "title": "viewer and history (AC03, AC12, T13)",
           "file": "viewer.spec.ts",
-          "line": 4,
+          "line": 5,
           "column": 6,
           "specs": [
             {
@@ -717,51 +966,31 @@
               "tests": [
                 {
                   "timeout": 120000,
-                  "annotations": [
-                    {
-                      "type": "skip",
-                      "description": "No completed briefing in history — run verify:seven-slide first",
-                      "location": {
-                        "file": "E:\\Code\\loop\\e2e\\viewer.spec.ts",
-                        "line": 9,
-                        "column": 10
-                      }
-                    }
-                  ],
-                  "expectedStatus": "skipped",
+                  "annotations": [],
+                  "expectedStatus": "passed",
                   "projectId": "",
                   "projectName": "",
                   "results": [
                     {
                       "workerIndex": 0,
                       "parallelIndex": 0,
-                      "status": "skipped",
-                      "duration": 300,
+                      "status": "passed",
+                      "duration": 377,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-15T19:47:38.560Z",
-                      "annotations": [
-                        {
-                          "type": "skip",
-                          "description": "No completed briefing in history — run verify:seven-slide first",
-                          "location": {
-                            "file": "E:\\Code\\loop\\e2e\\viewer.spec.ts",
-                            "line": 9,
-                            "column": 10
-                          }
-                        }
-                      ],
+                      "startTime": "2026-12-15T20:16:12.648Z",
+                      "annotations": [],
                       "attachments": []
                     }
                   ],
-                  "status": "skipped"
+                  "status": "expected"
                 }
               ],
               "id": "21fabc857d2aace6b217-4cb8a7f35eca474d329e",
               "file": "viewer.spec.ts",
-              "line": 5,
+              "line": 6,
               "column": 3
             },
             {
@@ -780,12 +1009,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 338,
+                      "duration": 266,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-15T19:47:38.863Z",
+                      "startTime": "2026-12-15T20:16:13.028Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -795,7 +1024,7 @@
               ],
               "id": "21fabc857d2aace6b217-cb9843e67dfc7c1711ba",
               "file": "viewer.spec.ts",
-              "line": 18,
+              "line": 17,
               "column": 3
             }
           ]
@@ -805,10 +1034,10 @@
   ],
   "errors": [],
   "stats": {
-    "startTime": "2026-12-15T19:47:03.240Z",
-    "duration": 36027.759000000005,
-    "expected": 11,
-    "skipped": 4,
+    "startTime": "2026-12-15T20:15:26.002Z",
+    "duration": 47346.926999999996,
+    "expected": 21,
+    "skipped": 1,
     "unexpected": 0,
     "flaky": 0
   }

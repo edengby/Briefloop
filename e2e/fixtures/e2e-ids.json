@@ -1,0 +1,8 @@
+{
+  "manualPresentation": "e2e00001-manual-briefing",
+  "manualRun": "e2e00001-manual-run-00001",
+  "scheduledPresentation": "e2e00002-scheduled-brief",
+  "scheduledRun": "e2e00002-scheduled-run-01",
+  "stalePresentation": "e2e00003-stale-briefing",
+  "staleRun": "e2e00003-stale-run-00001"
+}

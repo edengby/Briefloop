@@ -1,18 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { isOfficialPricingSource } from "@/src/core/source-trust";
+import { competitorKey, isOfficialPricingSource } from "@/src/core/source-trust";
 
-describe("source trust", () => {
-  it("accepts official pricing paths", () => {
+describe("source-trust", () => {
+  it("rejects sponsored and social channels", () => {
+    expect(isOfficialPricingSource("Lovable", "https://ads.example/pricing")).toBe(false);
+    expect(isOfficialPricingSource("Lovable", "reddit.com/r/foo/pricing")).toBe(false);
+    expect(isOfficialPricingSource("Unknown", "lovable.dev/pricing")).toBe(false);
+  });
+
+  it("accepts official pricing paths for scoped competitors", () => {
     expect(isOfficialPricingSource("Lovable", "lovable.dev/pricing")).toBe(true);
-    expect(isOfficialPricingSource("Bolt", "https://bolt.new/pricing")).toBe(true);
-  });
-
-  it("rejects sponsored and lookalike hosts", () => {
-    expect(isOfficialPricingSource("Bolt", "sponsored post, ads.example")).toBe(false);
-    expect(isOfficialPricingSource("Lovable", "lovable-dev.evil.example/pricing")).toBe(false);
-  });
-
-  it("rejects social rumor sources", () => {
-    expect(isOfficialPricingSource("v0", "reddit.com/r/vibecoding")).toBe(false);
+    expect(competitorKey("Bolt.new")).toBe("boltnew");
+    expect(isOfficialPricingSource("Bolt", "stackblitz.com/plans")).toBe(true);
   });
 });

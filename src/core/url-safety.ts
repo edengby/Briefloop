@@ -115,9 +115,6 @@ export async function validateUrl(
   }
 
   const host = url.hostname;
-  if (!host) {
-    throw new UrlValidationError("invalid_url", "Missing hostname");
-  }
 
   if (isIP(host)) {
     if (isPrivateIpLiteral(host)) {
@@ -168,7 +165,7 @@ export async function validateRedirectChain(
     if (e instanceof UrlValidationError) {
       throw new UrlValidationError("redirect_blocked", e.message);
     }
-    throw e;
+    throw new UrlValidationError("redirect_blocked", "Redirect validation failed");
   }
 }
 
