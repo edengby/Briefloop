@@ -1,0 +1,13 @@
+{
+    "coverage":  "npm run test:coverage exit 0",
+    "proofManifestEvidenceMode":  "recorded",
+    "startedAt":  "2026-12-15T20:20:24Z",
+    "build":  "npm run build exit 0",
+    "completedAt":  "2026-12-15T20:20:24Z",
+    "exitCode":  0,
+    "playwright":  "npx playwright install --with-deps chromium",
+    "commit":  "604d8e7d9b2bcda62a4ede7ecc45fe2b3556dff9",
+    "proofNetwork":  "RUN --network=none npm run proof",
+    "npmCi":  "Dockerfile.ci-verify RUN npm ci (linux bookworm)",
+    "unitTests":  "npm test 124 passed"
+}

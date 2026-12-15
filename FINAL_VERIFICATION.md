@@ -1,7 +1,7 @@
 # Briefloop — Final verification & release gate
 
 **Document date:** 15 December **2026** (local, Asia/Jerusalem).  
-**Verified Git revision:** _(set at release commit — see `docs/verification/linux-ci-verify-*.json`)_.
+**Verified Git revision:** `604d8e7d9b2bcda62a4ede7ecc45fe2b3556dff9` — `docs/verification/linux-ci-verify-604d8e7d.json` (Linux Docker: `npm ci`, build, **124** tests, coverage gate, `RUN --network=none npm run proof`, exit **0**).
 
 **Local acceptance** = commands below on this machine / Linux Docker verify image. **Hosted acceptance** = public URL, hosted scheduler, submission video (explicitly out of scope for this gate).
 
