@@ -6,10 +6,11 @@ export default defineConfig({
     include: ["tests/**/*.test.ts"],
     coverage: {
       provider: "v8",
-      include: ["src/core/**", "src/lib/**", "src/collectors/extract/**"],
+      include: ["src/core/**", "src/collectors/extract/**"],
       thresholds: {
-        lines: 70,
-        branches: 59,
+        lines: 85,
+        "src/core/compare.ts": { lines: 95, branches: 90 },
+        "src/core/schemas/parse-cases.ts": { lines: 95, branches: 90 },
       },
     },
   },

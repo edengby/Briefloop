@@ -6,5 +6,5 @@ export const TIDEMARK_CONFIG = {
   artifactRootEnv: "ARTIFACT_ROOT",
   databasePathEnv: "DATABASE_PATH",
   defaultTimezone: "America/Los_Angeles",
-  maxLoginAttemptsPerMinute: 10,
+  maxLoginAttemptsPerMinute: 60,
 };

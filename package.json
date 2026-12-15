@@ -21,7 +21,9 @@
     "test:e2e": "playwright test",
     "experiment:extraction": "tsx scripts/run-extraction-experiment.ts",
     "scenarios": "tsx scripts/run-assignment-scenarios.ts",
-    "verify": "npm run build && npm test && npm run test:integration && npm run test:coverage && npm run proof && npm run experiment:extraction && tsx scripts/verify-release.ts && npm run scenarios && npm run verify:docker && npm run verify:seven-slide",
+    "scenarios:artifacts": "tsx scripts/run-scenario-artifacts.ts",
+    "proof:fresh-clone": "powershell -ExecutionPolicy Bypass -File scripts/fresh-clone-proof.ps1",
+    "verify": "npm run build && npm test && npm run test:integration && npm run test:coverage && npm run proof && npm run experiment:extraction && tsx scripts/verify-release.ts && npm run scenarios && npm run scenarios:artifacts && npm run verify:docker && npm run verify:seven-slide",
     "verify:local": "npm run verify && npm run test:e2e"
   },
   "dependencies": {

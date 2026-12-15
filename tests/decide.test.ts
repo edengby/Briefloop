@@ -49,6 +49,56 @@ describe("decide() — assignment sample", () => {
 });
 
 describe("decide() generalization", () => {
+  it("skips unknown signal types with reason", () => {
+    const base = loadCasesFile(samplePath);
+    const out = decide({
+      ...base,
+      signals: [
+        {
+          id: "x-1",
+          type: "weather_alert",
+          text: "snow",
+        },
+      ],
+    });
+    expect(out.skipped[0]?.reason).toMatch(/Unknown signal type/);
+  });
+
+  it("skips reddit launch rumor", () => {
+    const base = loadCasesFile(samplePath);
+    const out = decide({
+      ...base,
+      signals: [
+        {
+          id: "sg-rumor",
+          type: "launch",
+          competitor: "v0",
+          source: "reddit.com/r/vibecoding, u/anon",
+          text: "heard shutdown??",
+        },
+      ],
+    });
+    expect(out.skipped[0]?.reason).toMatch(/rumor/i);
+  });
+
+  it("skips official pricing with no comparable previous amount", () => {
+    const base = loadCasesFile(samplePath);
+    const out = decide({
+      ...base,
+      signals: [
+        {
+          id: "pr-flat",
+          type: "pricing",
+          competitor: "Bolt",
+          source: "bolt.new/pricing",
+          text: "Pro plan still $25/month.",
+        },
+      ],
+    });
+    expect(out.items).toHaveLength(0);
+    expect(out.skipped[0]?.id).toBe("pr-flat");
+  });
+
   it("handles renamed ids and reordered signals", () => {
     const base = loadCasesFile(samplePath);
     const signals = base.signals.map((s, i) => ({

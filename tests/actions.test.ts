@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import type { PricingChange } from "@/src/core/compare";
 import { actionForChange, whyForChange } from "@/src/core/actions";
 
 describe("actions", () => {
@@ -25,5 +26,22 @@ describe("actions", () => {
       { sourceLabel: "lovable.dev/pricing", evidenceMode: "live" },
     );
     expect(why).toMatch(/25/);
+  });
+
+  it("covers plan_added and interval change branches", () => {
+    const added = actionForChange("Bolt", {
+      kind: "plan_added",
+      planKey: "teams",
+      planName: "Teams",
+    });
+    expect(added).toMatch(/Teams/);
+    const interval = actionForChange("Bolt", {
+      kind: "interval_change",
+      planKey: "pro",
+      planName: "Pro",
+      previous: "monthly",
+      current: "annual",
+    });
+    expect(interval).toMatch(/billing-term/);
   });
 });

@@ -1,0 +1,19 @@
+{
+  "runId": "scenario-c-de9a025f",
+  "title": "Scenario C — unknown / missing baseline",
+  "createdAt": "2026-12-15T19:47:56.018Z",
+  "evidenceMode": "controlled",
+  "slides": [
+    {
+      "type": "summary",
+      "title": "Scenario C — unknown / missing baseline",
+      "generatedAt": "2026-12-15T19:47:56.018Z",
+      "comparisonPeriod": "No scheduled baseline",
+      "baselineRunId": null,
+      "baselineStatus": "unavailable",
+      "findings": [],
+      "noVerifiedChanges": false,
+      "partialWarning": "Baseline unavailable — first comparable capture."
+    }
+  ]
+}

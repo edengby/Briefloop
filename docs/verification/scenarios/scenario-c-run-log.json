@@ -1,0 +1,12 @@
+{
+  "scenario": "c",
+  "command": "npm run scenarios:artifacts",
+  "started_at": "2026-12-15T19:47:56.018Z",
+  "evidenceMode": "controlled",
+  "comparisonPeriod": "No scheduled baseline",
+  "baselineStatus": "unavailable",
+  "baselineRunId": null,
+  "findings": [],
+  "noVerifiedChanges": false,
+  "partialWarning": "Baseline unavailable — first comparable capture."
+}

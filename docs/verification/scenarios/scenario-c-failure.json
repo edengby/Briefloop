@@ -2,5 +2,6 @@
   "comparable": false,
   "changes": [],
   "reason": "Baseline unavailable — first comparable capture.",
-  "safeAction": "Manually verify source before using pricing claims."
+  "safeAction": "Manually verify source before using pricing claims.",
+  "provenance": "controlled_failure"
 }

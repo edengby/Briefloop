@@ -2,9 +2,9 @@
   "built_for": "maya",
   "items": [
     {
-      "id": "pricing-sc-a-1",
+      "id": "pricing-sc-a-ctrl-1",
       "source_ids": [
-        "sc-a-1"
+        "sc-a-ctrl-1"
       ],
       "confidence": 0.88,
       "action": "Update the Lovable battlecard: Pro is now $25/month (was $20). Brief sales before the next pipeline review.",
@@ -32,7 +32,7 @@
   ],
   "skipped": [],
   "run": {
-    "started_at": "2026-12-15T19:26:16.506Z",
+    "started_at": "2026-12-15T19:47:56.020Z",
     "cost_usd": 0,
     "errors": []
   }

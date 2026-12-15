@@ -1,0 +1,75 @@
+{
+  "scenario": "a",
+  "command": "npm run scenarios:artifacts",
+  "started_at": "2026-12-15T19:47:56.018Z",
+  "evidenceMode": "controlled",
+  "comparisonPeriod": "Controlled synthetic week-over-week (not a live market event)",
+  "baselineStatus": "available",
+  "baselineRunId": "controlled-baseline",
+  "findings": [
+    {
+      "competitorId": "lovable",
+      "competitorName": "Lovable",
+      "change": {
+        "kind": "price_change",
+        "planKey": "pro",
+        "planName": "Pro",
+        "direction": "increase",
+        "previous": {
+          "amount": 20,
+          "currency": "USD",
+          "interval": "monthly"
+        },
+        "current": {
+          "amount": 25,
+          "currency": "USD",
+          "interval": "monthly"
+        }
+      },
+      "action": "Update the Lovable battlecard: Pro is now $25/month (was $20). Brief sales before the next pipeline review.",
+      "why": "lovable.dev/pricing (controlled) shows Pro at $25/monthly, compared to $20/monthly on the selected baseline. Plan and billing interval match.",
+      "confidence": 0.88,
+      "evidenceMode": "controlled"
+    }
+  ],
+  "noVerifiedChanges": false,
+  "result": {
+    "built_for": "maya",
+    "items": [
+      {
+        "id": "pricing-sc-a-ctrl-1",
+        "source_ids": [
+          "sc-a-ctrl-1"
+        ],
+        "confidence": 0.88,
+        "action": "Update the Lovable battlecard: Pro is now $25/month (was $20). Brief sales before the next pipeline review.",
+        "why": "lovable.dev/pricing (controlled) shows Pro at $25/monthly, compared to $20/monthly on the selected baseline. Plan and billing interval match.",
+        "competitor": "Lovable",
+        "change_type": "price_change",
+        "previous": {
+          "plan": "Pro",
+          "amount": 20,
+          "currency": "USD",
+          "interval": "monthly"
+        },
+        "current": {
+          "plan": "Pro",
+          "amount": 25,
+          "currency": "USD",
+          "interval": "monthly"
+        },
+        "evidence": {
+          "source": "lovable.dev/pricing",
+          "text_excerpt": "Pro plan shown at $25/month (was $20 last week)."
+        },
+        "evidence_mode": "controlled"
+      }
+    ],
+    "skipped": [],
+    "run": {
+      "started_at": "2026-12-15T19:47:56.020Z",
+      "cost_usd": 0,
+      "errors": []
+    }
+  }
+}

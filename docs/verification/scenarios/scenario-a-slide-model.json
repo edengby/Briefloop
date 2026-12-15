@@ -1,0 +1,43 @@
+{
+  "runId": "scenario-a-de9a025f",
+  "title": "Scenario A — controlled price change",
+  "createdAt": "2026-12-15T19:47:56.018Z",
+  "evidenceMode": "controlled",
+  "slides": [
+    {
+      "type": "summary",
+      "title": "Scenario A — controlled price change",
+      "generatedAt": "2026-12-15T19:47:56.018Z",
+      "comparisonPeriod": "Controlled synthetic week-over-week (not a live market event)",
+      "baselineRunId": "controlled-baseline",
+      "baselineStatus": "available",
+      "findings": [
+        {
+          "competitorId": "lovable",
+          "competitorName": "Lovable",
+          "change": {
+            "kind": "price_change",
+            "planKey": "pro",
+            "planName": "Pro",
+            "direction": "increase",
+            "previous": {
+              "amount": 20,
+              "currency": "USD",
+              "interval": "monthly"
+            },
+            "current": {
+              "amount": 25,
+              "currency": "USD",
+              "interval": "monthly"
+            }
+          },
+          "action": "Update the Lovable battlecard: Pro is now $25/month (was $20). Brief sales before the next pipeline review.",
+          "why": "lovable.dev/pricing (controlled) shows Pro at $25/monthly, compared to $20/monthly on the selected baseline. Plan and billing interval match.",
+          "confidence": 0.88,
+          "evidenceMode": "controlled"
+        }
+      ],
+      "noVerifiedChanges": false
+    }
+  ]
+}
