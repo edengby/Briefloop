@@ -1,0 +1,15 @@
+{
+  "date": "2026-12-15",
+  "commit": "6ec5d7b46cacbf6b1a79ad39a88b571dd87a92c5",
+  "method": "git clone from bare repository path (fresh directory, no prior workspace)",
+  "clone_path": "e:\\Code\\briefloop-fresh-clone-remediation",
+  "compose_project": "briefloop-fresh-clone",
+  "host_port": 3030,
+  "commands": {
+    "docker_compose_build_no_cache_web": { "exit": 0 },
+    "docker_compose_up": { "exit": 0 },
+    "web_container_health": "healthy",
+    "entrypoint_shebang": "LF (od -c shows \\n after /bin/sh)"
+  },
+  "acceptance": "Reviewer can clone and run documented docker compose quickstart; entrypoint executes on Windows checkout."
+}

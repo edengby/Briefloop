@@ -15,8 +15,9 @@
     "cli_reviewer_v3": { "exit": 0, "output": "docs/verification/v3-result-remediation.json" },
     "verify_normal_schedule": { "exit": 0, "artifact": "docs/verification/normal-schedule-verify-2026-12-15.json" }
   },
+  "commit": "6ec5d7b46cacbf6b1a79ad39a88b571dd87a92c5",
   "notes": [
-    "Remediation workspace; commit SHA recorded in git after push.",
+    "Fresh-clone Docker: docs/verification/docker-fresh-clone-remediation.json",
     "Full npm run verify:local not re-run as single command; constituents executed individually with exit 0."
   ]
 }

@@ -1,7 +1,7 @@
 # Briefloop — Final verification & release gate
 
 **Document date:** 15 December **2026** (local, Asia/Jerusalem).  
-**Verified Git revision:** _set after remediation commit_ (see §11 audit remediation evidence).
+**Verified Git revision:** `6ec5d7b46cacbf6b1a79ad39a88b571dd87a92c5` — independent audit remediation (15 Dec 2026).
 
 **Local acceptance** = commands below on this machine / Linux Docker verify image. **Hosted acceptance** = public URL, hosted scheduler, submission video (explicitly out of scope for this gate).
 
@@ -164,6 +164,6 @@ Generated via **`scripts/run-scenario-artifacts.ts`**. Parity: **`tests/scenario
 | **L1** CLI error handling | Zod/JSON/missing file → exit **2**, concise stderr | parser tests + manual malformed JSON | **Fixed** | `src/cli/run.ts` |
 | Normal weekly scheduling (audit gap) | `verify-normal-schedule.ts` restores Mon 07:00 Asia/Jerusalem | script + JSON artifact | **Independently reproduced** enqueue at due minute | `docs/verification/normal-schedule-verify-2026-12-15.json` |
 | Linux Docker verify after remediation | Rebuild `Dockerfile.ci-verify` | image build | **PASS** | `docker build -f Dockerfile.ci-verify .` exit **0** |
-| Fresh-clone Docker only from stale verify dir | Prior verify clones pre-dated fix | fresh clone post-commit | **Not verified** until post-push clone recorded | see `docs/verification/docker-fresh-clone-remediation.json` after clone |
+| Fresh-clone Docker on Windows | Independent clone + `docker compose up --build` | `tests/shell-scripts-lf.test.ts` + clone experiment | **Fixed** — web **healthy** on `127.0.0.1:3030` | `docs/verification/docker-fresh-clone-remediation.json` |
 | Cloud deploy | Out of scope | — | **Deferred until deployment** | — |
 | Perfect Replit extraction | Partial/unverified labeling | extraction experiment | **Accepted limitation** | `docs/verification/extraction-experiment-2025-12-15.json` |
