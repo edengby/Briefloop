@@ -1,13 +1,13 @@
 {
-  "runId": "scenario-b-de9a025f",
+  "runId": "scenario-b-d84b63ef",
   "title": "Scenario B — no relevant change",
-  "createdAt": "2026-12-15T19:47:56.018Z",
+  "createdAt": "2026-12-15T21:08:56.266Z",
   "evidenceMode": "controlled",
   "slides": [
     {
       "type": "summary",
       "title": "Scenario B — no relevant change",
-      "generatedAt": "2026-12-15T19:47:56.018Z",
+      "generatedAt": "2026-12-15T21:08:56.266Z",
       "comparisonPeriod": "Identical verified fixture capture twice",
       "baselineRunId": "controlled-baseline",
       "baselineStatus": "available",

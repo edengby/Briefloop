@@ -22,4 +22,4 @@ Persistence lives on volume `briefloop-data` (`/data` in containers). Restart te
 
 ## Hosted URL (final release only)
 
-Public login URL: **pending** — deploy the same Compose images/stack after local AC pass. Record URL in `TASKS.md` M1.6 when live.
+Public login URL: **pending** — deploy the same Compose images/stack after local AC pass. Record URL in `docs/archive/TASKS.md` M1.6 when live.

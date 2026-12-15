@@ -7,7 +7,7 @@
 | Item | Status |
 |------|--------|
 | Published sample `cases.json` | In repo as `fixtures/controlled/assignment-sample-cases.json`; Zod input/output frozen (M1.5). Hidden reviewer cases are same schema — engine must generalize (M3.4+) |
-| Implementation order | [TASKS.md](TASKS.md) is the single source of truth | Short answers follow the assignment's five prompts. Interview episodes are simulated; implementation choices are not test results.
+| Implementation order | [docs/archive/TASKS.md](docs/archive/TASKS.md) (archived; remediation complete) | Short answers follow the assignment's five prompts. Interview episodes are simulated; implementation choices are not test results.
 
 ## 1. What happened to the user?
 

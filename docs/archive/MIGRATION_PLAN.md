@@ -5,7 +5,7 @@
 
 ## Principles
 
-- Single deployable app at repo root; **`feasibility/` is read-only archive** — production never imports from it.
+- Single deployable app at repo root; **`docs/archive/feasibility/` is read-only archive** — production never imports from it.
 - **Vertical slices:** usable app early (one competitor E2E before scaling to three).
 - **SQLite from day one** — no interim JSON-only persistence.
 - **One shared DOM extractor** + small per-site adapters (Lovable, Replit, Bolt).
@@ -27,14 +27,14 @@
 | PPTX | Adapt → shared `slideModel` |
 | LLM | **Do not migrate** |
 
-Known defects to fix in Milestone 3: Lovable Pro/$50 mis-association, Bolt Business false price ([feasibility/results/experiment-c-validation.csv](feasibility/results/experiment-c-validation.csv)).
+Known defects to fix in Milestone 3: Lovable Pro/$50 mis-association, Bolt Business false price ([feasibility/results/experiment-c-validation.csv](feasibility/results/experiment-c-validation.csv) under `docs/archive/`).
 
 ## Target layout
 
 ```
 app/          components/     src/core/       src/collectors/
 src/presentation/   src/storage/   src/worker/   src/cli/
-fixtures/     tests/          feasibility/    Dockerfile
+fixtures/     tests/          docs/archive/   Dockerfile
 ```
 
 ## Milestones
@@ -52,4 +52,4 @@ fixtures/     tests/          feasibility/    Dockerfile
 
 ## Progress
 
-Tracked in [TASKS.md](TASKS.md). Update [DECISIONS.md](DECISIONS.md) and [SPOTTED.md](SPOTTED.md) with observed evidence only.
+Tracked in [TASKS.md](TASKS.md) (this archive folder). Update [DECISIONS.md](DECISIONS.md) and [SPOTTED.md](SPOTTED.md) with observed evidence only.

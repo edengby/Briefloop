@@ -1,91 +1,82 @@
-# Briefloop (Brightloop workspace)
+# Briefloop
 
-**From market changes to meeting-ready decks.**  
-Automated competitor intelligence for Maya (Head of Growth) — evidence-backed captures and weekly-ready presentations.
+Automated competitor intelligence for **Maya** (Head of Growth at Brightloop): capture official pricing pages, compare week over week, and produce a **seven-slide, evidence-backed briefing deck** without manual screenshot work.
 
-## Status
+![Briefing viewer — summary slide](docs/verification/ui-03-viewer-slide1.png)
 
-**Local release candidate** — audit remediation verified in `FINAL_VERIFICATION.md` (Docker quickstart, CLI, tests). Public deployment and demo video are **not** included in this repo state.
+## Release status
 
-## Documentation
+**Local release candidate** (December 2026): Docker quickstart, offline proof, assignment CLI, and test gates verified — see [docs/verification/FINAL_VERIFICATION.md](docs/verification/FINAL_VERIFICATION.md). Public URL, hosted cron, and demo video are **out of scope** in this repository state.
 
-| Document | Purpose |
-|----------|---------|
-| [PRD.md](PRD.md) | Product scope and acceptance criteria |
-| [FINAL_VERIFICATION.md](FINAL_VERIFICATION.md) | Release gate evidence and audit resolution |
-| [ARCHITECTURE.md](ARCHITECTURE.md) | Technical design |
-| [TASKS.md](TASKS.md) | Implementation order |
-| [DECISIONS.md](DECISIONS.md) | Decision log |
-| [SPOTTED.md](SPOTTED.md) | Assignment traps and mitigations |
-| [ASSIGNMENT_BRIEF.md](ASSIGNMENT_BRIEF.md) | Base44 I/O contract |
+## Capabilities
 
-## Quickstart (Docker Compose — primary)
+- Weekly **scheduled** or **on-demand** competitor runs (Lovable, Bolt, Replit by default)
+- Playwright **capture**, DOM **pricing extraction**, and **PPTX** export
+- **Evidence panel** with capture freshness, stale/unavailable states, and baseline rules
+- Shared **`decide()`** engine for live runs and assignment **file mode** (supplied evidence only)
+- Workspace **auth**, URL safety, and protected artifact downloads
+
+## Quickstart (Docker Compose)
 
 ```bash
 docker compose up --build -d
-npm run verify:docker   # http://127.0.0.1:3010 — workspace password: mondaybrief
+npm run verify:docker
 ```
 
-Shell scripts use **LF** line endings (see `.gitattributes`). The Docker image also normalizes `scripts/*.sh` at build time so Windows checkouts work.
+Open **http://127.0.0.1:3010** (override port: `BRIEFLOOP_HOST_PORT=3020 docker compose up --build -d`).
 
-Optional port: `BRIEFLOOP_HOST_PORT=3020 docker compose up --build -d`
+Shell scripts use LF line endings (`.gitattributes`); the image runs `dos2unix` on entrypoints for Windows clones.
 
-## Reviewer CLI (assignment file mode)
+### Authentication
 
-Same `decide()` engine as the live product. **Supplied** evidence only — outputs are labelled `evidence_mode: "supplied"` and are not live web verification.
+Default workspace password: **`mondaybrief`** (see `data/workspace-password.hash.example`). For local Node dev, copy the example hash to `data/workspace-password.hash`. Rotate before any public deployment.
+
+## Reviewer CLI (assignment contract)
+
+Same engine as the product; outputs use `evidence_mode: "supplied"` (not live-verified web evidence).
 
 ```bash
-npm run proof
 npm run run -- --input fixtures/controlled/assignment-sample-cases.json --output result.json
 ```
 
-Independent audit regression fixtures:
+Audit regression fixtures: `fixtures/reviewer/independent-reviewer-audit-v2.json`, `v3.json`.
+
+**Windows:** include `--input` and `--output`. Fallback: `npx tsx src/cli/run.ts --input cases.json --output result.json`.
+
+## Offline proof (no API keys)
 
 ```bash
-npm run run -- --input fixtures/reviewer/independent-reviewer-audit-v2.json --output /tmp/v2-result.json
-npm run run -- --input fixtures/reviewer/independent-reviewer-audit-v3.json --output /tmp/v3-result.json
+npm run proof
 ```
 
-**Windows PowerShell:** always pass `--input` and `--output` flags (do not rely on bare positional args).
+Recorded inputs live under `fixtures/`; outputs under `fixtures/proof-output/`.
 
-**Fallback (all platforms):**
-
-```bash
-npx tsx src/cli/run.ts --input cases.json --output result.json
-```
-
-Malformed JSON or schema errors exit with code **2** and a short message on stderr (no secrets logged; `demo_key` is stripped from diagnostic logs).
-
-## Evidence modes
-
-| Mode | Meaning |
-|------|---------|
-| `supplied` | Assignment CLI / uploaded `cases.json` text (official-source pricing signals only) |
-| `live` | Playwright capture + DOM extraction in the worker |
-| `recorded` | Zero-key replay from fixtures (`npm run proof`) |
-| `controlled` | Labelled scenario artifacts (not live market events) |
-
-Live weekly baselines exclude demo slots, replay runs, and `e2e:true` frozen configs.
-
-## Verification (maintainers)
+## Tests
 
 ```bash
-docker build -f Dockerfile.ci-verify .
-npm test && npm run test:coverage && npm run proof
-npm run test:e2e              # requires healthy docker compose for E2E seed
+npm test
+npm run test:coverage
+npm run test:e2e                    # Docker stack required for seed
 BRIEFLOOP_E2E_NETWORK=1 npm run test:e2e:live
-npx tsx scripts/verify-normal-schedule.ts
+docker build -f Dockerfile.ci-verify .
 ```
 
-## Local Node dev (optional)
+## Known limitations
 
-```bash
-npm ci
-cp .env.example .env
-cp data/workspace-password.hash.example data/workspace-password.hash
-npm run db:migrate
-npm run worker
-npm run build && npx next start -p 3005
-```
+- Windows host `npm ci` can hit file-lock issues; prefer Docker for reproducible CI.
+- Replit and other sites may block automation — runs can be **Partial** when capture succeeds but pricing is unverified.
+- Supplied CLI text is deterministic parsing, not a guarantee of live market prices.
+- Hosted deployment and production cron are documented in [docs/engineering/DEPLOY.md](docs/engineering/DEPLOY.md) but not executed here.
 
-**Sample input:** `fixtures/controlled/assignment-sample-cases.json` (brief v4).
+## Documentation
+
+| Document | Location |
+|----------|----------|
+| Assignment I/O contract | [docs/product/ASSIGNMENT_BRIEF.md](docs/product/ASSIGNMENT_BRIEF.md) |
+| Product requirements (Maya) | [docs/product/PRD.md](docs/product/PRD.md) |
+| Architecture | [docs/engineering/ARCHITECTURE.md](docs/engineering/ARCHITECTURE.md) |
+| Deployment notes | [docs/engineering/DEPLOY.md](docs/engineering/DEPLOY.md) |
+| Verification & audit remediation | [docs/verification/FINAL_VERIFICATION.md](docs/verification/FINAL_VERIFICATION.md) |
+| Decision log | [DECISIONS.md](DECISIONS.md) |
+| Assignment traps | [SPOTTED.md](SPOTTED.md) |
+| Historical planning / feasibility | [docs/archive/](docs/archive/) |

@@ -4,8 +4,10 @@ Disposable TypeScript workspace for experiments A–J against live competitor we
 
 ## Setup
 
+From repository root:
+
 ```bash
-cd feasibility
+cd docs/archive/feasibility
 npm ci
 npx playwright install chromium
 ```

@@ -17,7 +17,7 @@ export default defineConfig({
   reporter: [
     ["list"],
     ["html", { outputFolder: "docs/verification/playwright-report", open: "never" }],
-    ["json", { outputFile: "docs/verification/playwright-results.json" }],
+    ["json", { outputFile: "test-results/playwright-results.json" }],
   ],
   webServer: undefined,
 });

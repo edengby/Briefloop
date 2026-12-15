@@ -1,13 +1,13 @@
 {
-  "runId": "proof-0cfaac7e",
+  "runId": "proof-0bc7c623",
   "title": "Briefloop proof replay",
-  "createdAt": "2026-12-15T20:57:48.682Z",
+  "createdAt": "2026-12-15T21:08:55.032Z",
   "evidenceMode": "recorded",
   "slides": [
     {
       "type": "summary",
       "title": "Briefloop proof replay",
-      "generatedAt": "2026-12-15T20:57:48.682Z",
+      "generatedAt": "2026-12-15T21:08:55.032Z",
       "comparisonPeriod": "Recorded fixtures — zero-key replay",
       "baselineRunId": null,
       "baselineStatus": "first_run",
@@ -21,7 +21,7 @@
       "captureKind": "pricing",
       "imagePath": "",
       "captureId": "rec-lovable",
-      "capturedAt": "2026-12-15T20:57:48.680Z",
+      "capturedAt": "2026-12-15T21:08:55.029Z",
       "plans": [
         {
           "planKey": "pro",
@@ -53,7 +53,7 @@
       "captureKind": "home",
       "imagePath": "",
       "captureId": "rec-lovable-home",
-      "capturedAt": "2026-12-15T20:57:48.680Z",
+      "capturedAt": "2026-12-15T21:08:55.029Z",
       "plans": [],
       "sourceUrl": "recorded://lovable-pricing-snippet.html",
       "requestedUrl": "recorded://lovable-pricing-snippet.html",
@@ -67,7 +67,7 @@
       "captureKind": "pricing",
       "imagePath": "",
       "captureId": "rec-bolt",
-      "capturedAt": "2026-12-15T20:57:48.681Z",
+      "capturedAt": "2026-12-15T21:08:55.031Z",
       "plans": [
         {
           "planKey": "pro",
@@ -99,7 +99,7 @@
       "captureKind": "home",
       "imagePath": "",
       "captureId": "rec-bolt-home",
-      "capturedAt": "2026-12-15T20:57:48.681Z",
+      "capturedAt": "2026-12-15T21:08:55.031Z",
       "plans": [],
       "sourceUrl": "recorded://bolt-pricing-snippet.html",
       "requestedUrl": "recorded://bolt-pricing-snippet.html",

@@ -90,7 +90,7 @@ Input schema in the brief includes week, timezone, brand (name/voice/banned_word
 - File adapter treats input as supplied test evidence, not a live verified web capture. For official-source assertions, parse bounded, explicit statements such as one plan with current and prior price under the same currency/interval. Source classification uses parsed exact host and path rules; no substring matching. For bare URLs normalize to HTTPS, recognize configured official pricing pages and known official host aliases only; do not trust sponsored posts, lookalike domains or self-declared authority. The source claim in the test file is not proof of actual publication; label `evidence_mode: supplied` and avoid claiming browser verification. A provided timestamp and explicit comparison may establish a supplied comparison basis, not a captured historical screenshot. Unknown/ambiguous statements are skipped with concrete reasons. No network fetch is required to reinterpret the made-up sample as real market news.
 - Recorded-response adapter passes saved HTML/metadata through the same extraction and engine. Missing recording → unknown/error, no fabricated success. Controlled fixtures have explicit mode labels and are separate from real recordings.
 - Out-of-scope `ad` and `launch` skipped. No-change signals skipped with reason, not emitted as new items. Group corroborating duplicate signals for one finding where possible; each input ID belongs to exactly one emitted item or skipped record. Contradictions are unresolved, not silently selected.
-- **Confidence (implementation):** Deterministic **evidence-tier → numeric score** mapping in code (`src/core/confidence.ts`), documented in TASKS.md M3.2. Default tiers for assignment compatibility: **1.0** = fully verified comparable **captured** evidence; **0.8** = explicit comparable **supplied** official-source test evidence (file adapter). These numbers are **not** statistical estimates of truth. Unverified, stale, or ambiguous evidence must **not** emit numeric change claims (skip or unknown). Never represent 0.8 as proven real-world accuracy. Every item has action and why; enforce input brand banned words in authored output, and sanitize any displayed untrusted text.
+- **Confidence (implementation):** Deterministic **evidence-tier → numeric score** mapping in code (`src/core/confidence.ts`), documented in `docs/archive/TASKS.md` M3.2. Default tiers for assignment compatibility: **1.0** = fully verified comparable **captured** evidence; **0.8** = explicit comparable **supplied** official-source test evidence (file adapter). These numbers are **not** statistical estimates of truth. Unverified, stale, or ambiguous evidence must **not** emit numeric change claims (skip or unknown). Never represent 0.8 as proven real-world accuracy. Every item has action and why; enforce input brand banned words in authored output, and sanitize any displayed untrusted text.
 
 Required output wrapper (illustrative structure, not a real run):
 
@@ -154,9 +154,9 @@ fixtures/recorded/      # sanitized real run responses + manifest
 fixtures/controlled/    # explicitly synthetic no-change/failure cases
 tests/                  # unit, integration, E2E
 README.md
-PRD.md
-ARCHITECTURE.md
-IMPLEMENTATION_PLAN.md
+docs/product/PRD.md
+docs/engineering/ARCHITECTURE.md
+docs/archive/IMPLEMENTATION_PLAN.md
 DECISIONS.md
 SPOTTED.md
 ```

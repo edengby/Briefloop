@@ -52,7 +52,7 @@ Report JSON: [e2e-report-2e8c384a.json](./e2e-report-2e8c384a.json).
 |------|--------|
 | `Dockerfile` + `docker-compose.yml` (web + worker, `/data` volume) | Ready |
 | `npm run chromium-smoke` (local) | **Pass** |
-| Public cloud URL | **Not provisioned in this session** — use `docker compose up --build` + [DEPLOY.md](../../DEPLOY.md). LAN: `http://<host>:3000` when compose published. |
+| Public cloud URL | **Not provisioned in this session** — use `docker compose up --build` + [DEPLOY.md](../engineering/DEPLOY.md). LAN: `http://<host>:3000` when compose published. |
 
 ## Known limitations (M2 slice)
 

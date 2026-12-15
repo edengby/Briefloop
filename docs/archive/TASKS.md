@@ -3,7 +3,7 @@
 **Source of truth** for implementation order, dependencies, and progress.  
 [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) is a high-level mirror only — when in conflict, follow this file.
 
-**Assignment rules and I/O contract:** [ASSIGNMENT_BRIEF.md](ASSIGNMENT_BRIEF.md) (Brightloop brief v4 — reviewer test format, traps, submission).
+**Assignment rules and I/O contract:** [ASSIGNMENT_BRIEF.md](../product/ASSIGNMENT_BRIEF.md) (Brightloop brief v4 — reviewer test format, traps, submission).
 
 Mark each task **done** with date, verify command, and outcome (pass/fail). Log blockers inline.
 
@@ -35,7 +35,7 @@ Mark each task **done** with date, verify command, and outcome (pass/fail). Log 
 - **Verify:** `npm test -- validateUrl` (includes redirect-to-internal and private-IP resolution cases)
 
 ### M1.5 — Assignment I/O contract (Milestone 1)
-- **Objective:** Zod **input** + **output** wrappers aligned to [ASSIGNMENT_BRIEF.md](ASSIGNMENT_BRIEF.md); canonical fixture `fixtures/controlled/assignment-sample-cases.json`. Hidden reviewer cases are the same schema with unseen IDs (generalization — not a blocker). Decision-engine accounting + unseen-file behavior validated in **M3.4 / M5.3**, not here.
+- **Objective:** Zod **input** + **output** wrappers aligned to [ASSIGNMENT_BRIEF.md](../product/ASSIGNMENT_BRIEF.md); canonical fixture `fixtures/controlled/assignment-sample-cases.json`. Hidden reviewer cases are the same schema with unseen IDs (generalization — not a blocker). Decision-engine accounting + unseen-file behavior validated in **M3.4 / M5.3**, not here.
 - **Maps:** AC10 (schema layer), SPOTTED #10, #14.
 - **Verify:** `npm test -- schemas` (parse sample + fuzz variants; output wrapper; redaction). **Done when tests pass** — pending until `npm run run` proves engine on unseen files (M3+).
 

@@ -191,7 +191,7 @@ There is no product or scope coaching during the assignment. Where something is 
 
 | Document | Role |
 | --- | --- |
-| [TASKS.md](TASKS.md) | Implementation order and verification (source of truth for build) |
+| [docs/archive/TASKS.md](../archive/TASKS.md) | Implementation order (archived) |
 | [ASSIGNMENT_BRIEF.md](ASSIGNMENT_BRIEF.md) | Official assignment rules and I/O contract (this file) |
-| [DECISIONS.md](DECISIONS.md) | Decision log prompts and evidence |
-| [PRD.md](PRD.md) | Product requirements derived from interviews (Maya) |
+| [DECISIONS.md](../../DECISIONS.md) | Decision log |
+| [PRD.md](PRD.md) | Product requirements (Maya) |

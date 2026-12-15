@@ -1,13 +1,13 @@
 {
-  "runId": "scenario-c-de9a025f",
+  "runId": "scenario-c-d84b63ef",
   "title": "Scenario C — unknown / missing baseline",
-  "createdAt": "2026-12-15T19:47:56.018Z",
+  "createdAt": "2026-12-15T21:08:56.266Z",
   "evidenceMode": "controlled",
   "slides": [
     {
       "type": "summary",
       "title": "Scenario C — unknown / missing baseline",
-      "generatedAt": "2026-12-15T19:47:56.018Z",
+      "generatedAt": "2026-12-15T21:08:56.266Z",
       "comparisonPeriod": "No scheduled baseline",
       "baselineRunId": null,
       "baselineStatus": "unavailable",
