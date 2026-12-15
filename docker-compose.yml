@@ -45,5 +45,20 @@ services:
         condition: service_healthy
     restart: unless-stopped
 
+  scheduler:
+    build: .
+    environment:
+      DATABASE_PATH: /data/monday-brief.db
+      ARTIFACT_ROOT: /data/artifacts
+      BRIEFLOOP_SCHEDULE_DEMO_MINUTES: ${BRIEFLOOP_SCHEDULE_DEMO_MINUTES:-0}
+    volumes:
+      - briefloop-data:/data
+    entrypoint: ["/app/scripts/docker-entrypoint.sh"]
+    command: ["npx", "tsx", "src/worker/scheduler-entry.ts"]
+    depends_on:
+      web:
+        condition: service_healthy
+    restart: unless-stopped
+
 volumes:
   briefloop-data:

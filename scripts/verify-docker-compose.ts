@@ -13,7 +13,7 @@ async function main(): Promise<void> {
 
   const loginRes = await fetch(`${base}/api/auth/login`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", Origin: base },
     body: JSON.stringify({ password }),
     redirect: "manual",
   });

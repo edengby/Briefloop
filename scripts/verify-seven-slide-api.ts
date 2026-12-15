@@ -25,7 +25,10 @@ async function main(): Promise<void> {
   const cookie = await loginCookie();
   const headers = { Cookie: cookie };
 
-  const gen = await fetch(`${base}/api/presentations`, { method: "POST", headers });
+  const gen = await fetch(`${base}/api/presentations`, {
+    method: "POST",
+    headers: { ...headers, Origin: base },
+  });
   if (gen.status !== 202) throw new Error(`generate ${gen.status}`);
   const { runId } = (await gen.json()) as { runId: string };
 

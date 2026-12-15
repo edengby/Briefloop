@@ -53,7 +53,17 @@ export function completeJob(jobId: string, runId: string, status: "completed" | 
   db.prepare(
     `UPDATE job_queue SET status = ?, updated_at = datetime('now') WHERE id = ?`,
   ).run(status === "completed" ? "completed" : "failed", jobId);
+  if (status === "failed") {
+    db.prepare(
+      `UPDATE runs SET status = 'failed', completed_at = datetime('now') WHERE id = ?`,
+    ).run(runId);
+    return;
+  }
+  const row = db
+    .prepare(`SELECT status FROM runs WHERE id = ?`)
+    .get(runId) as { status: string };
+  const finalStatus = row.status === "partial" ? "partial" : "completed";
   db.prepare(
     `UPDATE runs SET status = ?, completed_at = datetime('now') WHERE id = ?`,
-  ).run(status === "completed" ? "completed" : "failed", runId);
+  ).run(finalStatus, runId);
 }

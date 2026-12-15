@@ -1,0 +1,16 @@
+{
+  "started_at": "2026-12-15T18:47:02.915Z",
+  "mode": "replay",
+  "evidence_mode": "recorded",
+  "cost_usd": 0,
+  "errors": [],
+  "steps": [
+    "assignment sample decide() ok",
+    "recorded extraction pass",
+    "no-change scenario ok"
+  ],
+  "outputs": {
+    "assignment": "fixtures/proof-output/assignment-sample-result.json",
+    "extraction": "fixtures/proof-output/recorded-extraction.json"
+  }
+}

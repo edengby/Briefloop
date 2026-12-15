@@ -1,0 +1,36 @@
+[
+  {
+    "file": "lovable-pricing-snippet.html",
+    "hook": "lovable",
+    "evidence_mode": "recorded",
+    "planCount": 2,
+    "verifiedCount": 2,
+    "labels": [
+      {
+        "plan": "Pro",
+        "amount": 25
+      },
+      {
+        "plan": "Business",
+        "amount": 50
+      }
+    ]
+  },
+  {
+    "file": "bolt-pricing-snippet.html",
+    "hook": "bolt",
+    "evidence_mode": "recorded",
+    "planCount": 2,
+    "verifiedCount": 2,
+    "labels": [
+      {
+        "plan": "Pro",
+        "amount": 25
+      },
+      {
+        "plan": "Business",
+        "amount": 50
+      }
+    ]
+  }
+]

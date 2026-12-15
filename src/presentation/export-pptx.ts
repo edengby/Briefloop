@@ -10,15 +10,37 @@ export async function writePptx(model: SlideModel, outPath: string): Promise<voi
 
   for (const slide of model.slides) {
     const s = pptx.addSlide();
-    if (slide.type === "title") {
-      s.addText(slide.title, { x: 0.5, y: 1, w: 9, fontSize: 28, bold: true });
-      s.addText(slide.subtitle, { x: 0.5, y: 1.7, fontSize: 14, color: "666666" });
+    if (slide.type === "summary") {
+      s.addText(slide.title, { x: 0.5, y: 0.5, w: 9, fontSize: 24, bold: true });
+      s.addText(slide.comparisonPeriod, { x: 0.5, y: 1.1, fontSize: 12, color: "666666" });
+      const lines =
+        slide.findings.length === 0
+          ? slide.noVerifiedChanges
+            ? "No verified relevant pricing changes in scoped comparison."
+            : slide.baselineStatus === "first_run"
+              ? "First run — baseline will be established after a scheduled weekly deck."
+              : "Comparison unavailable or incomplete."
+          : slide.findings
+              .map((f) => {
+                const c = f.change;
+                if (c.kind === "price_change") {
+                  return `${f.competitorName} ${c.planName}: $${c.previous.amount} → $${c.current.amount}`;
+                }
+                return `${f.competitorName}: ${c.kind}`;
+              })
+              .join("\n");
+      s.addText(lines, { x: 0.5, y: 1.6, fontSize: 14, h: 3 });
+      if (slide.partialWarning) {
+        s.addText(`Note: ${slide.partialWarning}`, { x: 0.5, y: 4.5, fontSize: 11, color: "AA6600" });
+      }
       continue;
     }
     s.addText(slide.competitorName, { x: 0.4, y: 0.3, fontSize: 22, bold: true });
-    s.addText(`${slide.captureKind}: ${slide.sourceUrl}`, {
+    const statusLine = slide.freshnessLabel ?? slide.status;
+    s.addText(`${slide.captureKind} · ${statusLine}`, { x: 0.4, y: 0.75, fontSize: 9, color: "666666" });
+    s.addText(slide.sourceUrl, {
       x: 0.4,
-      y: 0.75,
+      y: 0.95,
       fontSize: 9,
       color: "0563C1",
     });

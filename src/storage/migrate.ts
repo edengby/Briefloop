@@ -3,12 +3,13 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { closeDb, ensureArtifactRoot, getDb } from "./db";
 
-const MIGRATION_VERSION = 3;
+const MIGRATION_VERSION = 4;
 
 const MIGRATION_FILES: Record<number, string> = {
   1: "001_initial.sql",
   2: "002_m2_slice.sql",
   3: "003_competitors_m3.sql",
+  4: "004_release.sql",
 };
 
 function migrationsDir(): string {

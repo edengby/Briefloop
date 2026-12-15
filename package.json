@@ -15,7 +15,10 @@
     "chromium-smoke": "tsx scripts/chromium-smoke.ts",
     "verify:slice": "tsx scripts/verify-vertical-slice.ts",
     "verify:docker": "tsx scripts/verify-docker-compose.ts",
-    "verify:seven-slide": "tsx scripts/verify-seven-slide-api.ts"
+    "verify:seven-slide": "tsx scripts/verify-seven-slide-api.ts",
+    "test:coverage": "vitest run --coverage",
+    "test:integration": "vitest run tests/integration",
+    "verify": "npm run build && npm test && npm run proof && tsx scripts/verify-release.ts"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",

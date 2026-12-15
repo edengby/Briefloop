@@ -2,7 +2,7 @@ import { TIDEMARK_CONFIG } from "@/src/config";
 import { runMigrations } from "@/src/storage/migrate";
 import { closeDb } from "@/src/storage/db";
 import { claimNextJob, completeJob } from "@/src/worker/queue";
-import { processManualRun } from "@/src/worker/process-run";
+import { processRun } from "@/src/worker/process-run";
 
 console.log("[brightloop:kelp]");
 
@@ -16,7 +16,7 @@ async function tick(): Promise<void> {
   const job = claimNextJob(workerId);
   if (!job) return;
   try {
-    await processManualRun(job.run_id);
+    await processRun(job.run_id);
     completeJob(job.id, job.run_id, "completed");
   } catch (err) {
     console.error("run failed:", err instanceof Error ? err.message : err);

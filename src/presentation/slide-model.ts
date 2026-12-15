@@ -1,7 +1,28 @@
 import type { PricingPlanRow } from "@/src/core/pricing";
+import type { PricingChange } from "@/src/core/compare";
+
+export type CaptureStatus = "ok" | "failed" | "stale" | "unavailable";
+
+export type DeckFinding = {
+  competitorId: string;
+  competitorName: string;
+  change: PricingChange;
+  evidenceCaptureId?: string;
+  sourceUrl?: string;
+};
 
 export type SlideDefinition =
-  | { type: "title"; title: string; subtitle: string; generatedAt: string }
+  | {
+      type: "summary";
+      title: string;
+      generatedAt: string;
+      comparisonPeriod: string;
+      baselineRunId: string | null;
+      baselineStatus: "available" | "unavailable" | "first_run";
+      findings: DeckFinding[];
+      noVerifiedChanges: boolean;
+      partialWarning?: string;
+    }
   | {
       type: "competitor";
       competitorId: string;
@@ -13,7 +34,9 @@ export type SlideDefinition =
       plans: PricingPlanRow[];
       sourceUrl: string;
       requestedUrl: string;
-      status: "ok" | "failed";
+      status: CaptureStatus;
+      freshnessLabel?: string;
+      pricingVerified?: boolean;
     };
 
 export type SlideModel = {
@@ -21,4 +44,5 @@ export type SlideModel = {
   title: string;
   slides: SlideDefinition[];
   createdAt: string;
+  evidenceMode: "live" | "recorded" | "controlled";
 };

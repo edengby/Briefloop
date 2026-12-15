@@ -8,9 +8,13 @@ import {
 } from "@/src/collectors/extract/dom-pricing";
 import { writePptx } from "@/src/presentation/export-pptx";
 import type { PricingPlanRow } from "@/src/core/pricing";
-import type { SlideDefinition, SlideModel } from "@/src/presentation/slide-model";
+import type { DeckFinding, SlideDefinition, SlideModel } from "@/src/presentation/slide-model";
+import { comparePlanInventories } from "@/src/core/compare";
+import { normalizeInventory } from "@/src/core/pricing-normalize";
+import { latestScheduledBaselineRunId } from "@/src/core/baseline";
 import { TIDEMARK_CONFIG } from "@/src/config";
 import { getArtifactRoot, getDb } from "@/src/storage/db";
+import { logRunEvent, setRunProgress } from "@/src/storage/run-log";
 
 type CompetitorRow = {
   id: string;
@@ -48,8 +52,49 @@ function persistCapture(
   );
 }
 
-export async function processManualRun(runId: string): Promise<void> {
+function loadBaselinePlans(
+  baselineRunId: string | null,
+  competitorId: string,
+): PricingPlanRow[] {
+  if (!baselineRunId) return [];
   const db = getDb();
+  const row = db
+    .prepare(`SELECT slide_model_path FROM presentations WHERE run_id = ?`)
+    .get(baselineRunId) as { slide_model_path: string } | undefined;
+  if (!row?.slide_model_path || !fs.existsSync(row.slide_model_path)) return [];
+  const model = JSON.parse(fs.readFileSync(row.slide_model_path, "utf8")) as SlideModel;
+  const slide = model.slides.find(
+    (s) => s.type === "competitor" && s.competitorId === competitorId && s.captureKind === "pricing",
+  );
+  if (!slide || slide.type !== "competitor") return [];
+  return slide.plans;
+}
+
+function latestStaleCapture(competitorId: string, kind: "home" | "pricing") {
+  const db = getDb();
+  return db
+    .prepare(
+      `SELECT id, screenshot_path, collected_at, final_url, requested_url FROM captures
+       WHERE competitor_id = ? AND kind = ? AND status = 'ok'
+       ORDER BY collected_at DESC LIMIT 1`,
+    )
+    .get(competitorId, kind) as
+    | {
+        id: string;
+        screenshot_path: string;
+        collected_at: string;
+        final_url: string;
+        requested_url: string;
+      }
+    | undefined;
+}
+
+export async function processRun(runId: string): Promise<void> {
+  const db = getDb();
+  const run = db
+    .prepare(`SELECT trigger, mode FROM runs WHERE id = ?`)
+    .get(runId) as { trigger: string; mode: string };
+
   const competitors = db
     .prepare(
       `SELECT id, name, homepage_url, pricing_url FROM competitors WHERE active = 1
@@ -57,74 +102,97 @@ export async function processManualRun(runId: string): Promise<void> {
     )
     .all() as CompetitorRow[];
 
-  if (competitors.length === 0) {
-    throw new Error("No active competitors configured");
+  if (competitors.length === 0) throw new Error("No active competitors configured");
+
+  const isManual = run.trigger === "manual";
+  const baselineRunId = isManual
+    ? latestScheduledBaselineRunId(db)
+  : latestScheduledBaselineRunId(db, new Date().toISOString());
+
+  if (isManual) {
+    db.prepare(`UPDATE runs SET baseline_run_id = ? WHERE id = ?`).run(baselineRunId, runId);
   }
 
+  logRunEvent(runId, "info", "Run started", { trigger: run.trigger, baselineRunId });
   const slideCompetitors: SlideDefinition[] = [];
+  const findings: DeckFinding[] = [];
   const generatedAt = new Date().toISOString();
+  let partialWarning: string | undefined;
 
   for (const competitor of competitors) {
+    setRunProgress(runId, { stage: competitor.id, status: "collecting" });
     const home = await collectPage(runId, competitor.id, "home", competitor.homepage_url);
-    const pricing = await collectPage(
-      runId,
-      competitor.id,
-      "pricing",
-      competitor.pricing_url,
-    );
+    const pricing = await collectPage(runId, competitor.id, "pricing", competitor.pricing_url);
     persistCapture(runId, competitor.id, home);
     persistCapture(runId, competitor.id, pricing);
+
+    const homeSlide = buildCaptureSlide(competitor, "home", home);
+    const pricingSlide = buildCaptureSlide(competitor, "pricing", pricing);
 
     let plans: PricingPlanRow[] = [];
     if (pricing.status === "ok" && pricing.htmlPath) {
       const html = fs.readFileSync(pricing.htmlPath, "utf8");
       plans = extractPricingFromDom(html, siteHookFor(competitor.id));
+      pricingSlide.plans = plans;
+      pricingSlide.pricingVerified = plans.some((p) => p.evidenceSnippet.length > 0);
+
+      const baselinePlans = loadBaselinePlans(baselineRunId, competitor.id);
+      const cmp = comparePlanInventories(
+        normalizeInventory(baselinePlans),
+        normalizeInventory(plans),
+      );
+      for (const ch of cmp.changes) {
+        findings.push({
+          competitorId: competitor.id,
+          competitorName: competitor.name,
+          change: ch,
+          evidenceCaptureId: pricing.captureId,
+          sourceUrl: pricing.finalUrl,
+        });
+      }
+      if (!cmp.comparable && cmp.reason && baselineRunId) {
+        partialWarning = cmp.reason;
+      }
+    } else {
+      const stale = latestStaleCapture(competitor.id, "pricing");
+      if (stale) {
+        pricingSlide.status = "stale";
+        pricingSlide.imagePath = stale.screenshot_path;
+        pricingSlide.captureId = stale.id;
+        pricingSlide.capturedAt = stale.collected_at;
+        pricingSlide.freshnessLabel = `Stale fallback from ${stale.collected_at}`;
+        pricingSlide.sourceUrl = stale.final_url;
+      } else {
+        pricingSlide.status = "unavailable";
+        pricingSlide.freshnessLabel = "Source unavailable — no verified fallback";
+      }
+      partialWarning = partialWarning ?? `Pricing capture failed for ${competitor.name}`;
     }
 
-    slideCompetitors.push(
-      {
-        type: "competitor",
-        competitorId: competitor.id,
-        competitorName: competitor.name,
-        captureKind: "home",
-        imagePath: home.screenshotPath,
-        captureId: home.captureId,
-        capturedAt: home.collectedAt,
-        plans: [],
-        sourceUrl: home.finalUrl,
-        requestedUrl: home.requestedUrl,
-        status: home.status,
-      },
-      {
-        type: "competitor",
-        competitorId: competitor.id,
-        competitorName: competitor.name,
-        captureKind: "pricing",
-        imagePath: pricing.screenshotPath,
-        captureId: pricing.captureId,
-        capturedAt: pricing.collectedAt,
-        plans,
-        sourceUrl: pricing.finalUrl,
-        requestedUrl: pricing.requestedUrl,
-        status: pricing.status,
-      },
-    );
+    slideCompetitors.push(homeSlide, pricingSlide);
+    setRunProgress(runId, { stage: competitor.id, status: "done" });
   }
 
-  const names = competitors.map((c) => c.name).join(", ");
+  const summarySlide: SlideDefinition = {
+    type: "summary",
+    title: `${TIDEMARK_CONFIG.productName} — weekly summary`,
+    generatedAt,
+    comparisonPeriod: baselineRunId
+      ? `Since scheduled baseline ${baselineRunId.slice(0, 8)}`
+      : "No scheduled baseline yet",
+    baselineRunId,
+    baselineStatus: baselineRunId ? "available" : "first_run",
+    findings,
+    noVerifiedChanges: findings.length === 0 && Boolean(baselineRunId),
+    partialWarning,
+  };
+
   const model: SlideModel = {
     runId,
-    title: `${TIDEMARK_CONFIG.productName} — weekly briefing`,
+    title: summarySlide.title,
     createdAt: generatedAt,
-    slides: [
-      {
-        type: "title",
-        title: TIDEMARK_CONFIG.productName,
-        subtitle: `${names} — ${TIDEMARK_CONFIG.tagline}`,
-        generatedAt,
-      },
-      ...slideCompetitors,
-    ],
+    evidenceMode: run.mode === "replay" ? "recorded" : "live",
+    slides: [summarySlide, ...slideCompetitors],
   };
 
   const artifactRoot = getArtifactRoot();
@@ -135,17 +203,51 @@ export async function processManualRun(runId: string): Promise<void> {
   await writePptx(model, pptxPath);
 
   const presentationId = randomUUID();
+  const kind = run.trigger === "scheduled" ? "scheduled" : "manual";
   db.prepare(
     `INSERT INTO presentations (id, run_id, title, kind, slide_model_path, pptx_path)
-     VALUES (?, ?, ?, 'manual', ?, ?)`,
-  ).run(presentationId, runId, model.title, modelPath, pptxPath);
+     VALUES (?, ?, ?, ?, ?, ?)`,
+  ).run(presentationId, runId, model.title, kind, modelPath, pptxPath);
 
+  const finalStatus = partialWarning ? "partial" : "completed";
   db.prepare(
-    `UPDATE runs SET result_path = ?, deck_path = ?, status = 'completed', frozen_config_json = ? WHERE id = ?`,
+    `UPDATE runs SET result_path = ?, deck_path = ?, status = ?, frozen_config_json = ?, cost_usd = 0 WHERE id = ?`,
   ).run(
     modelPath,
     pptxPath,
+    finalStatus,
     JSON.stringify({ competitors: competitors.map((c) => c.id) }),
     runId,
   );
+
+  logRunEvent(runId, "info", "Run completed", {
+    presentationId,
+    slideCount: model.slides.length,
+    findingCount: findings.length,
+    status: finalStatus,
+  });
+}
+
+/** @deprecated use processRun */
+export const processManualRun = processRun;
+
+function buildCaptureSlide(
+  competitor: CompetitorRow,
+  kind: "home" | "pricing",
+  cap: Awaited<ReturnType<typeof collectPage>>,
+): Extract<SlideDefinition, { type: "competitor" }> {
+  return {
+    type: "competitor",
+    competitorId: competitor.id,
+    competitorName: competitor.name,
+    captureKind: kind,
+    imagePath: cap.screenshotPath,
+    captureId: cap.captureId,
+    capturedAt: cap.collectedAt,
+    plans: [],
+    sourceUrl: cap.finalUrl,
+    requestedUrl: cap.requestedUrl,
+    status: cap.status === "ok" ? "ok" : "failed",
+    freshnessLabel: cap.status === "ok" ? "Current capture" : undefined,
+  };
 }

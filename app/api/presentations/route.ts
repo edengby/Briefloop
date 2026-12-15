@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { isAuthenticated } from "@/src/lib/auth";
 import { getDb } from "@/src/storage/db";
 import { enqueueRun } from "@/src/worker/queue";
+import { verifyMutationOrigin } from "@/src/lib/csrf";
 
 export async function GET() {
   if (!(await isAuthenticated())) {
@@ -17,7 +18,8 @@ export async function GET() {
          r.status,
          r.id AS runId,
          COALESCE(p.created_at, r.queued_at) AS createdAt,
-         p.id IS NOT NULL AS hasDeck
+         p.id IS NOT NULL AS hasDeck,
+         r.progress_json AS progressJson
        FROM runs r
        LEFT JOIN presentations p ON p.run_id = r.id AND p.deleted_at IS NULL
        WHERE r.trigger = 'manual'
@@ -28,9 +30,12 @@ export async function GET() {
   return NextResponse.json({ presentations: rows });
 }
 
-export async function POST() {
+export async function POST(request: Request) {
   if (!(await isAuthenticated())) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+  if (!verifyMutationOrigin(request)) {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
   const runId = randomUUID();

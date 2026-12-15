@@ -36,7 +36,13 @@ AI tools may assist development; no LLM is needed inside the MVP unless evidence
 
 **Risky assumption:** the default public pricing pages expose sufficiently stable, unambiguous plan/price/term associations that a deterministic parser can reliably detect useful changes and avoid false claims.
 
-**Proposed acceptance experiment (not yet run under these thresholds):**
+**Proposed acceptance experiment (partial run 2025-12-15 — thresholds unchanged):**
+
+- Docker live seven-slide run: all six captures `ok` for Lovable/Replit/Bolt (`docs/verification/docker-seven-slide-2025-12-15.json`, ~15.2s).
+- Recorded HTML proof path: `npm run proof` extracts Lovable/Bolt snippets + assignment decide (`fixtures/proof-output/`).
+- **Not yet completed:** frozen manual reference labels on live pages, two live captures per source scored against labels, controlled mis-association battery through production engine.
+
+**Original thresholds (unchanged):**
 
 - Before executing, freeze a manual reference set of visible pricing cards and terms for the three official sources, including free, annual/monthly, usage and ambiguous tiers. Run fresh collection twice per source; compare against independently checked labels. Test controlled change, unchanged, missing and misleading plan-price cases through the same engine.
 - **Success boundary:** at least two of three default pricing sources provide complete, verified comparable pricing for the scoped fields on both captures; every emitted numeric field matches its correct plan context; zero unsupported changes; unchanged, failure and missing-baseline tests pass. All three are the desired coverage, not a guaranteed outcome. A run with one failed source remains Partial.

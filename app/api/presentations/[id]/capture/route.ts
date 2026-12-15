@@ -14,6 +14,7 @@ export async function GET(
   const { id } = await context.params;
   const url = new URL(request.url);
   const kind = url.searchParams.get("kind");
+  const competitor = url.searchParams.get("competitor");
   if (kind !== "home" && kind !== "pricing") {
     return NextResponse.json({ error: "Invalid kind" }, { status: 400 });
   }
@@ -26,12 +27,19 @@ export async function GET(
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   }
 
-  const cap = db
-    .prepare(
-      `SELECT screenshot_path AS screenshotPath FROM captures
-       WHERE run_id = ? AND kind = ? AND status = 'ok' ORDER BY collected_at DESC LIMIT 1`,
-    )
-    .get(pres.runId, kind) as { screenshotPath: string } | undefined;
+  const cap = competitor
+    ? (db
+        .prepare(
+          `SELECT screenshot_path AS screenshotPath FROM captures
+           WHERE run_id = ? AND competitor_id = ? AND kind = ? ORDER BY collected_at DESC LIMIT 1`,
+        )
+        .get(pres.runId, competitor, kind) as { screenshotPath: string } | undefined)
+    : (db
+        .prepare(
+          `SELECT screenshot_path AS screenshotPath FROM captures
+           WHERE run_id = ? AND kind = ? AND status = 'ok' ORDER BY collected_at DESC LIMIT 1`,
+        )
+        .get(pres.runId, kind) as { screenshotPath: string } | undefined);
 
   const shot = cap?.screenshotPath;
   if (!shot || !fs.existsSync(shot)) {

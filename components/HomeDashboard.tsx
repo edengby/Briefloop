@@ -11,6 +11,7 @@ type PresentationRow = {
   runId: string;
   createdAt: string;
   hasDeck: number | boolean;
+  progress?: { stage?: string; status?: string } | null;
 };
 
 export function HomeDashboard() {
@@ -74,7 +75,7 @@ export function HomeDashboard() {
           className="mt-4 rounded-md border border-accent/40 bg-accent/10 px-4 py-3 text-sm"
           role="status"
         >
-          Generating Bolt briefing
+          Generating briefing
           {activeRunId ? (
             <span className="block text-xs text-muted mt-1">Run {activeRunId.slice(0, 8)}…</span>
           ) : null}
@@ -83,7 +84,10 @@ export function HomeDashboard() {
       {error ? <p className="mt-2 text-sm text-red-400">{error}</p> : null}
       <div className="mt-8 rounded-lg border border-border bg-card">
         {items.length === 0 ? (
-          <p className="p-6 text-sm text-muted">No briefings yet. Start the worker, then generate.</p>
+          <p className="p-6 text-sm text-muted">
+            No briefings yet. Generate your first presentation — Lovable, Replit, and Bolt are already
+            configured.
+          </p>
         ) : (
           <ul className="divide-y divide-border">
             {items.map((p) => (

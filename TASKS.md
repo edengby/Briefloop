@@ -269,14 +269,14 @@ T01 dollar amounts are synthetic and do not describe current competitor pricing.
 | M2.5 | done 2025-12-15 | 3 slides, capture API, PPTX 508KB, viewer screenshots |
 | M2.6 | done 2025-12-15 | UI Generate + history + download — [VERTICAL_SLICE_REPORT.md](docs/verification/VERTICAL_SLICE_REPORT.md) |
 | M3.1 | done 2025-12-15 | `npm run verify:seven-slide` via Docker (7 slides, lovable+replit+bolt, **15.2s** 2025-12-15) | |
-| M3.2 | pending | |
-| M3.3 | pending | |
+| M3.2 | partial 2025-12-15 | `pricing-normalize.ts`, plan-in-snippet validation; `npm test` extract/plan-ground-truth | Full DECISIONS experiment pending |
+| M3.3 | partial 2025-12-15 | `compare.ts`, baseline in `process-run.ts`, summary slide findings | Fixture T03–T06 incomplete |
 | M3.4 | partial 2025-12-15 | `decide()` + `npm run run` on assignment sample; `npm test -- decide` (5 tests). Live/replay adapters + DB compare still pending |
-| M3.5 | pending | |
-| M3.6 | pending | |
+| M3.5 | partial 2025-12-15 | `npm run proof` exit 0 → `fixtures/proof-output/` | Full replay deck + network-off CI gate pending |
+| M3.6 | partial 2025-12-15 | Summary evidence dialog in viewer | Per-finding dialog on pricing slides pending |
 | M4.1 | pending | |
 | M4.2 | pending | |
-| M4.3 | pending | |
+| M4.3 | partial 2025-12-15 | `scheduler` Compose service + `BRIEFLOOP_SCHEDULE_DEMO_MINUTES` | Recorded unattended run pending |
 | M4.4 | pending | |
 | M4.5 | pending | |
 | M5.1 | pending | |

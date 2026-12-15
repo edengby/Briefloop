@@ -35,3 +35,34 @@ export async function GET(
     model,
   });
 }
+
+export async function DELETE(
+  request: Request,
+  context: { params: Promise<{ id: string }> },
+) {
+  const { isAuthenticated } = await import("@/src/lib/auth");
+  const { verifyMutationOrigin } = await import("@/src/lib/csrf");
+  if (!(await isAuthenticated())) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+  if (!verifyMutationOrigin(request)) {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
+  const { id } = await context.params;
+  const db = getDb();
+  const row = db
+    .prepare(
+      `SELECT p.id, p.kind, r.status FROM presentations p JOIN runs r ON r.id = p.run_id
+       WHERE p.id = ? AND p.deleted_at IS NULL`,
+    )
+    .get(id) as { id: string; kind: string; status: string } | undefined;
+  if (!row) return NextResponse.json({ error: "Not found" }, { status: 404 });
+  if (row.kind !== "manual") {
+    return NextResponse.json({ error: "Only manual presentations can be deleted" }, { status: 403 });
+  }
+  if (row.status === "queued" || row.status === "running") {
+    return NextResponse.json({ error: "Cannot delete in-flight run" }, { status: 409 });
+  }
+  db.prepare(`UPDATE presentations SET deleted_at = datetime('now') WHERE id = ?`).run(id);
+  return NextResponse.json({ ok: true });
+}

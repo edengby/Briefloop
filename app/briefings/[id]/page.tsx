@@ -54,15 +54,28 @@ export default function BriefingViewerPage() {
         ) : (
           <p className="mt-6 text-sm text-muted">Loading slides…</p>
         )}
-        <div className="mt-8 flex gap-2">
-          {model?.slides.map((_, i) => (
+        <div className="mt-8 flex gap-2 flex-wrap">
+          {model?.slides.map((s, i) => (
             <button
               key={i}
               type="button"
               onClick={() => setIndex(i)}
-              className={`h-2 w-8 rounded-full ${i === index ? "bg-accent" : "bg-white/10"}`}
+              className={`h-14 w-24 overflow-hidden rounded border ${
+                i === index ? "border-accent" : "border-border"
+              }`}
               aria-label={`Slide ${i + 1}`}
-            />
+            >
+              {s.type === "competitor" ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={`/api/presentations/${params.id}/capture?kind=${s.captureKind}&competitor=${s.competitorId}`}
+                  alt=""
+                  className="h-full w-full object-cover"
+                />
+              ) : (
+                <span className="text-xs p-1">Summary</span>
+              )}
+            </button>
           ))}
         </div>
         <div className="mt-4 flex gap-2">
@@ -95,12 +108,49 @@ export default function BriefingViewerPage() {
 }
 
 function SlideBody({ id, slide }: { id: string; slide: SlideDefinition }) {
-  if (slide.type === "title") {
+  const [evidenceOpen, setEvidenceOpen] = useState(false);
+
+  if (slide.type === "summary") {
     return (
       <div className="mt-6">
         <h2 className="text-lg font-medium">{slide.title}</h2>
-        <p className="mt-2 text-sm text-muted">{slide.subtitle}</p>
-        <p className="mt-4 text-xs text-muted">Generated {slide.generatedAt}</p>
+        <p className="mt-2 text-sm text-muted">{slide.comparisonPeriod}</p>
+        <p className="mt-4 text-sm">
+          {slide.findings.length === 0
+            ? slide.noVerifiedChanges
+              ? "No verified relevant pricing changes."
+              : "Comparison unavailable or first scheduled baseline missing."
+            : `${slide.findings.length} verified pricing change(s).`}
+        </p>
+        {slide.findings.length > 0 ? (
+          <button
+            type="button"
+            className="mt-4 text-sm text-accent hover:underline"
+            onClick={() => setEvidenceOpen(true)}
+          >
+            View evidence
+          </button>
+        ) : null}
+        {evidenceOpen ? (
+          <div className="mt-4 rounded border border-border p-4 text-sm space-y-3">
+            {slide.findings.map((f, i) => (
+              <div key={i}>
+                <div className="font-medium">{f.competitorName}</div>
+                <pre className="text-xs text-muted mt-1 whitespace-pre-wrap">
+                  {JSON.stringify(f.change, null, 2)}
+                </pre>
+                {f.sourceUrl ? (
+                  <a href={f.sourceUrl} className="text-accent text-xs" target="_blank" rel="noreferrer">
+                    {f.sourceUrl}
+                  </a>
+                ) : null}
+              </div>
+            ))}
+            <button type="button" className="text-xs" onClick={() => setEvidenceOpen(false)}>
+              Close
+            </button>
+          </div>
+        ) : null}
       </div>
     );
   }
