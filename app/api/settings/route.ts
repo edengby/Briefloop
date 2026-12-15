@@ -3,6 +3,7 @@ import { z } from "zod";
 import { isAuthenticated } from "@/src/lib/auth";
 import { verifyMutationOrigin } from "@/src/lib/csrf";
 import { getDb } from "@/src/storage/db";
+import { nextScheduledRunAt } from "@/src/core/schedule-calc";
 
 const PatchSchema = z.object({
   timezone: z.string().min(1).optional(),
@@ -23,8 +24,28 @@ export async function GET() {
               schedule_minute AS scheduleMinute, schedule_enabled AS scheduleEnabled
        FROM workspace_settings WHERE id = 1`,
     )
-    .get();
-  return NextResponse.json({ settings: row });
+    .get() as {
+    timezone: string;
+    scheduleWeekday: number;
+    scheduleHour: number;
+    scheduleMinute: number;
+    scheduleEnabled: number;
+  };
+  let nextScheduledRunAtIso: string | undefined;
+  try {
+    nextScheduledRunAtIso = nextScheduledRunAt(new Date(), {
+      timezone: row.timezone,
+      scheduleWeekday: row.scheduleWeekday,
+      scheduleHour: row.scheduleHour,
+      scheduleMinute: row.scheduleMinute,
+      scheduleEnabled: Boolean(row.scheduleEnabled),
+    }).toISOString();
+  } catch {
+    nextScheduledRunAtIso = undefined;
+  }
+  return NextResponse.json({
+    settings: { ...row, nextScheduledRunAt: nextScheduledRunAtIso },
+  });
 }
 
 export async function PATCH(request: Request) {

@@ -108,7 +108,8 @@ export default function BriefingViewerPage() {
 }
 
 function SlideBody({ id, slide }: { id: string; slide: SlideDefinition }) {
-  const [evidenceOpen, setEvidenceOpen] = useState(false);
+  const [summaryEvidenceOpen, setSummaryEvidenceOpen] = useState(false);
+  const [pricingEvidenceOpen, setPricingEvidenceOpen] = useState(false);
 
   if (slide.type === "summary") {
     return (
@@ -126,16 +127,21 @@ function SlideBody({ id, slide }: { id: string; slide: SlideDefinition }) {
           <button
             type="button"
             className="mt-4 text-sm text-accent hover:underline"
-            onClick={() => setEvidenceOpen(true)}
+            onClick={() => setSummaryEvidenceOpen(true)}
           >
             View evidence
           </button>
         ) : null}
-        {evidenceOpen ? (
+        {summaryEvidenceOpen ? (
           <div className="mt-4 rounded border border-border p-4 text-sm space-y-3">
             {slide.findings.map((f, i) => (
               <div key={i}>
                 <div className="font-medium">{f.competitorName}</div>
+                {f.action ? <p className="mt-1">{f.action}</p> : null}
+                {f.why ? <p className="text-xs text-muted">{f.why}</p> : null}
+                {typeof f.confidence === "number" ? (
+                  <p className="text-xs text-muted">Confidence: {f.confidence}</p>
+                ) : null}
                 <pre className="text-xs text-muted mt-1 whitespace-pre-wrap">
                   {JSON.stringify(f.change, null, 2)}
                 </pre>
@@ -146,7 +152,7 @@ function SlideBody({ id, slide }: { id: string; slide: SlideDefinition }) {
                 ) : null}
               </div>
             ))}
-            <button type="button" className="text-xs" onClick={() => setEvidenceOpen(false)}>
+            <button type="button" className="text-xs" onClick={() => setSummaryEvidenceOpen(false)}>
               Close
             </button>
           </div>
@@ -155,13 +161,18 @@ function SlideBody({ id, slide }: { id: string; slide: SlideDefinition }) {
     );
   }
 
-  const imgUrl = `/api/presentations/${id}/capture?kind=${slide.captureKind}`;
+  const imgUrl = `/api/presentations/${id}/capture?kind=${slide.captureKind}&competitor=${slide.competitorId}`;
 
   return (
     <div className="mt-6">
       <h2 className="text-lg font-medium">
         {slide.competitorName} — {slide.captureKind}
       </h2>
+      {slide.status !== "ok" ? (
+        <p className="mt-1 text-sm text-amber-500/90">
+          {slide.freshnessLabel ?? slide.status}
+        </p>
+      ) : null}
       <p className="mt-2 text-xs text-muted">Captured {slide.capturedAt}</p>
       <a
         href={slide.sourceUrl}
@@ -186,6 +197,31 @@ function SlideBody({ id, slide }: { id: string; slide: SlideDefinition }) {
           ))
         )}
       </ul>
+      {slide.captureKind === "pricing" ? (
+        <button
+          type="button"
+          className="mt-4 text-sm text-accent hover:underline"
+          onClick={() => setPricingEvidenceOpen(true)}
+        >
+          View extraction evidence
+        </button>
+      ) : null}
+      {pricingEvidenceOpen ? (
+        <div className="mt-4 rounded border border-border p-4 text-sm space-y-2">
+          <p className="text-xs text-muted">
+            Source: {slide.sourceUrl} · status {slide.status}
+            {slide.pricingVerified ? " · verified rows" : ""}
+          </p>
+          {slide.plans.slice(0, 6).map((p) => (
+            <pre key={p.planKey} className="text-xs whitespace-pre-wrap text-muted">
+              {p.evidenceSnippet}
+            </pre>
+          ))}
+          <button type="button" className="text-xs" onClick={() => setPricingEvidenceOpen(false)}>
+            Close
+          </button>
+        </div>
+      ) : null}
     </div>
   );
 }

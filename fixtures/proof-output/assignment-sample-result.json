@@ -6,11 +6,11 @@
       "source_ids": [
         "pr-401"
       ],
-      "confidence": 0.85,
-      "action": "Update the Lovable battlecard: Pro is now $25/month. Brief sales on the move before the next pipeline review.",
-      "why": "Official pricing-page signal (lovable.dev/pricing) states Pro at $25/month, up from $20. Comparable plan and billing interval are explicit in the supplied evidence.",
+      "confidence": 0.9,
+      "action": "Update the Lovable battlecard: Pro is now $25/month (was $20). Brief sales before the next pipeline review.",
+      "why": "lovable.dev/pricing (recorded) shows Pro at $25/monthly, compared to $20/monthly on the selected baseline. Plan and billing interval match.",
       "competitor": "Lovable",
-      "change_type": "price_increase",
+      "change_type": "price_change",
       "previous": {
         "plan": "Pro",
         "amount": 20,
@@ -61,7 +61,7 @@
     }
   ],
   "run": {
-    "started_at": "2026-12-15T18:47:02.926Z",
+    "started_at": "2026-12-15T19:29:33.939Z",
     "cost_usd": 0,
     "errors": []
   }

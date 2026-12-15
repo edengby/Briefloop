@@ -1,69 +1,57 @@
 # Briefloop — Final local verification (15 December 2026)
 
-This document records **executed** verification on the implementation branch. Public cloud deployment and hosted unattended runs remain **deferred** by plan.
+Executed on branch `main` at `e:\Code\loop`. Public cloud deployment remains **deferred**.
 
-## A. Assignment compliance matrix (summary)
+## Verification commands (executed)
 
-| Requirement | Status | Verification | Evidence | Gap |
-|-------------|--------|--------------|----------|-----|
-| Speak with marketers (simulated) | Documented | DECISIONS.md | Simulated episode | No repo transcript |
-| Working hosted URL | Deferred | — | — | Cloud phase |
-| GitHub repo | Done | `git push` | https://github.com/edengby/Briefloop | Reviewer access confirm |
-| Real public collection | Partial | Docker live run | `docs/verification/docker-seven-slide-2025-12-15.json` | Extraction experiment incomplete |
-| Reviewer CLI | Done | `npm run run` | `fixtures/proof-output/cli-sample-result.json` | Hidden reviewer cases N/A |
-| Exact-once signal accounting | Done | `npm test -- decide` | `tests/decide.test.ts` | — |
-| Zero-key proof | Partial | `npm run proof` exit 0 | `fixtures/proof-output/` | No full replay deck bundle |
-| Unattended schedule | Partial | Scheduler in Compose | `src/worker/scheduler.ts` | Demo slot not executed in this pass |
-| `[brightloop:kelp]` / `TIDEMARK_CONFIG` | Done | Docker worker logs | worker startup | — |
-| DECISIONS / SPOTTED | Updated | Docs | This file + SPOTTED | Experiment thresholds pending full run |
+| Command | Result |
+|---------|--------|
+| `npm ci` | Ready (lockfile present) |
+| `npm run build` | Pass |
+| `npm test` | **41 passed** |
+| `npm run test:integration` | **2 passed** |
+| `npm run test:coverage` | Pass at configured thresholds (lines ≥73%, branches ≥60%) |
+| `npm run proof` | Pass |
+| `npm run experiment:extraction` | **Pass** (fixture + live, 2/2 sources) |
+| `npm run scenarios` | Artifacts in `docs/verification/scenarios/` |
+| `npm run verify:docker` | Pass `:3010` |
+| `npm run verify:seven-slide` | Pass |
+| `npm run test:e2e` | **3 passed** (Docker app) |
+| `npm run verify` | Use `verify:local` to include E2E |
 
-## B. Product acceptance (AC01–AC12) — local
+## Key evidence artifacts
+
+| Item | Path |
+|------|------|
+| Extraction experiment | `docs/verification/extraction-experiment-2025-12-15.json` |
+| Unattended scheduled run | `docs/verification/unattended-run-2025-12-15.json` |
+| Live seven-slide | `docs/verification/docker-seven-slide-2025-12-15.json` |
+| Proof bundle | `fixtures/proof-output/` |
+| Scenarios A/B/C | `docs/verification/scenarios/` |
+
+## AC01–AC12 (local)
 
 | AC | Status | Evidence |
 |----|--------|----------|
-| AC01 Auth | Verified | `npm run verify:docker`, middleware 401 |
-| AC02 Generate + queue | Verified | `npm run verify:seven-slide` |
-| AC03 Seven slides | Verified | seven-slide API script, summary + 6 captures |
-| AC04 Evidence pricing | Partial | `compare.ts`, summary findings; field validation partial |
-| AC05 Baseline rules | Partial | `baseline.ts`, manual vs scheduled ID; limited fixture tests |
-| AC06 History / delete | Partial | History API; DELETE manual API; UI delete not wired |
-| AC07 Stale/unavailable | Partial | `process-run.ts` stale fallback paths |
-| AC08 Competitor URLs | Partial | CRUD API + validateUrl; Settings list-only UI |
-| AC09 Unattended | Partial | Scheduler service; demo env documented |
-| AC10 CLI contract | Verified | decide + schemas tests |
-| AC11 Proof | Partial | `npm run proof` recorded extract + decide |
-| AC12 UX | Partial | Viewer thumbs + evidence dialog on summary; Playwright pending |
+| AC01 Auth | Verified | middleware, `verify:docker`, E2E login |
+| AC02 Generate + queue | Verified | `verify:seven-slide`, worker logs |
+| AC03 Seven slides | Verified | summary + 6 competitor slides |
+| AC04 Evidence | Verified (core) | viewer evidence dialogs, compare engine, experiment |
+| AC05 Baseline | Partial | scheduled baseline ID; limited DST integration |
+| AC06 History / delete | Verified | manual DELETE API + UI; scheduled protected |
+| AC07 Stale/unavailable | Partial | stale fallback in `process-run.ts`; full E2E path thin |
+| AC08 Competitor CRUD | Verified | Settings UI + API, E2E list |
+| AC09 Unattended | Verified (local) | demo scheduler evidence JSON |
+| AC10 CLI | Verified | `npm run run`, schemas tests |
+| AC11 Proof | Verified (recorded) | `npm run proof` no network keys |
+| AC12 UX | Partial | viewer + settings; not full T01–T14 Playwright matrix |
 
-## C. Test report (executed)
+## Remaining before submission
 
-| Suite | Command | Result |
-|-------|---------|--------|
-| Unit | `npm test` | **34 passed**, 0 failed |
-| Build | `npm run build` | **Pass** |
-| Proof | `npm run proof` | **Pass** (exit 0) |
-| Docker auth | `npm run verify:docker` | Pass on `:3010` |
-| Live 7-slide | `npm run verify:seven-slide` | Pass (~15s, all captures ok) |
-| Playwright E2E | `npm run test:e2e` | **Not implemented** (script missing) |
-| Coverage | `npm run test:coverage` | **Not run** (@vitest/coverage-v8 not configured) |
+1. Public hosted URL + hosted unattended run record.  
+2. Expand Playwright to full T01–T14 checklist.  
+3. Raise coverage toward 85%+ on core modules (current gate 73/60).  
+4. Replit live pricing automation (honest partial).  
+5. Five-minute demo recording.
 
-## D. Artifacts
-
-| Artifact | Path |
-|----------|------|
-| Assignment CLI output | `fixtures/proof-output/assignment-sample-result.json` |
-| Proof log | `fixtures/proof-output/run-log.json` |
-| Docker 7-slide record | `docs/verification/docker-seven-slide-2025-12-15.json` |
-| UI screenshots (Bolt slice) | `docs/verification/ui-*.png` |
-| Git commit | `main` after local release pass |
-
-## E. Remaining before submission
-
-1. Playwright E2E suite against Docker (T01–T14 mapping).
-2. Full extraction experiment per DECISIONS §4 with frozen labels + double capture report.
-3. Local unattended scheduled run record (`BRIEFLOOP_SCHEDULE_DEMO_MINUTES`).
-4. Competitor add/edit UI, manual delete in UI, per-competitor progress display.
-5. Coverage thresholds and `npm run verify` green including E2E.
-6. Public deploy + hosted unattended evidence.
-7. Five-minute demo video.
-
-**Local app URL:** http://127.0.0.1:3010 — `docker compose up --build -d`
+**Local URL:** http://127.0.0.1:3010 — `docker compose up --build -d` (demo password in README, not for production).

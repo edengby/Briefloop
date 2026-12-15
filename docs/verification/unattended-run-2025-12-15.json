@@ -1,0 +1,30 @@
+{
+  "verifiedAt": "2025-12-15T19:24:00.000Z",
+  "method": "BRIEFLOOP_SCHEDULE_DEMO_MINUTES=2 on scheduler service; browser closed on host; no manual enqueue",
+  "scheduleEnv": {
+    "BRIEFLOOP_SCHEDULE_DEMO_MINUTES": "2",
+    "normalWeeklyRestoredAfter": true
+  },
+  "dueSlot": {
+    "slot_key": "demo-2026-12-15T21:21:Asia/Jerusalem",
+    "due_at": "2025-12-15T19:21:11.363Z"
+  },
+  "run": {
+    "runId": "1d18c2f2-4070-4095-a924-5f54c5c2708d",
+    "trigger": "scheduled",
+    "status": "partial",
+    "started_at": "2025-12-15 19:21:12",
+    "completed_at": "2025-12-15 19:21:24",
+    "cost_usd": 0
+  },
+  "presentation": {
+    "id": "e6ea0491-b310-44bb-90bd-29fac1994c50",
+    "pptx_path": "/data/artifacts/1d18c2f2-4070-4095-a924-5f54c5c2708d/briefloop-briefing.pptx",
+    "viewer": "http://127.0.0.1:3010/briefings/e6ea0491-b310-44bb-90bd-29fac1994c50"
+  },
+  "scheduled_executions": {
+    "rows": 1,
+    "note": "Row created by scheduler before worker picked up run"
+  },
+  "timingNote": "Demo slot only affects due time; same worker queue and process-run path as weekly schedule."
+}

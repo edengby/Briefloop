@@ -1,16 +1,19 @@
 {
-  "started_at": "2026-12-15T18:47:02.915Z",
+  "started_at": "2026-12-15T19:29:33.936Z",
   "mode": "replay",
   "evidence_mode": "recorded",
   "cost_usd": 0,
   "errors": [],
   "steps": [
-    "assignment sample decide() ok",
-    "recorded extraction pass",
-    "no-change scenario ok"
+    "decide() on assignment sample",
+    "lovable: Baseline unavailable — first comparable capture.",
+    "bolt: Baseline unavailable — first comparable capture.",
+    "pptx + slide model written"
   ],
   "outputs": {
     "assignment": "fixtures/proof-output/assignment-sample-result.json",
-    "extraction": "fixtures/proof-output/recorded-extraction.json"
+    "pptx": "fixtures/proof-output/proof-briefing.pptx",
+    "slideModel": "fixtures/proof-output/slide-model.json",
+    "manifest": "fixtures/proof-output/manifest.json"
   }
 }

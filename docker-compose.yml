@@ -2,7 +2,7 @@ services:
   web:
     build: .
     ports:
-      - "${BRIEFLOOP_HOST_PORT:-3010}:3000"
+      - "127.0.0.1:${BRIEFLOOP_HOST_PORT:-3010}:3000"
     environment:
       SESSION_SECRET: ${SESSION_SECRET:-development-secret-minimum-32-characters-long}
       WORKSPACE_PASSWORD_HASH_FILE: /data/workspace-password.hash
@@ -51,6 +51,7 @@ services:
       DATABASE_PATH: /data/monday-brief.db
       ARTIFACT_ROOT: /data/artifacts
       BRIEFLOOP_SCHEDULE_DEMO_MINUTES: ${BRIEFLOOP_SCHEDULE_DEMO_MINUTES:-0}
+      BRIEFLOOP_SCHEDULER_BOOT_AT: ${BRIEFLOOP_SCHEDULER_BOOT_AT:-}
     volumes:
       - briefloop-data:/data
     entrypoint: ["/app/scripts/docker-entrypoint.sh"]

@@ -49,11 +49,31 @@ export async function collectPage(
     await applyBrowserNetworkPolicy(context, { allowedHosts });
     const page = await context.newPage();
     const { finalUrl } = await safeGoto(page, url, { allowedHosts });
-    await page.waitForTimeout(1500);
+    try {
+      const accept = page.getByRole("button", { name: /accept|agree|allow|ok/i });
+      if (await accept.isVisible({ timeout: 2500 })) await accept.click({ timeout: 2000 });
+    } catch {
+      /* no cookie banner */
+    }
+    if (kind === "pricing") {
+      await page.waitForLoadState("networkidle", { timeout: 12_000 }).catch(() => undefined);
+      await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight / 3));
+      await page.waitForTimeout(800);
+      await page
+        .getByText(/pro|business|pricing|plan/i)
+        .first()
+        .waitFor({ state: "visible", timeout: 10_000 })
+        .catch(() => undefined);
+    } else {
+      await page.waitForTimeout(1200);
+    }
     const screenshotPath = path.join(runDir, `${kind}-viewport.png`);
     const htmlPath = path.join(runDir, `${kind}.html`);
-    await page.screenshot({ path: screenshotPath, fullPage: false });
-    fs.writeFileSync(htmlPath, await page.content(), "utf8");
+    const renderedText = await page.evaluate(() => document.body.innerText.replace(/\s+/g, " ").trim());
+    await page.screenshot({ path: screenshotPath, fullPage: kind === "pricing" });
+    const domHtml = await page.content();
+    const htmlPayload = `<!-- briefloop-rendered-text\n${renderedText.slice(0, 120_000)}\n-->\n${domHtml}`;
+    fs.writeFileSync(htmlPath, htmlPayload, "utf8");
     const collectedAt = new Date().toISOString();
     return {
       captureId,

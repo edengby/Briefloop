@@ -9,6 +9,10 @@ export type DeckFinding = {
   change: PricingChange;
   evidenceCaptureId?: string;
   sourceUrl?: string;
+  evidenceMode?: string;
+  action?: string;
+  why?: string;
+  confidence?: number;
 };
 
 export type SlideDefinition =

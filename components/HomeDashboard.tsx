@@ -11,6 +11,7 @@ type PresentationRow = {
   runId: string;
   createdAt: string;
   hasDeck: number | boolean;
+  kind?: string;
   progress?: { stage?: string; status?: string } | null;
 };
 
@@ -23,8 +24,17 @@ export function HomeDashboard() {
   const refresh = useCallback(async () => {
     const res = await fetch("/api/presentations");
     if (!res.ok) return;
-    const data = (await res.json()) as { presentations: PresentationRow[] };
-    setItems(data.presentations);
+    const data = (await res.json()) as {
+      presentations: (PresentationRow & { progressJson?: string })[];
+    };
+    setItems(
+      data.presentations.map((p) => ({
+        ...p,
+        progress: p.progressJson
+          ? (JSON.parse(p.progressJson) as { stage?: string; status?: string })
+          : null,
+      })),
+    );
     const inFlight = data.presentations.find(
       (p) => p.status === "queued" || p.status === "running",
     );
@@ -40,7 +50,10 @@ export function HomeDashboard() {
   async function generate() {
     setBusy(true);
     setError(null);
-    const res = await fetch("/api/presentations", { method: "POST" });
+    const res = await fetch("/api/presentations", {
+      method: "POST",
+      headers: { Origin: window.location.origin },
+    });
     setBusy(false);
     if (!res.ok) {
       setError("Could not start generation");
@@ -77,7 +90,12 @@ export function HomeDashboard() {
         >
           Generating briefing
           {activeRunId ? (
-            <span className="block text-xs text-muted mt-1">Run {activeRunId.slice(0, 8)}…</span>
+            <span className="block text-xs text-muted mt-1">
+              Run {activeRunId.slice(0, 8)}…
+              {items.find((p) => p.runId === activeRunId)?.progress?.stage
+                ? ` · ${items.find((p) => p.runId === activeRunId)?.progress?.stage} ${items.find((p) => p.runId === activeRunId)?.progress?.status}`
+                : null}
+            </span>
           ) : null}
         </div>
       ) : null}
@@ -104,16 +122,34 @@ export function HomeDashboard() {
                     {p.status} · {p.createdAt}
                   </p>
                 </div>
-                {p.hasDeck ? (
-                  <Link
-                    href={`/api/presentations/${p.id}/download`}
-                    className="text-xs text-accent hover:underline"
-                  >
-                    Download PPTX
-                  </Link>
-                ) : (
-                  <span className="text-xs text-muted">In progress</span>
-                )}
+                <div className="flex flex-col items-end gap-1">
+                  {p.hasDeck ? (
+                    <Link
+                      href={`/api/presentations/${p.id}/download`}
+                      className="text-xs text-accent hover:underline"
+                    >
+                      Download PPTX
+                    </Link>
+                  ) : (
+                    <span className="text-xs text-muted">In progress</span>
+                  )}
+                  {p.hasDeck && p.kind === "manual" ? (
+                    <button
+                      type="button"
+                      className="text-xs text-red-400"
+                      onClick={async () => {
+                        if (!confirm("Delete this manual briefing?")) return;
+                        const r = await fetch(`/api/presentations/${p.id}`, {
+                          method: "DELETE",
+                          headers: { Origin: window.location.origin },
+                        });
+                        if (r.ok) await refresh();
+                      }}
+                    >
+                      Delete
+                    </button>
+                  ) : null}
+                </div>
               </li>
             ))}
           </ul>

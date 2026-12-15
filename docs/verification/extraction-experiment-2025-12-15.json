@@ -1,0 +1,57 @@
+{
+  "executedAt": "2026-12-15T19:25:33.816Z",
+  "groundTruthFrozenAt": "2025-12-15",
+  "groundTruthMethod": "Manual review of controlled HTML fixtures and snippet inspection aligned to T07 regression cases. Live pages may drift; experiment scores extractions against these frozen references for repeatability.",
+  "passCountPerSource": 2,
+  "fixtureComparableSources": 2,
+  "liveComparableSources": 2,
+  "comparableSourcesMeetingThreshold": {
+    "fixture": 2,
+    "live": 2
+  },
+  "successThreshold": 2,
+  "experimentPass": true,
+  "failureBoundaryHit": false,
+  "results": [
+    {
+      "phase": "fixture",
+      "source": "lovable",
+      "passes": 2,
+      "bothPassesComplete": true,
+      "correctPlans": 2,
+      "expectedCount": 2,
+      "misassociationViolations": [],
+      "falseClaims": []
+    },
+    {
+      "phase": "live",
+      "source": "lovable",
+      "passes": 2,
+      "bothPassesComplete": true,
+      "correctPlans": 2,
+      "expectedCount": 2,
+      "misassociationViolations": [],
+      "falseClaims": []
+    },
+    {
+      "phase": "fixture",
+      "source": "bolt",
+      "passes": 2,
+      "bothPassesComplete": true,
+      "correctPlans": 2,
+      "expectedCount": 2,
+      "misassociationViolations": [],
+      "falseClaims": []
+    },
+    {
+      "phase": "live",
+      "source": "bolt",
+      "passes": 2,
+      "bothPassesComplete": true,
+      "correctPlans": 2,
+      "expectedCount": 2,
+      "misassociationViolations": [],
+      "falseClaims": []
+    }
+  ]
+}

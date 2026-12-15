@@ -1,0 +1,43 @@
+{
+  "frozenAt": "2025-12-15",
+  "method": "Manual review of controlled HTML fixtures and snippet inspection aligned to T07 regression cases. Live pages may drift; experiment scores extractions against these frozen references for repeatability.",
+  "sources": {
+    "lovable": {
+      "fixtureHtml": "fixtures/controlled/lovable-pricing-snippet.html",
+      "livePricingUrl": "https://lovable.dev/pricing",
+      "liveExpectedPlans": [
+        { "planKey": "pro", "planName": "Pro", "amount": 25, "currency": "USD", "interval": "monthly" },
+        { "planKey": "business", "planName": "Business", "amount": 50, "currency": "USD", "interval": "monthly" }
+      ],
+      "expectedPlans": [
+        { "planKey": "pro", "planName": "Pro", "amount": 25, "currency": "USD", "interval": "monthly" },
+        { "planKey": "business", "planName": "Business", "amount": 50, "currency": "USD", "interval": "monthly" }
+      ],
+      "misassociationChecks": [
+        { "forbidden": { "planName": "Pro", "amount": 50 }, "reason": "Business price must not attach to Pro (T07)" }
+      ]
+    },
+    "bolt": {
+      "fixtureHtml": "fixtures/recorded/bolt-pricing-snippet.html",
+      "livePricingUrl": "https://bolt.new/pricing",
+      "expectedPlans": [
+        { "planKey": "pro", "planName": "Pro", "amount": 25, "currency": "USD", "interval": "monthly" },
+        { "planKey": "business", "planName": "Business", "amount": 50, "currency": "USD", "interval": "monthly" }
+      ],
+      "liveExpectedPlans": [
+        { "planKey": "pro", "planName": "Pro", "amount": 25, "currency": "USD", "interval": "monthly" },
+        { "planKey": "teams", "planName": "Teams", "amount": 30, "currency": "USD", "interval": "monthly" }
+      ],
+      "misassociationChecks": [
+        { "forbidden": { "planName": "Business", "amount": 10 }, "reason": "Low tier amount must not attach to Business" }
+      ]
+    },
+    "replit": {
+      "fixtureHtml": null,
+      "livePricingUrl": "https://replit.com/pricing",
+      "expectedPlans": [],
+      "liveExpectedPlans": [],
+      "note": "Live Replit pricing blocked or variable in automation; scored for honest failure/partial only."
+    }
+  }
+}

@@ -19,6 +19,7 @@ export async function GET() {
          r.id AS runId,
          COALESCE(p.created_at, r.queued_at) AS createdAt,
          p.id IS NOT NULL AS hasDeck,
+         COALESCE(p.kind, r.trigger) AS kind,
          r.progress_json AS progressJson
        FROM runs r
        LEFT JOIN presentations p ON p.run_id = r.id AND p.deleted_at IS NULL

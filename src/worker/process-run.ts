@@ -9,8 +9,11 @@ import {
 import { writePptx } from "@/src/presentation/export-pptx";
 import type { PricingPlanRow } from "@/src/core/pricing";
 import type { DeckFinding, SlideDefinition, SlideModel } from "@/src/presentation/slide-model";
-import { comparePlanInventories } from "@/src/core/compare";
-import { normalizeInventory } from "@/src/core/pricing-normalize";
+import {
+  comparePricingEvidence,
+  deckFindingsFromCompare,
+} from "@/src/core/pricing-intelligence";
+import { actionForChange, confidenceForChange, whyForChange } from "@/src/core/actions";
 import { latestScheduledBaselineRunId } from "@/src/core/baseline";
 import { TIDEMARK_CONFIG } from "@/src/config";
 import { getArtifactRoot, getDb } from "@/src/storage/db";
@@ -137,19 +140,26 @@ export async function processRun(runId: string): Promise<void> {
       pricingSlide.pricingVerified = plans.some((p) => p.evidenceSnippet.length > 0);
 
       const baselinePlans = loadBaselinePlans(baselineRunId, competitor.id);
-      const cmp = comparePlanInventories(
-        normalizeInventory(baselinePlans),
-        normalizeInventory(plans),
-      );
-      for (const ch of cmp.changes) {
-        findings.push({
-          competitorId: competitor.id,
-          competitorName: competitor.name,
-          change: ch,
-          evidenceCaptureId: pricing.captureId,
+      const cmp = comparePricingEvidence(baselinePlans, plans);
+      const deckFs = deckFindingsFromCompare(cmp, {
+        competitorId: competitor.id,
+        competitorName: competitor.name,
+        provenance: {
+          evidenceMode: run.mode === "replay" ? "recorded" : "live",
+          sourceLabel: pricing.finalUrl,
           sourceUrl: pricing.finalUrl,
-        });
-      }
+          captureId: pricing.captureId,
+        },
+      }).map((f) => ({
+        ...f,
+        action: actionForChange(competitor.name, f.change),
+        why: whyForChange(f.change, {
+          sourceLabel: pricing.finalUrl,
+          evidenceMode: run.mode === "replay" ? "recorded" : "live",
+        }),
+        confidence: confidenceForChange(f.change, run.mode === "replay" ? "recorded" : "live"),
+      }));
+      findings.push(...deckFs);
       if (!cmp.comparable && cmp.reason && baselineRunId) {
         partialWarning = cmp.reason;
       }

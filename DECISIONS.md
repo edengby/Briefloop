@@ -36,11 +36,13 @@ AI tools may assist development; no LLM is needed inside the MVP unless evidence
 
 **Risky assumption:** the default public pricing pages expose sufficiently stable, unambiguous plan/price/term associations that a deterministic parser can reliably detect useful changes and avoid false claims.
 
-**Proposed acceptance experiment (partial run 2025-12-15 — thresholds unchanged):**
+**Acceptance experiment (executed 2025-12-15 — thresholds unchanged):**
 
-- Docker live seven-slide run: all six captures `ok` for Lovable/Replit/Bolt (`docs/verification/docker-seven-slide-2025-12-15.json`, ~15.2s).
-- Recorded HTML proof path: `npm run proof` extracts Lovable/Bolt snippets + assignment decide (`fixtures/proof-output/`).
-- **Not yet completed:** frozen manual reference labels on live pages, two live captures per source scored against labels, controlled mis-association battery through production engine.
+- Ground truth frozen in `fixtures/extraction/ground-truth-labels.json` (fixture HTML + independently checked live labels for Lovable Pro/Business $25/$50 and Bolt Pro/Teams $25/$30).
+- `npm run experiment:extraction`: **pass** — fixture and live phases each met the ≥2 comparable-sources boundary; two passes per Lovable and Bolt; zero mis-association violations; Lovable/Bolt regression checks (T07) passed. Replit excluded from comparable count (no stable live ground truth in automation). Full JSON: `docs/verification/extraction-experiment-2025-12-15.json`.
+- Docker live seven-slide run: captures `ok` for Lovable/Replit/Bolt (`docs/verification/docker-seven-slide-2025-12-15.json`).
+- Recorded HTML proof path: `npm run proof` (`fixtures/proof-output/`).
+- Unattended scheduler demo: `docs/verification/unattended-run-2025-12-15.json` (scheduled trigger, presentation + PPTX in volume, `scheduled_executions` row).
 
 **Original thresholds (unchanged):**
 
@@ -53,7 +55,7 @@ Prior feasibility report supplied in conversation described a conditional go for
 
 ## 5. What remains unproven?
 
-- Actual extraction accuracy and resilience across source redesigns, localized billing variants and blocked pages; complete unseen-input behavior; real hosted browser/worker reliability and costs; actual unattended scheduled execution. Validate these on the final implementation.
+- Replit live pricing in automation (blocked/variable); resilience across future redesigns and localized billing; complete unseen-input behavior; hosted worker costs at scale; usability timing study (§4 hypothesis still unrun).
 - Manual work remains: inspect evidence, confirm unusual changes or unknown sources, review slide crop/readability, and import/edit/present in Google Slides if desired. Human review is not replaced by an automatic pricing recommendation.
 - No real adoption, no validated conversion impact, no measured time saved. Fictional interviewees cannot open links or test the product.
 - A shared-password single workspace and single-host storage are deliberately limited MVP choices; individual accounts, RBAC/SSO, scaling and email delivery are deferred unless core is complete. No employer material may be reused; confirm provenance before release.

@@ -3,9 +3,14 @@ import { isKnownSignalType } from "@/src/core/schemas/input";
 import type { AssignmentOutput } from "@/src/core/schemas/output";
 import { assertUniqueSignalIds } from "@/src/core/schemas/input";
 import { AssignmentOutputSchema } from "@/src/core/schemas/output";
-import { containsBannedWord, scrubBannedWords } from "@/src/core/banned-words";
+import { containsBannedWord } from "@/src/core/banned-words";
 import { parsePricingSignalText } from "@/src/core/pricing-signal";
 import { isOfficialPricingSource } from "@/src/core/source-trust";
+import {
+  assignmentItemFromChange,
+  comparePricingEvidence,
+  plansFromSuppliedClaim,
+} from "@/src/core/pricing-intelligence";
 import type { z } from "zod";
 
 type Signal = z.infer<typeof SignalSchema>;
@@ -26,6 +31,7 @@ function stripUntrustedInstructions(text: string): string {
 function pricingItemFromSignal(
   signal: Signal,
   input: CasesInput,
+  ctx: DecideContext,
 ): { item: AssignmentOutput["items"][number] } | { skip: string } {
   const text = stripUntrustedInstructions(signal.text ?? "");
   if (!text) return { skip: "Empty pricing signal text." };
@@ -43,59 +49,38 @@ function pricingItemFromSignal(
   }
 
   if (claim.previousAmount === null) {
-    return {
-      skip: "No comparable prior price in signal; cannot verify a pricing change.",
-    };
+    return { skip: "No comparable prior price in signal; cannot verify a pricing change." };
   }
 
-  if (claim.previousAmount === claim.amount) {
+  const { baseline, current } = plansFromSuppliedClaim(claim);
+  const compare = comparePricingEvidence(baseline, current);
+  if (compare.changes.length === 0) {
     return { skip: "No pricing change between prior and current amounts in signal." };
   }
 
   const banned = input.brand?.banned_words;
-  const actionBase = `Update the ${signal.competitor ?? "competitor"} battlecard: ${claim.planName} is now $${claim.amount}/${claim.interval === "annual" ? "year" : "month"}. Brief sales on the move before the next pipeline review.`;
-  const whyBase = `Official pricing-page signal (${signal.source}) states ${claim.planName} at $${claim.amount}/${claim.interval === "annual" ? "year" : "month"}, up from $${claim.previousAmount}. Comparable plan and billing interval are explicit in the supplied evidence.`;
-
-  const action = scrubBannedWords(actionBase, banned);
-  const why = scrubBannedWords(whyBase, banned);
-  const bad = containsBannedWord(`${action} ${why}`, banned);
-  if (bad) {
-    return { skip: `Generated copy would include banned word "${bad}".` };
+  try {
+    const item = assignmentItemFromChange(
+      signal.id,
+      signal.competitor,
+      compare.changes[0]!,
+      {
+        evidenceMode: ctx.evidenceMode,
+        sourceLabel: signal.source ?? "official pricing page",
+      },
+      banned,
+    );
+    if (containsBannedWord(`${item.action} ${item.why}`, banned)) {
+      return { skip: "Generated copy would include a banned word." };
+    }
+    item.evidence = { source: signal.source, text_excerpt: text.slice(0, 500) };
+    return { item };
+  } catch (e) {
+    return { skip: e instanceof Error ? e.message : "Could not generate action copy." };
   }
-
-  const confidence = 0.85;
-
-  return {
-    item: {
-      id: `pricing-${signal.id}`,
-      source_ids: [signal.id],
-      confidence,
-      action,
-      why,
-      competitor: signal.competitor,
-      change_type: "price_increase",
-      previous: {
-        plan: claim.planName,
-        amount: claim.previousAmount,
-        currency: claim.currency,
-        interval: claim.interval,
-      },
-      current: {
-        plan: claim.planName,
-        amount: claim.amount,
-        currency: claim.currency,
-        interval: claim.interval,
-      },
-      evidence: {
-        source: signal.source,
-        text_excerpt: text.slice(0, 500),
-      },
-      evidence_mode: "supplied",
-    },
-  };
 }
 
-function skipReasonForSignal(signal: Signal, input: CasesInput): string {
+function skipReasonForSignal(signal: Signal, input: CasesInput, ctx: DecideContext): string {
   const type = signal.type;
   if (!isKnownSignalType(type)) {
     return `Unknown signal type "${type}"; no automated handling.`;
@@ -109,7 +94,7 @@ function skipReasonForSignal(signal: Signal, input: CasesInput): string {
     return SCOPE_SKIP_LAUNCH;
   }
   if (type === "pricing") {
-    const result = pricingItemFromSignal(signal, input);
+    const result = pricingItemFromSignal(signal, input, ctx);
     if ("skip" in result) return result.skip;
   }
   return "No actionable pricing intelligence for this signal.";
@@ -127,16 +112,15 @@ export function decide(
 
   for (const signal of input.signals) {
     if (signal.type === "pricing" && isOfficialPricingSource(signal.competitor, signal.source)) {
-      const result = pricingItemFromSignal(signal, input);
+      const result = pricingItemFromSignal(signal, input, ctx);
       if ("item" in result) {
-        result.item.evidence_mode = ctx.evidenceMode;
         items.push(result.item);
         continue;
       }
       skipped.push({ id: signal.id, reason: result.skip });
       continue;
     }
-    skipped.push({ id: signal.id, reason: skipReasonForSignal(signal, input) });
+    skipped.push({ id: signal.id, reason: skipReasonForSignal(signal, input, ctx) });
   }
 
   const output = AssignmentOutputSchema.parse({

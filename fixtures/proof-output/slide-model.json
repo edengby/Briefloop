@@ -1,0 +1,110 @@
+{
+  "runId": "proof-6ba1f85a",
+  "title": "Briefloop proof replay",
+  "createdAt": "2026-12-15T19:29:33.949Z",
+  "evidenceMode": "recorded",
+  "slides": [
+    {
+      "type": "summary",
+      "title": "Briefloop proof replay",
+      "generatedAt": "2026-12-15T19:29:33.949Z",
+      "comparisonPeriod": "Recorded fixtures — zero-key replay",
+      "baselineRunId": null,
+      "baselineStatus": "first_run",
+      "findings": [],
+      "noVerifiedChanges": true
+    },
+    {
+      "type": "competitor",
+      "competitorId": "lovable",
+      "competitorName": "Lovable",
+      "captureKind": "pricing",
+      "imagePath": "",
+      "captureId": "rec-lovable",
+      "capturedAt": "2026-12-15T19:29:33.947Z",
+      "plans": [
+        {
+          "planKey": "pro",
+          "planName": "Pro",
+          "amountText": "$25",
+          "currency": "USD",
+          "interval": "monthly",
+          "evidenceSnippet": "Pro$25 /month billed monthly"
+        },
+        {
+          "planKey": "business",
+          "planName": "Business",
+          "amountText": "$50",
+          "currency": "USD",
+          "interval": "monthly",
+          "evidenceSnippet": "Business$50 /month"
+        }
+      ],
+      "sourceUrl": "recorded://lovable-pricing-snippet.html",
+      "requestedUrl": "recorded://lovable-pricing-snippet.html",
+      "status": "ok",
+      "freshnessLabel": "Recorded replay",
+      "pricingVerified": true
+    },
+    {
+      "type": "competitor",
+      "competitorId": "lovable",
+      "competitorName": "Lovable",
+      "captureKind": "home",
+      "imagePath": "",
+      "captureId": "rec-lovable-home",
+      "capturedAt": "2026-12-15T19:29:33.947Z",
+      "plans": [],
+      "sourceUrl": "recorded://lovable-pricing-snippet.html",
+      "requestedUrl": "recorded://lovable-pricing-snippet.html",
+      "status": "unavailable",
+      "freshnessLabel": "Home not in recording"
+    },
+    {
+      "type": "competitor",
+      "competitorId": "bolt",
+      "competitorName": "Bolt",
+      "captureKind": "pricing",
+      "imagePath": "",
+      "captureId": "rec-bolt",
+      "capturedAt": "2026-12-15T19:29:33.948Z",
+      "plans": [
+        {
+          "planKey": "pro",
+          "planName": "Pro",
+          "amountText": "$25",
+          "currency": "USD",
+          "interval": "monthly",
+          "evidenceSnippet": "Pro$25 /month"
+        },
+        {
+          "planKey": "business",
+          "planName": "Business",
+          "amountText": "$50",
+          "currency": "USD",
+          "interval": "monthly",
+          "evidenceSnippet": "Business$50 /month"
+        }
+      ],
+      "sourceUrl": "recorded://bolt-pricing-snippet.html",
+      "requestedUrl": "recorded://bolt-pricing-snippet.html",
+      "status": "ok",
+      "freshnessLabel": "Recorded replay",
+      "pricingVerified": true
+    },
+    {
+      "type": "competitor",
+      "competitorId": "bolt",
+      "competitorName": "Bolt",
+      "captureKind": "home",
+      "imagePath": "",
+      "captureId": "rec-bolt-home",
+      "capturedAt": "2026-12-15T19:29:33.948Z",
+      "plans": [],
+      "sourceUrl": "recorded://bolt-pricing-snippet.html",
+      "requestedUrl": "recorded://bolt-pricing-snippet.html",
+      "status": "unavailable",
+      "freshnessLabel": "Home not in recording"
+    }
+  ]
+}
