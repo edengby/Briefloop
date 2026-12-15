@@ -56,8 +56,8 @@ function pricingItemFromSignal(
   const actionBase = `Update the ${signal.competitor ?? "competitor"} battlecard: ${claim.planName} is now $${claim.amount}/${claim.interval === "annual" ? "year" : "month"}. Brief sales on the move before the next pipeline review.`;
   const whyBase = `Official pricing-page signal (${signal.source}) states ${claim.planName} at $${claim.amount}/${claim.interval === "annual" ? "year" : "month"}, up from $${claim.previousAmount}. Comparable plan and billing interval are explicit in the supplied evidence.`;
 
-  let action = scrubBannedWords(actionBase, banned);
-  let why = scrubBannedWords(whyBase, banned);
+  const action = scrubBannedWords(actionBase, banned);
+  const why = scrubBannedWords(whyBase, banned);
   const bad = containsBannedWord(`${action} ${why}`, banned);
   if (bad) {
     return { skip: `Generated copy would include banned word "${bad}".` };

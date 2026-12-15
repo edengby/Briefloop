@@ -1,0 +1,14 @@
+node_modules
+.next
+out
+data/*
+!data/workspace-password.hash.example
+.env
+.env.*
+!.env.example
+.git
+feasibility/node_modules
+*.db
+playwright-report
+test-results
+coverage

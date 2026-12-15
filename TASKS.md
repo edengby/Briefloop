@@ -260,7 +260,7 @@ T01 dollar amounts are synthetic and do not describe current competitor pricing.
 | M1.3 | done 2025-12-15 | `npm test -- auth-api` 401; login/logout routes |
 | M1.4 | done 2025-12-15 | `npm test -- validateUrl` pass |
 | M1.5 | done 2025-12-15 | `npm test -- schemas` pass (input contract + redaction). **Decision-engine / unseen-file AC10:** pending M3.4 |
-| M1.6 | partial 2025-12-15 | `npm run chromium-smoke` pass; Dockerfile + docker-compose + [DEPLOY.md](DEPLOY.md). **Public cloud URL:** not provisioned — compose-ready |
+| M1.6 | partial 2025-12-15 | `npm run chromium-smoke` pass; `docker compose build` pass (2025-12-15); compose stack starts locally. **Git:** https://github.com/edengby/Briefloop (private). **Public cloud URL:** not provisioned |
 | M1.7 | done 2025-12-15 | AppShell + dashboard; verified on `:3005` |
 | M2.1 | done 2025-12-15 | Queue + worker; ~7s Bolt run with browser tab closed (API path) |
 | M2.2 | done 2025-12-15 | `npm test -- seed` |
@@ -271,7 +271,7 @@ T01 dollar amounts are synthetic and do not describe current competitor pricing.
 | M3.1 | in progress 2025-12-15 | 3 competitors seeded; multi-collect run; lovable T07 fixture test pass; live 7-slide run pending verify | |
 | M3.2 | pending | |
 | M3.3 | pending | |
-| M3.4 | pending | |
+| M3.4 | partial 2025-12-15 | `decide()` + `npm run run` on assignment sample; `npm test -- decide` (5 tests). Live/replay adapters + DB compare still pending |
 | M3.5 | pending | |
 | M3.6 | pending | |
 | M4.1 | pending | |
