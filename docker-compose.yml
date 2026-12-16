@@ -1,4 +1,21 @@
 services:
+  firecrawl:
+    build:
+      context: .
+      dockerfile: docker/firecrawl-local/Dockerfile
+    image: briefloop-firecrawl-local:2.11.162
+    environment:
+      FIRECRAWL_CLOUD: "off"
+    expose:
+      - "3002"
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://127.0.0.1:3002/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 8
+      start_period: 60s
+    restart: unless-stopped
+
   web:
     build: .
     ports:
@@ -31,6 +48,12 @@ services:
   worker:
     build: .
     environment:
+      BRIEFLOOP_COLLECTION_PROVIDER: ${BRIEFLOOP_COLLECTION_PROVIDER:-firecrawl}
+      FIRECRAWL_API_URL: http://firecrawl:3002
+      PRICING_EXTRACTION_PROVIDER: ${PRICING_EXTRACTION_PROVIDER:-openai}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-6-luna}
+      OPENAI_TIMEOUT_MS: ${OPENAI_TIMEOUT_MS:-90000}
       SESSION_SECRET: ${SESSION_SECRET:-development-secret-minimum-32-characters-long}
       WORKSPACE_PASSWORD_HASH_FILE: /data/workspace-password.hash
       WORKSPACE_PASSWORD_HASH: ${WORKSPACE_PASSWORD_HASH:-}
@@ -42,6 +65,8 @@ services:
     command: ["npm", "run", "worker"]
     depends_on:
       web:
+        condition: service_healthy
+      firecrawl:
         condition: service_healthy
     restart: unless-stopped
 

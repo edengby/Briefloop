@@ -11,7 +11,7 @@ Automated competitor intelligence for **Maya** (Head of Growth at Brightloop): c
 ## Capabilities
 
 - Weekly **scheduled** or **on-demand** competitor runs (Lovable, Bolt, Replit by default)
-- Playwright **capture**, DOM **pricing extraction**, and **PPTX** export
+- **Firecrawl Local** collection (primary) with **Playwright** fallback; **OpenAI** structured pricing extraction with deterministic evidence validation; **PPTX** export
 - **Evidence panel** with capture freshness, stale/unavailable states, and baseline rules
 - Shared **`decide()`** engine for live runs and assignment **file mode** (supplied evidence only)
 - Workspace **auth**, URL safety, and protected artifact downloads
@@ -77,6 +77,7 @@ docker build -f Dockerfile.ci-verify .
 | Assignment I/O contract | [docs/product/ASSIGNMENT_BRIEF.md](docs/product/ASSIGNMENT_BRIEF.md) |
 | Product requirements (Maya) | [docs/product/PRD.md](docs/product/PRD.md) |
 | Architecture | [docs/engineering/ARCHITECTURE.md](docs/engineering/ARCHITECTURE.md) |
+| Firecrawl + OpenAI pipeline | [docs/engineering/FIRECRAWL_OPENAI_IMPLEMENTATION.md](docs/engineering/FIRECRAWL_OPENAI_IMPLEMENTATION.md) |
 | Deployment notes | [docs/engineering/DEPLOY.md](docs/engineering/DEPLOY.md) |
 | Verification & audit remediation | [docs/verification/FINAL_VERIFICATION.md](docs/verification/FINAL_VERIFICATION.md) |
 | Decision log | [DECISIONS.md](DECISIONS.md) |

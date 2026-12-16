@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { useTempDb } from "../helpers/temp-db";
 import { getDb, getArtifactRoot } from "@/src/storage/db";
 
-vi.mock("@/src/collectors/live-collector", () => ({
+vi.mock("@/src/collectors/collect-page", () => ({
   collectPage: vi.fn(async (runId: string, competitorId: string, kind: string) => {
     const root = getArtifactRoot();
     const dir = path.join(root, runId, competitorId);
@@ -33,6 +33,25 @@ vi.mock("@/src/collectors/live-collector", () => ({
       collectedAt: new Date().toISOString(),
       contentClass: "competitor_content" as const,
       renderedTextSample: "ok",
+    };
+  }),
+}));
+
+vi.mock("@/src/pricing-extraction/extract-pricing", () => ({
+  extractVerifiedPricing: vi.fn(async (opts: { htmlPath: string; siteHook: string }) => {
+    const { extractPricingFromDom } = await import("@/src/collectors/extract/dom-pricing");
+    const { normalizePlanRow } = await import("@/src/core/pricing-normalize");
+    const html = fs.readFileSync(opts.htmlPath, "utf8");
+    const rows = extractPricingFromDom(html, opts.siteHook as "lovable");
+    const verifiedPlans = rows.filter((p) => {
+      const n = normalizePlanRow(p);
+      return n.verified && n.price.kind === "known";
+    });
+    return {
+      provider: "dom",
+      verifiedPlans,
+      rejected: [],
+      coverageLimitations: verifiedPlans.length ? [] : ["no verified"],
     };
   }),
 }));

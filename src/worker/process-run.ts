@@ -1,17 +1,14 @@
 import fs from "node:fs";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
-import { collectPage } from "@/src/collectors/live-collector";
+import { collectPage } from "@/src/collectors/collect-page";
+import { extractVerifiedPricing } from "@/src/pricing-extraction/extract-pricing";
 import {
   captureFreshnessLabelForContent,
   isVerifiedCompetitorContent,
 } from "@/src/core/capture-content";
 import { presentationSourceUrl } from "@/lib/source-url";
-import { normalizePlanRow } from "@/src/core/pricing-normalize";
-import {
-  extractPricingFromDom,
-  type SiteHook,
-} from "@/src/collectors/extract/dom-pricing";
+import { type SiteHook } from "@/src/collectors/extract/dom-pricing";
 import { writePptx } from "@/src/presentation/export-pptx";
 import type { PricingPlanRow } from "@/src/core/pricing";
 import type { DeckFinding, SlideDefinition, SlideModel } from "@/src/presentation/slide-model";
@@ -166,18 +163,37 @@ export async function processRun(runId: string): Promise<void> {
         partialWarning ?? `Blocked or challenge pages on ${competitor.name} pricing capture.`;
     }
 
-    let plans: PricingPlanRow[] = [];
     if (
       pricing.status === "ok" &&
       pricing.htmlPath &&
       isVerifiedCompetitorContent(pricing.contentClass)
     ) {
-      const html = fs.readFileSync(pricing.htmlPath, "utf8");
-      plans = extractPricingFromDom(html, siteHookFor(competitor.id));
-      const verifiedPlans = plans.filter((p) => {
-        const n = normalizePlanRow(p);
-        return n.verified && n.price.kind === "known";
+      const extraction = await extractVerifiedPricing({
+        runId,
+        competitorId: competitor.id,
+        competitorName: competitor.name,
+        sourceUrl: pricing.finalUrl,
+        capturedAt: pricing.collectedAt,
+        htmlPath: pricing.htmlPath,
+        siteHook: siteHookFor(competitor.id),
+        renderedText: pricing.renderedTextSample ?? "",
       });
+      if (extraction.coverageLimitations.length > 0) {
+        for (const lim of extraction.coverageLimitations) {
+          coverageGaps.push(`${competitor.name} pricing extraction: ${lim}`);
+        }
+      }
+      if (extraction.openAi) {
+        logRunEvent(runId, "info", "OpenAI extraction", {
+          competitorId: competitor.id,
+          model: extraction.openAi.model,
+          durationMs: extraction.openAi.durationMs,
+          inputTokens: extraction.openAi.inputTokens,
+          outputTokens: extraction.openAi.outputTokens,
+          provider: extraction.provider,
+        });
+      }
+      const verifiedPlans = extraction.verifiedPlans;
       pricingSlide.plans = verifiedPlans;
       const { verified } = validateExtractedInventory(verifiedPlans);
       const hasVerifiedPricing = verified.length > 0;

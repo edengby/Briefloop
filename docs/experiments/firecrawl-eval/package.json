@@ -1,0 +1,12 @@
+{
+  "name": "briefloop-firecrawl-eval",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "collect": "tsx scripts/run-collection-experiment.ts",
+    "report": "tsx scripts/generate-report.ts",
+    "reliability": "tsx scripts/run-reliability-checks.ts",
+    "contact-sheets": "node scripts/build-contact-sheets.mjs",
+    "run-all": "npm run collect && npm run contact-sheets && npm run reliability && npm run report"
+  }
+}

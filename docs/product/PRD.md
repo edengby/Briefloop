@@ -23,7 +23,7 @@ The problem is repetitive collection, cropping, comparison and presentation asse
 
 ### P0 — Required MVP
 
-One English-language, desktop-first, password-protected Brightloop workspace. No customer-facing LLM; use browser automation, structured extraction, validation, comparison rules and fixed presentation templates. OCR is not needed for the initial implementation. The product supports:
+One English-language, desktop-first, password-protected Brightloop workspace. No customer-facing chat or LLM in the UI. Live collection uses **Firecrawl Local** (primary) or configurable **Playwright** fallback; **OpenAI** may extract pricing candidates from sanitized capture only (no browsing, tools, or market knowledge). Deterministic evidence validation decides what enters comparisons. Comparison rules and fixed presentation templates are unchanged. OCR is not needed for the initial implementation. The product supports:
 
 - Weekly unattended generation and on-demand generation via the same pipeline.
 - A configurable competitor registry, initially Lovable (`https://lovable.dev/`, `https://lovable.dev/pricing`), Replit (`https://replit.com/`, `https://replit.com/pricing`), Bolt (`https://bolt.new/`, `https://bolt.new/pricing`). These are initial URLs to verify in live collection, including redirects.
@@ -116,6 +116,7 @@ For each verified change display: previous/current normalized values, plan and c
 | AC10 | `cases.json` produces contract-valid `result.json` through the same decision engine as live/replay; every signal ID is accounted for exactly once, including skipped. Unseen inputs are processed, not looked up by case ID. |
 | AC11 | Fresh clone proof runs on recorded real external responses with zero keys; replay and missing recordings are explicitly labeled. Controlled no-change/failure cases are visibly labeled. |
 | AC12 | A first-time reviewer can log in, navigate slides, inspect evidence, download, generate a deck, and identify uncertainty without assistance. |
+| AC13 | Pricing extraction from live captures uses the approved OpenAI structured path when configured; only evidence-validated rows affect comparisons. Unverified or missing extraction never implies a price change. Pricing slides use targeted pricing-region screenshots (full-page evidence retained separately). Offline/replay tests run without an API key. |
 
 ## 8. Definition of done and source notes
 

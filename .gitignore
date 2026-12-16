@@ -19,3 +19,4 @@ docs/verification/playwright-results.json
 test-results/
 coverage/
 *.log
+docs/experiments/firecrawl-eval/vendor/

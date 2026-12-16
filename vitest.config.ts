@@ -3,6 +3,10 @@ import path from "node:path";
 
 export default defineConfig({
   test: {
+    env: {
+      PRICING_EXTRACTION_PROVIDER: "dom",
+      BRIEFLOOP_COLLECTION_PROVIDER: "playwright",
+    },
     include: ["tests/**/*.test.ts"],
     coverage: {
       provider: "v8",

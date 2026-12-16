@@ -8,8 +8,9 @@
 | Layer | Proposed choice | Rationale |
 | --- | --- | --- |
 | UI + HTTP API | Next.js, React, TypeScript, Tailwind, shadcn/ui | Familiar stack; single workspace with slide viewer. |
-| Collection | Playwright Chromium, DOM APIs; Cheerio for stored HTML where useful | Browser-rendered sources, actual screenshots, inspectable evidence. |
-| Validation | Zod, pure TypeScript rules | Explicit typed contracts, no model calls. |
+| Collection | **Firecrawl Local** (primary, `FIRECRAWL_CLOUD=off`, internal Docker network); **Playwright** fallback; URL safety unchanged | Rendered sources + screenshots; no CAPTCHA bypass. |
+| Pricing extraction | **OpenAI Responses/structured JSON** on sanitized capture only; **DOM parser fallback** after validation failure | Approved revision: model proposes candidates, not truth. |
+| Validation | Zod + deterministic evidence gates (block text, plan boundary, billing basis, blocked pages) | Only verified rows enter comparison. |
 | Deck | PptxGenJS; HTML slide renderer | Shared slide view model; PPTX with editable text and image evidence. |
 | Persistence | SQLite (WAL, migrations) + filesystem artifact store on a durable volume | One workspace and low write volume; no external DB/storage setup. |
 | Background | Dedicated worker loop with durable SQLite queue and scheduler | Jobs survive requests and browser disconnects. No in-memory-only schedule. |
@@ -26,10 +27,13 @@ flowchart TD
   API --> DB[(SQLite + job queue)]
   S[Timezone-aware scheduler] --> DB
   DB --> W[Worker / run orchestration]
-  W --> WEB[Live browser collector]
+  W --> FC[Firecrawl Local / Playwright]
   W --> REC[Recorded-response collector]
-  WEB --> N[Evidence normalization]
-  REC --> N
+  FC --> CAP[Capture artifacts]
+  REC --> CAP
+  CAP --> AI[OpenAI pricing candidates]
+  AI --> VAL[Deterministic validation]
+  VAL --> N[Evidence normalization]
   N --> E[Shared decision engine]
   CLI[JSON CLI / supplied signals] --> N
   E --> R[Result JSON]
@@ -63,7 +67,7 @@ Artifacts: content-addressed or per-run immutable filenames, manifests with SHA-
 
 1. Queue a job with frozen competitor/settings snapshot and deterministic baseline selection; persist it before acknowledging the API. Scheduler and manual endpoint use the same orchestration.
 2. Collect homepage and pricing page independently. Browser uses bounded timeout, viewport/locale/currency policy, safe cookie handling and stable wait conditions. Capture original screenshot and rendered HTML/DOM evidence. Record actual effective URL and time. Do not bypass CAPTCHA or access controls.
-3. Extract pricing with explicit supported adapters for the default sources plus a conservative generic adapter if time allows. DOM card boundaries and labels are essential: a price anywhere on the page does not verify a price for a specific plan. If new structure is ambiguous, reject it. OCR is deferred.
+3. Extract pricing via OpenAI structured output on sanitized HTML/markdown and evidence blocks (single bounded request per pricing page when possible), or DOM fallback when AI is off or fails validation gates. The model returns candidates only; deterministic checks require matching plan, price, billing basis and evidence block in the same capture. If structure is ambiguous, reject. OCR is deferred.
 4. Normalize plan context and validate required fields. Parse monetary values with decimal/minor-unit arithmetic, not unrounded floating-point comparisons; preserve raw text, distinguish zero/free from absent, contact sales, promotional and variable prices. Compare usage only with matching units and definitions. Check field-level evidence in the same plan region; require complete inventory evidence for additions/removals. Mark unrecognized variants unknown.
 5. Select previous scheduled slot; if its comparable observation is missing, mark unknown. Manual runs use latest prior scheduled slot, never a manual baseline. Capture failure uses last verified screenshot as stale display only; do not run comparisons on stale evidence.
 6. Shared engine classifies verified changes, no relevant change, unknown or out-of-scope signals; maps to fixed action templates. For comparable old nonzero price, delta = `(new - old) / old * 100`. For zero baseline show absolute values without percentage; do not compare different currencies/terms as a price change.

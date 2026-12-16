@@ -7,6 +7,7 @@ import {
   classifyCapturedPageContent,
   type CaptureContentClass,
 } from "@/src/core/capture-content";
+import { cropPricingPresentationScreenshot } from "@/src/collectors/pricing-region";
 import { getArtifactRoot } from "@/src/storage/db";
 import { validateUrl } from "@/src/core/url-safety";
 
@@ -26,6 +27,7 @@ export type CollectResult = {
   failureCode?: string;
   contentClass: CaptureContentClass;
   renderedTextSample: string;
+  collectionEngine?: "playwright" | "firecrawl";
 };
 
 async function hostFromUrl(url: string): Promise<string> {
@@ -33,9 +35,7 @@ async function hostFromUrl(url: string): Promise<string> {
   return parsed.hostname.toLowerCase();
 }
 
-const PRICING_DISPLAY_CLIP_H = 1600;
-
-export async function collectPage(
+export async function collectPageViaPlaywright(
   runId: string,
   competitorId: string,
   kind: "home" | "pricing",
@@ -95,14 +95,33 @@ export async function collectPage(
     if (kind === "pricing") {
       screenshotFullPath = path.join(runDir, `${kind}-full.png`);
       await page.screenshot({ path: screenshotFullPath, fullPage: true });
-      const clipH = await page.evaluate((maxH) => {
-        const h = document.body.scrollHeight;
-        return Math.max(400, Math.min(maxH, h));
-      }, PRICING_DISPLAY_CLIP_H);
-      await page.screenshot({
-        path: screenshotPath,
-        clip: { x: 0, y: 0, width: 1280, height: clipH },
-      });
+      const selectorCandidates = [
+        "#pricing",
+        '[class*="pricing"]',
+        '[data-testid*="pricing"]',
+      ];
+      let cropped = false;
+      for (const sel of selectorCandidates) {
+        const loc = page.locator(sel).first();
+        if (await loc.count().catch(() => 0)) {
+          try {
+            await loc.scrollIntoViewIfNeeded({ timeout: 5000 });
+            await loc.screenshot({ path: screenshotPath, timeout: 15_000 });
+            cropped = true;
+            break;
+          } catch {
+            /* try next */
+          }
+        }
+      }
+      if (!cropped) {
+        await cropPricingPresentationScreenshot({
+          fullScreenshotPath: screenshotFullPath,
+          displayOutPath: screenshotPath,
+          html: htmlPayload,
+          competitorId,
+        });
+      }
     } else {
       screenshotPath = path.join(runDir, `${kind}-viewport.png`);
       await page.screenshot({ path: screenshotPath, fullPage: false });
@@ -121,6 +140,7 @@ export async function collectPage(
       status: "ok",
       contentClass,
       renderedTextSample: renderedText.slice(0, 500),
+      collectionEngine: "playwright",
     };
   } catch (e) {
     return {
@@ -135,8 +155,12 @@ export async function collectPage(
       failureCode: e instanceof Error ? e.message.slice(0, 200) : "collect_failed",
       contentClass: "uncertain",
       renderedTextSample: "",
+      collectionEngine: "playwright",
     };
   } finally {
     await browser.close();
   }
 }
+
+/** Default export name used across the app. */
+export const collectPage = collectPageViaPlaywright;
