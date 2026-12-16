@@ -69,6 +69,13 @@ export function comparePlanInventories(
         current: cur.price.interval,
       });
     }
+    const basisCompatible =
+      prev.billingBasis === cur.billingBasis ||
+      prev.billingBasis === "unknown" ||
+      cur.billingBasis === "unknown";
+    if (!basisCompatible) {
+      continue;
+    }
     if (
       prev.price.currency === cur.price.currency &&
       prev.price.amount !== cur.price.amount &&

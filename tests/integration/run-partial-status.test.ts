@@ -31,6 +31,8 @@ vi.mock("@/src/collectors/live-collector", () => ({
       screenshotPath: pngPath,
       htmlPath,
       collectedAt: new Date().toISOString(),
+      contentClass: "competitor_content" as const,
+      renderedTextSample: "ok",
     };
   }),
 }));

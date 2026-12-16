@@ -1,7 +1,20 @@
 import fs from "node:fs";
 import path from "node:path";
 import pptxgen from "pptxgenjs";
+import { presentationSourceUrl } from "@/lib/source-url";
+import type { PricingPlanRow } from "@/src/core/pricing";
+import { containRect, readPngDimensions } from "@/src/presentation/png-dimensions";
 import type { SlideModel } from "./slide-model";
+
+function formatPlanLine(p: PricingPlanRow): string {
+  const basis =
+    p.billingBasis === "per_seat"
+      ? ", per seat"
+      : p.billingBasis === "flat_monthly"
+        ? ", flat monthly"
+        : "";
+  return `${p.planName}: ${p.amountText} (${p.interval}${basis})`;
+}
 
 const CHARCOAL = "252525";
 const MUTED = "696560";
@@ -94,12 +107,19 @@ export async function writePptx(model: SlideModel, outPath: string): Promise<voi
         bold: true,
         color: MUTED,
       });
+      const gapBlock =
+        slide.coverageGaps && slide.coverageGaps.length > 0
+          ? slide.coverageGaps.map((g) => `• ${g}`).join("\n")
+          : "";
       const limitLines = [
         slide.partialWarning ?? "All configured competitors included in this run.",
         ...(slide.baselineStatus === "first_run" && slide.findings.length === 0
           ? ["Baseline comparison not available for this briefing."]
           : []),
-      ].join("\n");
+        gapBlock,
+      ]
+        .filter(Boolean)
+        .join("\n");
       s.addText(limitLines, {
         x: 5.05,
         y: 1.78,
@@ -126,13 +146,16 @@ export async function writePptx(model: SlideModel, outPath: string): Promise<voi
     const statusLine = slide.freshnessLabel ?? slide.status;
     s.addText(statusLine, { x: 0.55, y: 0.92, fontSize: 10, color: statusColor });
 
-    s.addText(slide.sourceUrl, {
+    const linkUrl =
+      slide.presentationSourceUrl ??
+      presentationSourceUrl(slide.requestedUrl, slide.sourceUrl);
+    s.addText(linkUrl, {
       x: 0.55,
       y: 1.12,
       w: 4.8,
       fontSize: 9,
       color: LINK,
-      hyperlink: { url: slide.sourceUrl },
+      hyperlink: { url: linkUrl },
     });
 
     const imgX = 0.55;
@@ -140,7 +163,19 @@ export async function writePptx(model: SlideModel, outPath: string): Promise<voi
     const imgW = 5.4;
     const imgH = 3.55;
     if (slide.imagePath && fs.existsSync(slide.imagePath)) {
-      s.addImage({ path: slide.imagePath, x: imgX, y: imgY, w: imgW, h: imgH });
+      const dims = readPngDimensions(slide.imagePath);
+      if (dims) {
+        const fit = containRect(imgW, imgH, dims.width, dims.height);
+        s.addImage({
+          path: slide.imagePath,
+          x: imgX + fit.xOffset,
+          y: imgY + fit.yOffset,
+          w: fit.w,
+          h: fit.h,
+        });
+      } else {
+        s.addImage({ path: slide.imagePath, x: imgX, y: imgY, w: imgW, h: imgH });
+      }
     } else {
       s.addText("Screenshot unavailable — not a verified capture", {
         x: imgX,
@@ -153,12 +188,13 @@ export async function writePptx(model: SlideModel, outPath: string): Promise<voi
     }
 
     if (isPricing) {
-      const planLines = slide.plans
-        .map((p) => `${p.planName}: ${p.amountText} (${p.interval})`)
-        .join("\n");
+      const planLines = slide.plans.map(formatPlanLine).join("\n");
+      const cropNote = slide.fullCapturePath
+        ? "\n\n(Slide image: top pricing-region crop; full page kept as evidence artifact.)"
+        : "";
       const body =
         planLines.length > 0
-          ? `${planLines}\n\nSource: ${slide.sourceUrl}`
+          ? `${planLines}\n\nSource: ${linkUrl}${cropNote}`
           : "No verified plans extracted from this capture.";
       s.addText(body, {
         x: 6.15,

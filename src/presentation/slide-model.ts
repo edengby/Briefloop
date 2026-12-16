@@ -26,6 +26,7 @@ export type SlideDefinition =
       findings: DeckFinding[];
       noVerifiedChanges: boolean;
       partialWarning?: string;
+      coverageGaps?: string[];
     }
   | {
       type: "competitor";
@@ -33,11 +34,15 @@ export type SlideDefinition =
       competitorName: string;
       captureKind: "home" | "pricing";
       imagePath: string;
+      /** Full-page capture retained for evidence when display path is a crop */
+      fullCapturePath?: string;
       captureId: string;
       capturedAt: string;
       plans: PricingPlanRow[];
       sourceUrl: string;
       requestedUrl: string;
+      /** Sanitized URL for deck and UI links */
+      presentationSourceUrl?: string;
       status: CaptureStatus;
       freshnessLabel?: string;
       pricingVerified?: boolean;

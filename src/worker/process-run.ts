@@ -3,6 +3,12 @@ import path from "node:path";
 import { randomUUID } from "node:crypto";
 import { collectPage } from "@/src/collectors/live-collector";
 import {
+  captureFreshnessLabelForContent,
+  isVerifiedCompetitorContent,
+} from "@/src/core/capture-content";
+import { presentationSourceUrl } from "@/lib/source-url";
+import { normalizePlanRow } from "@/src/core/pricing-normalize";
+import {
   extractPricingFromDom,
   type SiteHook,
 } from "@/src/collectors/extract/dom-pricing";
@@ -120,6 +126,7 @@ export async function processRun(runId: string): Promise<void> {
   logRunEvent(runId, "info", "Run started", { trigger: run.trigger, baselineRunId });
   const slideCompetitors: SlideDefinition[] = [];
   const findings: DeckFinding[] = [];
+  const coverageGaps: string[] = [];
   const generatedAt = new Date().toISOString();
   let partialWarning: string | undefined;
 
@@ -144,12 +151,35 @@ export async function processRun(runId: string): Promise<void> {
     const homeSlide = buildCaptureSlide(competitor, "home", home);
     const pricingSlide = buildCaptureSlide(competitor, "pricing", pricing);
 
+    if (!isVerifiedCompetitorContent(home.contentClass)) {
+      homeSlide.status = "failed";
+      homeSlide.freshnessLabel = captureFreshnessLabelForContent(home.contentClass, "home");
+      coverageGaps.push(`${competitor.name} homepage: ${homeSlide.freshnessLabel}`);
+    }
+    if (!isVerifiedCompetitorContent(pricing.contentClass)) {
+      pricingSlide.status = "failed";
+      pricingSlide.freshnessLabel = captureFreshnessLabelForContent(pricing.contentClass, "pricing");
+      pricingSlide.plans = [];
+      pricingSlide.pricingVerified = false;
+      coverageGaps.push(`${competitor.name} pricing page: ${pricingSlide.freshnessLabel}`);
+      partialWarning =
+        partialWarning ?? `Blocked or challenge pages on ${competitor.name} pricing capture.`;
+    }
+
     let plans: PricingPlanRow[] = [];
-    if (pricing.status === "ok" && pricing.htmlPath) {
+    if (
+      pricing.status === "ok" &&
+      pricing.htmlPath &&
+      isVerifiedCompetitorContent(pricing.contentClass)
+    ) {
       const html = fs.readFileSync(pricing.htmlPath, "utf8");
       plans = extractPricingFromDom(html, siteHookFor(competitor.id));
-      pricingSlide.plans = plans;
-      const { verified } = validateExtractedInventory(plans);
+      const verifiedPlans = plans.filter((p) => {
+        const n = normalizePlanRow(p);
+        return n.verified && n.price.kind === "known";
+      });
+      pricingSlide.plans = verifiedPlans;
+      const { verified } = validateExtractedInventory(verifiedPlans);
       const hasVerifiedPricing = verified.length > 0;
       pricingSlide.pricingVerified = hasVerifiedPricing;
 
@@ -157,17 +187,20 @@ export async function processRun(runId: string): Promise<void> {
         pricingSlide.status = "failed";
         pricingSlide.freshnessLabel =
           "Pricing page captured; plan prices could not be verified from the page.";
+        coverageGaps.push(
+          `${competitor.name} pricing: no plan prices passed validation (e.g. plan-boundary or billing context).`,
+        );
         partialWarning =
           partialWarning ??
           `Pricing extraction unverified for ${competitor.name} (capture succeeded, no validated plan rows).`;
       } else {
         pricingSlide.status = "ok";
-        pricingSlide.freshnessLabel = "Current capture";
+        pricingSlide.freshnessLabel = captureFreshnessLabelForContent(
+          pricing.contentClass,
+          "pricing",
+        );
 
-        const verifiedRows = plans.filter((p) => {
-          const n = validateExtractedInventory([p]).verified;
-          return n.length === 1;
-        });
+        const verifiedRows = verifiedPlans;
         const baselinePlans = loadBaselinePlans(baselineRunId, competitor.id);
         const cmp = comparePricingEvidence(baselinePlans, verifiedRows);
         if (cmp.changes.length > 0 && run.mode !== "replay") {
@@ -251,6 +284,7 @@ export async function processRun(runId: string): Promise<void> {
     findings,
     noVerifiedChanges: findings.length === 0 && Boolean(baselineRunId),
     partialWarning,
+    coverageGaps: coverageGaps.length > 0 ? coverageGaps : undefined,
   };
 
   const model: SlideModel = {
@@ -302,18 +336,26 @@ function buildCaptureSlide(
   kind: "home" | "pricing",
   cap: Awaited<ReturnType<typeof collectPage>>,
 ): Extract<SlideDefinition, { type: "competitor" }> {
+  const canonical = presentationSourceUrl(cap.requestedUrl, cap.finalUrl);
+  const contentOk =
+    cap.status === "ok" && isVerifiedCompetitorContent(cap.contentClass);
   return {
     type: "competitor",
     competitorId: competitor.id,
     competitorName: competitor.name,
     captureKind: kind,
     imagePath: cap.screenshotPath,
+    fullCapturePath: cap.screenshotFullPath,
     captureId: cap.captureId,
     capturedAt: cap.collectedAt,
     plans: [],
     sourceUrl: cap.finalUrl,
     requestedUrl: cap.requestedUrl,
-    status: cap.status === "ok" ? "ok" : "failed",
-    freshnessLabel: cap.status === "ok" ? "Current capture" : undefined,
+    presentationSourceUrl: canonical,
+    status: cap.status === "ok" && contentOk ? "ok" : "failed",
+    freshnessLabel:
+      cap.status === "ok"
+        ? captureFreshnessLabelForContent(cap.contentClass, kind)
+        : undefined,
   };
 }

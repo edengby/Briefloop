@@ -8,15 +8,8 @@ const PRICE_RE =
 
 const RENDERED_TEXT_RE = /<!-- briefloop-rendered-text\n([\s\S]*?)\n-->/;
 
-const KNOWN_TIERS = [
-  "free",
-  "starter",
-  "pro",
-  "business",
-  "teams",
-  "team",
-  "enterprise",
-] as const;
+const TIER_ANCHOR_RE =
+  /\b(Free|Starter|Pro|Business|Teams|Team|Enterprise|Core|Hobby|Builder)\b/gi;
 
 function amountFromText(text: string): number | null {
   const match = text.match(PRICE_RE);
@@ -29,41 +22,112 @@ function amountFromText(text: string): number | null {
   return null;
 }
 
+function parseInterval(text: string): string {
+  const t = text.toLowerCase();
+  if (/\/mo|per month|monthly|\/month/.test(t)) return "monthly";
+  if (/\/yr|per year|annual|yearly|\/year/.test(t)) return "annual";
+  return "unknown";
+}
+
+function billingBasisFromChunk(text: string): string {
+  const t = text.toLowerCase();
+  if (/per\s+paid\s+seat|per\s+seat|\/\s*seat\b|per\s+user|\/\s*user/.test(t)) return "per_seat";
+  if (/per month|\/mo|monthly|billed monthly/.test(t)) return "flat_monthly";
+  if (/annual|\/yr|yearly|billed annually/.test(t)) return "annual";
+  return "unknown";
+}
+
+function currencyFromText(text: string): string {
+  if (text.includes("€")) return "EUR";
+  if (text.includes("£")) return "GBP";
+  if (/\$|USD/.test(text)) return "USD";
+  return "unknown";
+}
+
+function planKey(name: string): string {
+  return name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+}
+
+function capitalizeTier(raw: string): string {
+  const lower = raw.toLowerCase();
+  if (lower === "team") return "Teams";
+  return raw.charAt(0).toUpperCase() + raw.slice(1).toLowerCase();
+}
+
+function isMarketingTeamsMention(text: string, index: number): boolean {
+  const left = text.slice(Math.max(0, index - 28), index).toLowerCase();
+  return /\bfor\s+$/.test(left) || /\bdesigned\s+for\s+$/.test(left) || /\bbuilt\s+for\s+$/.test(left);
+}
+
+function isHeadingLikeAnchor(text: string, index: number): boolean {
+  if (isMarketingTeamsMention(text, index)) return false;
+  if (index <= 2) return true;
+  const prev = text[index - 1] ?? " ";
+  return /[\s([|•·\-–—]/.test(prev);
+}
+
+/** Discover pricing-card anchors in rendered text (generic plan boundaries). */
+export function discoverPlanAnchors(renderedText: string): { planName: string; index: number }[] {
+  const anchors: { planName: string; index: number }[] = [];
+  let match: RegExpExecArray | null;
+  const re = new RegExp(TIER_ANCHOR_RE.source, "gi");
+  while ((match = re.exec(renderedText)) !== null) {
+    const idx = match.index;
+    const word = match[1]!;
+    if (!isHeadingLikeAnchor(renderedText, idx)) continue;
+    const planName = capitalizeTier(word);
+    if (anchors.some((a) => a.planName.toLowerCase() === planName.toLowerCase())) continue;
+    anchors.push({ planName, index: idx });
+  }
+  anchors.sort((a, b) => a.index - b.index);
+  return anchors;
+}
+
+function segmentEndsAt(text: string, start: number, nextIndex: number | undefined): number {
+  const maxSpan = 320;
+  if (nextIndex !== undefined) return Math.min(nextIndex, start + maxSpan);
+  return Math.min(text.length, start + maxSpan);
+}
+
 function extractFromRenderedComment(html: string, siteHook: SiteHook): PricingPlanRow[] {
   const m = html.match(RENDERED_TEXT_RE);
   if (!m?.[1]) return [];
   const text = m[1];
+  const anchors = discoverPlanAnchors(text);
   const rows: PricingPlanRow[] = [];
-  for (const tier of KNOWN_TIERS) {
-    const tierRe = new RegExp(`\\b(${tier})\\b[\\s\\S]{0,220}`, "gi");
-    let match: RegExpExecArray | null;
-    while ((match = tierRe.exec(text)) !== null) {
-      const chunk = match[0];
-      const amount = amountFromText(chunk);
-      if (amount === null) continue;
-      const planName = match[1].charAt(0).toUpperCase() + match[1].slice(1).toLowerCase();
-      const nameLower = planName.toLowerCase();
-      const chunkLower = chunk.toLowerCase();
-      if (!chunkLower.includes(nameLower)) continue;
-      if (
-        (nameLower === "team" || nameLower === "teams") &&
-        !/\bteams?\b/.test(chunkLower.slice(0, 40))
+
+  for (let i = 0; i < anchors.length; i++) {
+    const anchor = anchors[i]!;
+    const end = segmentEndsAt(text, anchor.index, anchors[i + 1]?.index);
+    const segment = text.slice(anchor.index, end);
+    const trimmed = segment.trimStart();
+    if (!trimmed.toLowerCase().startsWith(anchor.planName.toLowerCase())) continue;
+
+    const amount = amountFromText(segment);
+    if (amount === null) continue;
+    const nameLower = anchor.planName.toLowerCase();
+    if (nameLower === "enterprise" && amount === 0) continue;
+    if (nameLower === "team" && amount === 0) continue;
+
+    if (
+      rows.some(
+        (r) => r.planKey === planKey(anchor.planName) && r.amountText.includes(String(amount)),
       )
-        continue;
-      if (nameLower === "enterprise" && amount === 0) continue;
-      if (nameLower === "team" && amount === 0) continue;
-      if (rows.some((r) => r.planKey === planKey(planName) && r.amountText.includes(String(amount))))
-        continue;
-      rows.push({
-        planKey: planKey(planName),
-        planName,
-        amountText: `$${amount}`,
-        currency: currencyFromText(chunk),
-        interval: parseInterval(chunk),
-        evidenceSnippet: chunk.slice(0, 240),
-      });
+    ) {
+      continue;
     }
+
+    rows.push({
+      planKey: planKey(anchor.planName),
+      planName: anchor.planName,
+      amountText: `$${amount}`,
+      currency: currencyFromText(segment),
+      interval: parseInterval(segment),
+      evidenceSnippet: segment.slice(0, 240),
+      billingBasis: billingBasisFromChunk(segment),
+    });
   }
+
   return applySiteHookFilters(rows, siteHook);
 }
 
@@ -73,6 +137,10 @@ function applySiteHookFilters(rows: PricingPlanRow[], siteHook: SiteHook): Prici
       const name = r.planName.toLowerCase();
       const snippet = r.evidenceSnippet.toLowerCase();
       const amount = Number(r.amountText.replace(/[^\d.]/g, ""));
+      if (name === "teams" || name === "team") {
+        const anchors = discoverPlanAnchors(snippet);
+        if (!anchors.some((a) => a.planName.toLowerCase() === "teams")) return false;
+      }
       if (name.includes("pro") && amount === 50 && !snippet.includes("pro")) return false;
       if (name.includes("business") && snippet.includes("pro") && !snippet.includes("business"))
         return false;
@@ -89,24 +157,6 @@ function applySiteHookFilters(rows: PricingPlanRow[], siteHook: SiteHook): Prici
     });
   }
   return rows;
-}
-
-function parseInterval(text: string): string {
-  const t = text.toLowerCase();
-  if (/\/mo|per month|monthly|\/month/.test(t)) return "monthly";
-  if (/\/yr|per year|annual|yearly|\/year/.test(t)) return "annual";
-  return "unknown";
-}
-
-function currencyFromText(text: string): string {
-  if (text.includes("€")) return "EUR";
-  if (text.includes("£")) return "GBP";
-  if (/\$|USD/.test(text)) return "USD";
-  return "unknown";
-}
-
-function planKey(name: string): string {
-  return name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 }
 
 function extractFromBlocks(html: string, limit: number): PricingPlanRow[] {
@@ -130,6 +180,7 @@ function extractFromBlocks(html: string, limit: number): PricingPlanRow[] {
       currency: currencyFromText(text),
       interval: parseInterval(text),
       evidenceSnippet: text.slice(0, 240),
+      billingBasis: billingBasisFromChunk(text),
     });
     if (rows.length >= limit) break;
   }

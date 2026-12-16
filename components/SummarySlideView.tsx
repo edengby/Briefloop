@@ -67,6 +67,11 @@ export function SummarySlideView({
             {slide.baselineStatus === "first_run" && slide.findings.length === 0 ? (
               <li>Baseline comparison not available for this briefing.</li>
             ) : null}
+            {slide.coverageGaps?.map((gap) => (
+              <li key={gap} className="rounded-md border border-border px-3 py-2 text-xs leading-relaxed">
+                {gap}
+              </li>
+            ))}
           </ul>
           {slide.findings.length > 0 ? (
             <Button

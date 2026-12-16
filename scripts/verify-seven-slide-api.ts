@@ -46,7 +46,7 @@ async function main(): Promise<void> {
       presentations: { id: string; runId: string; status: string; hasDeck: number | boolean }[];
     };
     const row = data.presentations.find((p) => p.runId === runId);
-    if (row?.hasDeck && row.status === "completed") {
+    if (row?.hasDeck && (row.status === "completed" || row.status === "partial")) {
       presentationId = row.id;
       break;
     }

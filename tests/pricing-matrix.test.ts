@@ -49,6 +49,13 @@ describe("pricing comparison matrix", () => {
     expect(r.changes.filter((c) => c.kind === "price_change")).toHaveLength(0);
   });
 
+  it("billing basis mismatch does not emit price_change", () => {
+    const flat = np("teams", "Teams", 25, { interval: "monthly" });
+    const seat = { ...np("teams", "Teams", 30, { interval: "monthly" }), billingBasis: "per_seat" };
+    const r = comparePlanInventories([flat], [seat]);
+    expect(r.changes.filter((c) => c.kind === "price_change")).toHaveLength(0);
+  });
+
   it("interval change without misleading price delta", () => {
     const r = comparePlanInventories(
       [np("pro", "Pro", 20, { interval: "monthly" })],

@@ -14,6 +14,16 @@
 | QA-DEF-007 | — | Hosted AC09 | **BLOCKED** (deferred) |
 | QA-DEF-008 | — | Maya usability study | **NOT APPLICABLE** |
 
+## P0 — independent live PPTX review (2026-12-16)
+
+| ID | Sev | Summary | Status |
+|----|-----|---------|--------|
+| QA-DEF-P0-001 | P0 | Lovable Teams $25 mis-association | **FIXED** — plan-anchor segmentation in `dom-pricing.ts`; fixture `fixtures/regression/lovable-pricing-live-review.html` |
+| QA-DEF-P0-002 | P0 | Missing per-seat billing (Bolt Teams) | **FIXED** — `billingBasis` on rows + compare unit guard + deck display |
+| QA-DEF-P0-003 | P0 | Blocked/challenge pages labeled “Current capture” | **FIXED** — `capture-content.ts` + `process-run.ts` status/freshness |
+| QA-DEF-P0-004 | P0 | Cloudflare tokens in source URLs | **FIXED** — `lib/source-url.ts` |
+| QA-DEF-P0-005 | P0 | PPTX image stretch | **FIXED** — aspect-preserving placement in `export-pptx.ts`; pricing display crop in collector |
+
 ## Summary semantics fix
 
 **Issue:** Summary could show “no verified pricing changes” while baseline was unavailable (`noVerifiedChanges` before `first_run` in UI).

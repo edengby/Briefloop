@@ -29,6 +29,7 @@ COPY next.config.ts ./
 COPY src ./src
 COPY app ./app
 COPY components ./components
+COPY lib ./lib
 COPY middleware.ts ./
 COPY fixtures ./fixtures
 COPY data/workspace-password.hash.example ./data/workspace-password.hash

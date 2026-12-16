@@ -3,6 +3,10 @@ import path from "node:path";
 import { randomUUID } from "node:crypto";
 import { chromium } from "playwright";
 import { applyBrowserNetworkPolicy, safeGoto } from "@/src/collectors/browser-policy";
+import {
+  classifyCapturedPageContent,
+  type CaptureContentClass,
+} from "@/src/core/capture-content";
 import { getArtifactRoot } from "@/src/storage/db";
 import { validateUrl } from "@/src/core/url-safety";
 
@@ -11,17 +15,25 @@ export type CollectResult = {
   kind: "home" | "pricing";
   requestedUrl: string;
   finalUrl: string;
+  /** Display screenshot (viewport or pricing crop) for decks and UI */
   screenshotPath: string;
+  /** Full-page evidence artifact when a crop/display variant exists */
+  screenshotFullPath?: string;
   htmlPath: string;
   collectedAt: string;
+  /** Browser operation succeeded */
   status: "ok" | "failed";
   failureCode?: string;
+  contentClass: CaptureContentClass;
+  renderedTextSample: string;
 };
 
 async function hostFromUrl(url: string): Promise<string> {
   const parsed = await validateUrl(url, { checkDns: true });
   return parsed.hostname.toLowerCase();
 }
+
+const PRICING_DISPLAY_CLIP_H = 1600;
 
 export async function collectPage(
   runId: string,
@@ -67,13 +79,35 @@ export async function collectPage(
     } else {
       await page.waitForTimeout(1200);
     }
-    const screenshotPath = path.join(runDir, `${kind}-viewport.png`);
     const htmlPath = path.join(runDir, `${kind}.html`);
-    const renderedText = await page.evaluate(() => document.body.innerText.replace(/\s+/g, " ").trim());
-    await page.screenshot({ path: screenshotPath, fullPage: kind === "pricing" });
+    const renderedText = await page.evaluate(() =>
+      document.body.innerText.replace(/\s+/g, " ").trim(),
+    );
     const domHtml = await page.content();
     const htmlPayload = `<!-- briefloop-rendered-text\n${renderedText.slice(0, 120_000)}\n-->\n${domHtml}`;
     fs.writeFileSync(htmlPath, htmlPayload, "utf8");
+
+    const contentClass = classifyCapturedPageContent(renderedText, domHtml, finalUrl);
+
+    let screenshotPath = path.join(runDir, `${kind}-display.png`);
+    let screenshotFullPath: string | undefined;
+
+    if (kind === "pricing") {
+      screenshotFullPath = path.join(runDir, `${kind}-full.png`);
+      await page.screenshot({ path: screenshotFullPath, fullPage: true });
+      const clipH = await page.evaluate((maxH) => {
+        const h = document.body.scrollHeight;
+        return Math.max(400, Math.min(maxH, h));
+      }, PRICING_DISPLAY_CLIP_H);
+      await page.screenshot({
+        path: screenshotPath,
+        clip: { x: 0, y: 0, width: 1280, height: clipH },
+      });
+    } else {
+      screenshotPath = path.join(runDir, `${kind}-viewport.png`);
+      await page.screenshot({ path: screenshotPath, fullPage: false });
+    }
+
     const collectedAt = new Date().toISOString();
     return {
       captureId,
@@ -81,9 +115,12 @@ export async function collectPage(
       requestedUrl: url,
       finalUrl,
       screenshotPath,
+      screenshotFullPath,
       htmlPath,
       collectedAt,
       status: "ok",
+      contentClass,
+      renderedTextSample: renderedText.slice(0, 500),
     };
   } catch (e) {
     return {
@@ -96,6 +133,8 @@ export async function collectPage(
       collectedAt: new Date().toISOString(),
       status: "failed",
       failureCode: e instanceof Error ? e.message.slice(0, 200) : "collect_failed",
+      contentClass: "uncertain",
+      renderedTextSample: "",
     };
   } finally {
     await browser.close();

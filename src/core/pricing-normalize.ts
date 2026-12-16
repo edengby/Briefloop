@@ -46,6 +46,7 @@ export function normalizePlanRow(row: PricingPlanRow): NormalizedPlan {
   }
 
   const amount = Number(m[1]!.replace(/,/g, ""));
+  const billingBasis = row.billingBasis ?? detectBasis(row.evidenceSnippet);
   return {
     planKey: row.planKey,
     planName: row.planName,
@@ -56,7 +57,7 @@ export function normalizePlanRow(row: PricingPlanRow): NormalizedPlan {
       interval: row.interval === "unknown" ? "monthly" : row.interval,
       rawText,
     },
-    billingBasis: detectBasis(row.evidenceSnippet),
+    billingBasis,
     evidenceSnippet: row.evidenceSnippet,
     verified: Number.isFinite(amount) && planInSnippet,
   };
@@ -64,7 +65,7 @@ export function normalizePlanRow(row: PricingPlanRow): NormalizedPlan {
 
 function detectBasis(text: string): string {
   const t = text.toLowerCase();
-  if (/per seat|\/user|per user/.test(t)) return "per_seat";
+  if (/per\s+paid\s+seat|per seat|\/\s*seat\b|\/user|per user/.test(t)) return "per_seat";
   if (/per month|\/mo|monthly/.test(t)) return "flat_monthly";
   if (/annual|\/yr|yearly/.test(t)) return "annual";
   return "unknown";

@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { slideLabel, slideShortLabel } from "@/lib/slide-labels";
 import { formatBriefingDate, cn } from "@/lib/utils";
+import { presentationSourceUrl } from "@/lib/source-url";
 import { SummarySlideView } from "@/components/SummarySlideView";
 import {
   captureDiagnosticNote,
@@ -245,6 +246,8 @@ function SlideCanvas({
     );
   }
   const imgUrl = `/api/presentations/${presentationId}/capture?kind=${slide.captureKind}&competitor=${slide.competitorId}`;
+  const sourceLink =
+    slide.presentationSourceUrl ?? presentationSourceUrl(slide.requestedUrl, slide.sourceUrl);
   const unavailableLabel = captureUnavailableLabel(slide.status, slide.freshnessLabel);
   const diagnostic = captureDiagnosticNote(slide.status, slide.freshnessLabel);
   return (
@@ -269,7 +272,7 @@ function SlideCanvas({
             Captured {formatBriefingDate(slide.capturedAt)}
           </p>
           <a
-            href={slide.sourceUrl}
+            href={sourceLink}
             target="_blank"
             rel="noopener noreferrer"
             className="mt-1 inline-flex items-center gap-1 text-xs text-link hover:underline break-all"
@@ -335,7 +338,11 @@ function PricingPlans({
           className="flex flex-wrap items-baseline justify-between gap-2 rounded-md border border-border px-3 py-2"
         >
           <span className="font-medium">
-            {p.planName}: {p.amountText} <span className="text-muted">({p.interval})</span>
+            {p.planName}: {p.amountText}{" "}
+            <span className="text-muted">
+              ({p.interval}
+              {p.billingBasis === "per_seat" ? ", per seat" : ""})
+            </span>
           </span>
           <button
             type="button"
