@@ -3,7 +3,7 @@ Release candidate clean checkout verification
 
 Worktree: e:\Code\briefloop-rc
 Base commit (initial RC): bbdef72b6b501ccc40a54776f75c25fcb38b1398
-Final RC commit: see `git rev-parse HEAD` after closure commit on main.
+Final RC commit: 59733518410183f3170d5c36a4fec997b6f4add0
 
 Recorded: 2026-12-16T21:03:00+02:00 (Asia/Jerusalem)
 

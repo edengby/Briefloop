@@ -32,7 +32,7 @@ Summary slide semantics no longer claim “no verified changes” when **baselin
 
 | Field | Value |
 |-------|--------|
-| Commit hash | Full SHA in §2.1 after final closure commit (`git rev-parse HEAD`) |
+| Commit hash | `59733518410183f3170d5c36a4fec997b6f4add0` (prior UI freeze: `bbdef72b6b501ccc40a54776f75c25fcb38b1398`) |
 | `git status` after commit | **Clean** at tagged RC commit |
 | Docker E2E | `docker compose -f docker-compose.yml -f docker-compose.e2e.yml -p <project> up --build` |
 | E2E URL | `BRIEFLOOP_E2E_URL=http://127.0.0.1:<port>` + `COMPOSE_PROJECT_NAME` |

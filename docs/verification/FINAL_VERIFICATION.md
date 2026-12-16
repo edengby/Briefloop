@@ -1,7 +1,7 @@
 # Briefloop — Final verification & release gate
 
 **Document date:** 16 December **2026** (local, Asia/Jerusalem).  
-**Release-freeze RC:** See `docs/qa/final-audit/FINAL_UI_QA_REPORT.md` for the committed hash after UI/QA closure (`docker-compose.e2e.yml`, capture fixture tests, 40 E2E specs).  
+**Release-freeze RC:** `59733518410183f3170d5c36a4fec997b6f4add0` — see `docs/qa/final-audit/FINAL_UI_QA_REPORT.md` (`docker-compose.e2e.yml`, capture fixtures, **42** E2E specs, 181-ID matrix closure).  
 **Prior verified revision:** `3a68c03376df9fe8faee3beb2a71d49bcfcae12a` — code freeze after focused re-audit (`683fde8`).
 
 **Local acceptance** = commands below on this machine / Linux Docker verify image. **Hosted acceptance** = public URL, hosted scheduler, submission video (explicitly out of scope for this gate).
