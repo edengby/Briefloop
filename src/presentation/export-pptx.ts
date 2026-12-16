@@ -3,58 +3,172 @@ import path from "node:path";
 import pptxgen from "pptxgenjs";
 import type { SlideModel } from "./slide-model";
 
+const CHARCOAL = "252525";
+const MUTED = "696560";
+const ORANGE = "F47B32";
+const LINK = "3656BD";
+const WARNING = "A66117";
+const ERROR = "B83232";
+
 export async function writePptx(model: SlideModel, outPath: string): Promise<void> {
   const pptx = new pptxgen();
   pptx.layout = "LAYOUT_16x9";
-  pptx.author = "Briefloop";
+  pptx.author = "briefloop";
+  pptx.title = model.title;
+  pptx.company = "Brightloop";
 
   for (const slide of model.slides) {
     const s = pptx.addSlide();
+    s.background = { color: "FFFFFF" };
+
+    s.addText("briefloop", {
+      x: 0.45,
+      y: 5.15,
+      w: 2,
+      fontSize: 9,
+      color: MUTED,
+      italic: true,
+    });
+
     if (slide.type === "summary") {
-      s.addText(slide.title, { x: 0.5, y: 0.5, w: 9, fontSize: 24, bold: true });
-      s.addText(slide.comparisonPeriod, { x: 0.5, y: 1.1, fontSize: 12, color: "666666" });
-      const lines =
+      s.addShape(pptx.ShapeType.rect, {
+        x: 0.45,
+        y: 0.35,
+        w: 0.08,
+        h: 0.9,
+        fill: { color: ORANGE },
+      });
+      s.addText(slide.title, { x: 0.58, y: 0.38, w: 9, fontSize: 26, bold: true, color: CHARCOAL });
+      s.addText(slide.comparisonPeriod, {
+        x: 0.58,
+        y: 0.95,
+        w: 9,
+        fontSize: 12,
+        color: MUTED,
+      });
+      s.addText(`Generated ${slide.generatedAt.slice(0, 10)}`, {
+        x: 0.58,
+        y: 1.18,
+        w: 9,
+        fontSize: 9,
+        color: MUTED,
+      });
+      s.addText("Pricing changes", {
+        x: 0.55,
+        y: 1.55,
+        w: 4.2,
+        fontSize: 9,
+        bold: true,
+        color: MUTED,
+      });
+      const changeBody =
         slide.findings.length === 0
-          ? slide.noVerifiedChanges
-            ? "No verified relevant pricing changes in scoped comparison."
-            : slide.baselineStatus === "first_run"
-              ? "First run — baseline will be established after a scheduled weekly deck."
-              : "Comparison unavailable or incomplete."
+          ? slide.baselineStatus === "first_run"
+            ? "No weekly baseline yet — next scheduled briefing establishes comparison context."
+            : slide.noVerifiedChanges
+              ? "No relevant verified pricing changes in this comparison period."
+              : "Comparison could not be completed with verified pricing evidence."
           : slide.findings
               .map((f) => {
                 const c = f.change;
                 if (c.kind === "price_change") {
-                  return `${f.competitorName} ${c.planName}: $${c.previous.amount} → $${c.current.amount}`;
+                  return `${f.competitorName} · ${c.planName}: ${c.previous.currency} ${c.previous.amount}/${c.previous.interval} → ${c.current.currency} ${c.current.amount}/${c.current.interval}`;
                 }
-                return `${f.competitorName}: ${c.kind}`;
+                return `${f.competitorName}: ${c.kind.replace("_", " ")} (${c.planName})`;
               })
               .join("\n");
-      s.addText(lines, { x: 0.5, y: 1.6, fontSize: 14, h: 3 });
-      if (slide.partialWarning) {
-        s.addText(`Note: ${slide.partialWarning}`, { x: 0.5, y: 4.5, fontSize: 11, color: "AA6600" });
-      }
+      s.addText(changeBody, {
+        x: 0.55,
+        y: 1.78,
+        w: 4.35,
+        fontSize: 12,
+        h: 2.6,
+        color: CHARCOAL,
+        valign: "top",
+      });
+      s.addText("Coverage & limitations", {
+        x: 5.05,
+        y: 1.55,
+        w: 4.2,
+        fontSize: 9,
+        bold: true,
+        color: MUTED,
+      });
+      const limitLines = [
+        slide.partialWarning ?? "All configured competitors included in this run.",
+        ...(slide.baselineStatus === "first_run" && slide.findings.length === 0
+          ? ["Baseline comparison not available for this briefing."]
+          : []),
+      ].join("\n");
+      s.addText(limitLines, {
+        x: 5.05,
+        y: 1.78,
+        w: 4.35,
+        fontSize: 11,
+        h: 2.6,
+        color: MUTED,
+        valign: "top",
+      });
       continue;
     }
-    s.addText(slide.competitorName, { x: 0.4, y: 0.3, fontSize: 22, bold: true });
+
+    const isPricing = slide.captureKind === "pricing";
+    s.addText(slide.competitorName, { x: 0.55, y: 0.35, fontSize: 22, bold: true, color: CHARCOAL });
+    s.addText(isPricing ? "Pricing" : "Homepage", {
+      x: 0.55,
+      y: 0.72,
+      fontSize: 11,
+      color: MUTED,
+    });
+
+    const statusColor =
+      slide.status === "ok" ? MUTED : slide.status === "stale" ? WARNING : ERROR;
     const statusLine = slide.freshnessLabel ?? slide.status;
-    s.addText(`${slide.captureKind} · ${statusLine}`, { x: 0.4, y: 0.75, fontSize: 9, color: "666666" });
+    s.addText(statusLine, { x: 0.55, y: 0.92, fontSize: 10, color: statusColor });
+
     s.addText(slide.sourceUrl, {
-      x: 0.4,
-      y: 0.95,
+      x: 0.55,
+      y: 1.12,
+      w: 4.8,
       fontSize: 9,
-      color: "0563C1",
+      color: LINK,
+      hyperlink: { url: slide.sourceUrl },
     });
-    const planLines = slide.plans
-      .map((p) => `${p.planName}: ${p.amountText} (${p.interval})`)
-      .join("\n");
-    s.addText(planLines || "No verified plans extracted", {
-      x: 0.4,
-      y: 1.2,
-      fontSize: 12,
-      h: 2,
-    });
+
+    const imgX = 0.55;
+    const imgY = 1.42;
+    const imgW = 5.4;
+    const imgH = 3.55;
     if (slide.imagePath && fs.existsSync(slide.imagePath)) {
-      s.addImage({ path: slide.imagePath, x: 5.2, y: 1.1, w: 4.2, h: 2.4 });
+      s.addImage({ path: slide.imagePath, x: imgX, y: imgY, w: imgW, h: imgH });
+    } else {
+      s.addText("Screenshot unavailable — not a verified capture", {
+        x: imgX,
+        y: imgY + 1.4,
+        w: imgW,
+        fontSize: 11,
+        color: MUTED,
+        align: "center",
+      });
+    }
+
+    if (isPricing) {
+      const planLines = slide.plans
+        .map((p) => `${p.planName}: ${p.amountText} (${p.interval})`)
+        .join("\n");
+      const body =
+        planLines.length > 0
+          ? `${planLines}\n\nSource: ${slide.sourceUrl}`
+          : "No verified plans extracted from this capture.";
+      s.addText(body, {
+        x: 6.15,
+        y: 1.42,
+        w: 3.5,
+        fontSize: 11,
+        h: 3.2,
+        color: CHARCOAL,
+        valign: "top",
+      });
     }
   }
 

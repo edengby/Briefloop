@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Briefloop",
-  description: "From market changes to meeting-ready decks — Brightloop growth workspace",
+  title: "briefloop · Brightloop",
+  description: "Competitor briefings for growth — Brightloop workspace",
 };
 
 export default function RootLayout({

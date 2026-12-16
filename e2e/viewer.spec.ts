@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { assertValidPptxBuffer } from "../lib/pptx-validate";
 import { login } from "./helpers";
 import { loadE2eIds } from "./fixture-ids";
 
@@ -22,5 +23,8 @@ test.describe("viewer and history (AC03, AC12, T13)", () => {
     expect(res.status()).toBe(200);
     const ct = res.headers()["content-type"] ?? "";
     expect(ct).toMatch(/octet|presentation|zip/i);
+    const buf = Buffer.from(await res.body());
+    expect(() => assertValidPptxBuffer(buf, 7)).not.toThrow();
+    expect(buf.length).toBeGreaterThan(1024);
   });
 });

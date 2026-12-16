@@ -4,5 +4,6 @@
   "scheduledPresentation": "e2e00002-scheduled-brief",
   "scheduledRun": "e2e00002-scheduled-run-01",
   "stalePresentation": "e2e00003-stale-briefing",
-  "staleRun": "e2e00003-stale-run-00001"
+  "staleRun": "e2e00003-stale-run-00001",
+  "failedRun": "e2e00004-failed-run-0001"
 }

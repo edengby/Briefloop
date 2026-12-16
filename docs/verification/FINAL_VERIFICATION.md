@@ -1,7 +1,8 @@
 # Briefloop — Final verification & release gate
 
 **Document date:** 16 December **2026** (local, Asia/Jerusalem).  
-**Verified Git revision:** `3a68c03376df9fe8faee3beb2a71d49bcfcae12a` — code freeze after focused re-audit (`683fde8`).
+**Release-freeze RC:** See `docs/qa/final-audit/FINAL_UI_QA_REPORT.md` for the committed hash after UI/QA closure (`docker-compose.e2e.yml`, capture fixture tests, 40 E2E specs).  
+**Prior verified revision:** `3a68c03376df9fe8faee3beb2a71d49bcfcae12a` — code freeze after focused re-audit (`683fde8`).
 
 **Local acceptance** = commands below on this machine / Linux Docker verify image. **Hosted acceptance** = public URL, hosted scheduler, submission video (explicitly out of scope for this gate).
 
@@ -28,7 +29,7 @@
 | Normal weekly schedule enqueue | **PASS** | `scripts/verify-normal-schedule.ts` + `tests/schedule-demo-env.test.ts`; default Compose **no** `demo-` slots without positive demo env (16 Dec 2026). |
 | Scheduler demo env `0` / empty / unset | **PASS** | `src/worker/schedule-demo-env.ts`; `docker-compose.yml` default empty; regression `tests/schedule-demo-env.test.ts`. |
 
-**E2E seed:** `e2e/global-setup.ts` → `docker compose exec worker … seed-e2e-presentation.ts` (fixtures tagged `e2e:true`; excluded from **weekly baseline** via `baseline.ts`, not from history list).
+**E2E seed:** `e2e/global-setup.ts` → `docker compose -f docker-compose.yml -f docker-compose.e2e.yml exec worker …` with `BRIEFLOOP_E2E_FIXTURE_ROOT=/e2e-fixtures/screenshots` (mount-only; not in production image). Fixtures tagged `e2e:true`; excluded from **weekly baseline** via `baseline.ts`.
 
 ---
 

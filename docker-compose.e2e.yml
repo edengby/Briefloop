@@ -1,0 +1,12 @@
+# E2E / QA fixture mounts — not used for production-only compose.
+# Usage: docker compose -f docker-compose.yml -f docker-compose.e2e.yml ...
+services:
+  web:
+    volumes:
+      - ./e2e/fixtures/screenshots:/e2e-fixtures/screenshots:ro
+  worker:
+    volumes:
+      - ./e2e/fixtures/screenshots:/e2e-fixtures/screenshots:ro
+  scheduler:
+    volumes:
+      - ./e2e/fixtures/screenshots:/e2e-fixtures/screenshots:ro

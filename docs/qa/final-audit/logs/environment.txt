@@ -1,0 +1,23 @@
+Briefloop final UI acceptance audit — environment record
+Generated: 2026-12-16T20:31:00+02:00
+
+git_commit=3f7eae0091813f5440534f4523c662f6bcd1d3d5
+working_tree_dirty=true
+docker_project=briefloop-qa-final-audit
+web_port=127.0.0.1:3072
+node_version=22 (container bookworm-slim)
+compose_services=web,worker,scheduler (all running; web healthy)
+
+Regression exit codes:
+npm_test=0 (154 tests)
+npm_test_integration=0 (18 tests)
+npm_test_coverage=0
+npm_build=0
+npm_proof=0
+playwright_e2e=0 (25 tests, COMPOSE_PROJECT_NAME=briefloop-qa-final-audit, BRIEFLOOP_E2E_URL=http://127.0.0.1:3072)
+
+Artifacts:
+fixtures/audit-fixture-download.pptx — 104606 bytes, 7 slides validated
+artifacts/live-seven-slide-audit.pptx — 1585336 bytes, 7 slides validated (network manual run 5bca57ee-…)
+
+Credentials: not recorded (shared workspace password via env/hash)

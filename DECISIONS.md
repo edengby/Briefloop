@@ -60,6 +60,19 @@ Prior feasibility report supplied in conversation described a conditional go for
 - No real adoption, no validated conversion impact, no measured time saved. Fictional interviewees cannot open links or test the product.
 - A shared-password single workspace and single-host storage are deliberately limited MVP choices; individual accounts, RBAC/SSO, scaling and email delivery are deferred unless core is complete. No employer material may be reused; confirm provenance before release.
 
+## Accepted UI decisions (2026-12-16 release freeze)
+
+The following differences from the original PRD wireframe are **approved** for local release; internal specs are reconciled here without rewriting the assignment brief.
+
+| Topic | PRD / assignment wording | Shipped behavior | Rationale |
+| --- | --- | --- | --- |
+| Settings surface | Modal with sections | Dedicated `/settings` workspace page | Same Competitors + Schedule capabilities; clearer URL and focus on desktop workspace |
+| Product terminology | "Presentation" in wireframe | **Briefing** in UI copy | Matches product name Briefloop and sidebar mental model |
+| Visual system | Linear-inspired (PRD) | Base44-inspired warm neutrals + orange accent | Approved in design refinement pass; palette/branding unchanged in freeze |
+| History layout | Reverse-chronological sidebar | Same, with **Weekly briefing** / **Manual briefing** primary lines + timezone secondary | Improves distinguishability without mutating stored titles |
+
+**Replit live collection:** Anti-bot / challenge variability remains an accepted limitation when captures are labeled unavailable, stale, or diagnostic — never as verified competitor pricing.
+
 ## Additional product decisions (implementation reference)
 
 | Decision | Reason |

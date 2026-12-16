@@ -123,8 +123,19 @@ export async function processRun(runId: string): Promise<void> {
   const generatedAt = new Date().toISOString();
   let partialWarning: string | undefined;
 
+  const progressCompetitors = competitors.map((c) => ({
+    id: c.id,
+    name: c.name,
+    status: "waiting",
+  }));
+  const pushProgress = () => setRunProgress(runId, { competitors: progressCompetitors });
+
+  pushProgress();
+
   for (const competitor of competitors) {
-    setRunProgress(runId, { stage: competitor.id, status: "collecting" });
+    const pRow = progressCompetitors.find((c) => c.id === competitor.id);
+    if (pRow) pRow.status = "collecting";
+    pushProgress();
     const home = await collectPage(runId, competitor.id, "home", competitor.homepage_url);
     const pricing = await collectPage(runId, competitor.id, "pricing", competitor.pricing_url);
     persistCapture(runId, competitor.id, home);
@@ -221,7 +232,11 @@ export async function processRun(runId: string): Promise<void> {
     }
 
     slideCompetitors.push(homeSlide, pricingSlide);
-    setRunProgress(runId, { stage: competitor.id, status: "done" });
+    if (pRow) {
+      pRow.status =
+        pricingSlide.status === "ok" && pricingSlide.pricingVerified ? "verified" : "collected";
+    }
+    pushProgress();
   }
 
   const summarySlide: SlideDefinition = {

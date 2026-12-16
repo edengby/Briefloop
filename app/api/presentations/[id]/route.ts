@@ -15,11 +15,21 @@ export async function GET(
   const db = getDb();
   const row = db
     .prepare(
-      `SELECT p.id, p.title, p.slide_model_path AS slideModelPath, r.status, r.id AS runId
+      `SELECT p.id, p.title, p.kind, p.created_at AS createdAt,
+              p.slide_model_path AS slideModelPath, r.status, r.id AS runId, r.progress_json AS progressJson
        FROM presentations p JOIN runs r ON r.id = p.run_id WHERE p.id = ?`,
     )
     .get(id) as
-    | { id: string; title: string; slideModelPath: string; status: string; runId: string }
+    | {
+        id: string;
+        title: string;
+        kind: string;
+        createdAt: string;
+        slideModelPath: string;
+        status: string;
+        runId: string;
+        progressJson: string | null;
+      }
     | undefined;
 
   if (!row?.slideModelPath || !fs.existsSync(row.slideModelPath)) {
@@ -32,6 +42,8 @@ export async function GET(
     runId: row.runId,
     status: row.status,
     title: row.title,
+    kind: row.kind,
+    createdAt: row.createdAt,
     model,
   });
 }

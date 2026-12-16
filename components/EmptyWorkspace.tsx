@@ -1,0 +1,100 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import { Button } from "@/components/ui/button";
+import { GenerationProgress } from "@/components/GenerationProgress";
+
+type Competitor = { id: string; name: string; homepageUrl: string; pricingUrl: string };
+type Settings = {
+  scheduleEnabled: number;
+  nextScheduledRunAt?: string;
+};
+
+export function EmptyWorkspace() {
+  const [competitors, setCompetitors] = useState<Competitor[]>([]);
+  const [settings, setSettings] = useState<Settings | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [generating, setGenerating] = useState(false);
+  const [progress, setProgress] = useState<{ runId: string; competitors?: { id: string; name: string; status: string }[] } | null>(null);
+
+  const refresh = useCallback(async () => {
+    const [cRes, sRes, pRes] = await Promise.all([
+      fetch("/api/competitors"),
+      fetch("/api/settings"),
+      fetch("/api/presentations"),
+    ]);
+    if (cRes.ok) setCompetitors(((await cRes.json()) as { competitors: Competitor[] }).competitors);
+    if (sRes.ok) setSettings(((await sRes.json()) as { settings: Settings }).settings);
+    if (pRes.ok) {
+      const data = (await pRes.json()) as {
+        presentations: { status: string; runId: string; progressJson?: string }[];
+      };
+      const inflight = data.presentations.find(
+        (p) => p.status === "queued" || p.status === "running",
+      );
+      setGenerating(Boolean(inflight));
+      if (inflight) {
+        const prog = inflight.progressJson
+          ? (JSON.parse(inflight.progressJson) as { competitors?: { id: string; name: string; status: string }[] })
+          : null;
+        setProgress({ runId: inflight.runId, competitors: prog?.competitors });
+      } else {
+        setProgress(null);
+      }
+    }
+  }, []);
+
+  useEffect(() => {
+    void refresh();
+    const t = setInterval(refresh, 3000);
+    return () => clearInterval(t);
+  }, [refresh]);
+
+  async function generate() {
+    setBusy(true);
+    await fetch("/api/presentations", {
+      method: "POST",
+      headers: { Origin: window.location.origin },
+    });
+    setBusy(false);
+    await refresh();
+  }
+
+  return (
+    <div className="flex flex-1 items-center justify-center overflow-y-auto p-8">
+      <div className="w-full max-w-lg text-center">
+        <h1 className="text-lg font-semibold">No presentations yet</h1>
+        <p className="mt-2 text-sm text-muted">
+          Generate a competitor briefing from your configured targets. Collection runs in the background.
+        </p>
+        {generating && progress ? (
+          <div className="mt-6 text-left">
+            <GenerationProgress runId={progress.runId} competitors={progress.competitors} />
+          </div>
+        ) : (
+          <Button className="mt-6" onClick={generate} disabled={busy} aria-label="Generate briefing">
+            Generate first briefing
+          </Button>
+        )}
+        {competitors.length > 0 ? (
+          <div className="mt-8 rounded-lg border border-border bg-surface p-4 text-left text-sm">
+            <p className="text-xs font-medium uppercase tracking-wide text-muted">Competitors</p>
+            <ul className="mt-2 space-y-2">
+              {competitors.map((c) => (
+                <li key={c.id}>
+                  <span className="font-medium">{c.name}</span>
+                  <p className="text-xs text-muted truncate">{c.homepageUrl}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
+        {settings?.scheduleEnabled && settings.nextScheduledRunAt ? (
+          <p className="mt-4 text-xs text-muted">
+            Next scheduled run: {settings.nextScheduledRunAt}
+          </p>
+        ) : null}
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,1 @@
+No presentation with status 'failed' in isolated E2E workspace. Fixture seed uses completed/partial only.

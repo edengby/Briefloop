@@ -4,6 +4,7 @@ import { isAuthenticated } from "@/src/lib/auth";
 import { getDb } from "@/src/storage/db";
 import { enqueueRun } from "@/src/worker/queue";
 import { verifyMutationOrigin } from "@/src/lib/csrf";
+import { setRunProgress } from "@/src/storage/run-log";
 
 export async function GET() {
   if (!(await isAuthenticated())) {
@@ -41,10 +42,18 @@ export async function POST(request: Request) {
 
   const runId = randomUUID();
   const db = getDb();
+  const competitorRows = db
+    .prepare(`SELECT id, name FROM competitors WHERE active = 1 ORDER BY id`)
+    .all() as { id: string; name: string }[];
+
   db.prepare(
     `INSERT INTO runs (id, trigger, mode, status, frozen_config_json)
      VALUES (?, 'manual', 'live', 'queued', ?)`,
-  ).run(runId, JSON.stringify({ competitors: ["lovable", "replit", "bolt"] }));
+  ).run(runId, JSON.stringify({ competitors: competitorRows.map((c) => c.id) }));
+
+  setRunProgress(runId, {
+    competitors: competitorRows.map((c) => ({ id: c.id, name: c.name, status: "waiting" })),
+  });
 
   enqueueRun(runId);
 

@@ -2,9 +2,14 @@
 /**
  * End-to-end via Docker web API: login → generate → poll until deck ready → assert 7 slides.
  */
+import fs from "node:fs";
+import path from "node:path";
+import { assertValidPptxBuffer } from "../lib/pptx-validate";
+
 const base =
   process.env.BRIEFLOOP_BASE_URL ??
   `http://127.0.0.1:${process.env.BRIEFLOOP_HOST_PORT ?? "3010"}`;
+
 const password = process.env.BRIEFLOOP_DEMO_PASSWORD ?? "mondaybrief";
 const timeoutMs = Number(process.env.BRIEFLOOP_RUN_TIMEOUT_MS ?? 600_000);
 
@@ -75,6 +80,17 @@ async function main(): Promise<void> {
   for (const id of ["lovable", "replit", "bolt"]) {
     if (!ids.has(id)) throw new Error(`missing competitor slides for ${id}`);
   }
+
+  const dl = await fetch(`${base}/api/presentations/${presentationId}/download`, { headers });
+  if (!dl.ok) throw new Error(`download ${dl.status}`);
+  const pptxBuf = Buffer.from(await dl.arrayBuffer());
+  assertValidPptxBuffer(pptxBuf, 7);
+  const outPath =
+    process.env.BRIEFLOOP_VERIFY_PPTX_OUT ??
+    "docs/design/audit/after/live-seven-slide-download.pptx";
+  fs.mkdirSync(path.dirname(outPath), { recursive: true });
+  fs.writeFileSync(outPath, pptxBuf);
+  console.log("Validated PPTX written to", outPath, `(${pptxBuf.length} bytes)`);
 }
 
 main().catch((e) => {

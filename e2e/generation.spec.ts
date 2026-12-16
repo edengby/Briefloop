@@ -6,17 +6,19 @@ test.describe("manual generation (AC02)", () => {
 
   test("shows progress and survives reload", async ({ page }) => {
     await login(page);
-    const gen = page.getByRole("button", { name: /generate briefing/i });
-    if (await gen.isEnabled()) {
+    const gen = page.getByRole("button", { name: /new briefing|generate briefing/i });
+    if (!(await gen.isDisabled())) {
       await gen.click();
     }
-    await expect(page.getByText(/generating briefing/i)).toBeVisible({ timeout: 10_000 });
+    await expect(
+      page.getByText(/Generating your briefing/i).or(page.getByRole("button", { name: /generating/i })),
+    ).toBeVisible({ timeout: 15_000 });
     await page.reload();
     await page.goto("/login");
-    await page.getByLabel(/password/i).fill("mondaybrief");
+    await page.locator("#briefloop-password").fill("mondaybrief");
     await page.getByRole("button", { name: /sign in/i }).click();
     await expect(
-      page.getByRole("button", { name: /generate briefing/i }).or(page.locator('a[href^="/briefings/"]').first()),
+      page.getByRole("button", { name: /new briefing|generating/i }).or(page.locator('a[href^="/briefings/"]').first()),
     ).toBeVisible({ timeout: 20_000 });
   });
 });

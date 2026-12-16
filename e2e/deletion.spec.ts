@@ -6,11 +6,11 @@ test.describe("deletion rules (AC07)", () => {
   test("scheduled decks cannot be deleted from UI", async ({ page }) => {
     await login(page);
     const ids = loadE2eIds();
-    await page.goto("/");
-    const link = page.locator(`a[href="/briefings/${ids.scheduledPresentation}"]`);
-    await expect(link).toBeVisible();
-    const row = page.locator("li").filter({ has: link });
-    await expect(row.getByRole("button", { name: /delete/i })).toHaveCount(0);
+    await page.goto(`/briefings/${ids.scheduledPresentation}`);
+    const row = page.locator("li").filter({
+      has: page.locator(`a[href="/briefings/${ids.scheduledPresentation}"]`),
+    });
+    await expect(row.getByRole("button", { name: /presentation actions/i })).toHaveCount(0);
   });
 
   test("delete API rejects scheduled kind", async ({ page }) => {

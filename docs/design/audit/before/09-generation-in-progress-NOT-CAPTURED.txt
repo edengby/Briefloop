@@ -1,0 +1,1 @@
+Generation banner not visible within 500ms; worker may have completed too quickly on this host.

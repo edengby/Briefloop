@@ -8,7 +8,7 @@ test.describe("authentication (AC01)", () => {
 
   test("unsuccessful login", async ({ page }) => {
     await page.goto("/login");
-    await page.getByLabel(/password/i).fill("wrong-password");
+    await page.locator("#briefloop-password").fill("wrong-password");
     await page.getByRole("button", { name: /sign in/i }).click();
     await expect(page.getByRole("button", { name: /sign in/i })).toBeVisible();
   });
