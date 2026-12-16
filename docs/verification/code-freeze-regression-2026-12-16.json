@@ -1,0 +1,20 @@
+{
+  "date": "2026-12-16",
+  "baseline_reaudit_commit": "683fde87f7e763698b791d5f1d06e156142243ec",
+  "freeze_scope": ["scheduler-demo-env", "pricing-previously-cost", "docs"],
+  "commands": {
+    "npm_test": { "exit": 0, "tests": 147, "files": 38 },
+    "npm_run_test_coverage": { "exit": 0 },
+    "npm_run_build": { "exit": 0 },
+    "npm_run_proof": { "exit": 0 },
+    "cli_reviewer_v2": { "exit": 0 },
+    "cli_reviewer_v3": { "exit": 0 },
+    "docker_build_ci_verify": { "exit": 0 },
+    "docker_compose_default_no_demo_slots": {
+      "exit": 0,
+      "compose_project": "briefloop-freeze-final",
+      "demo_slot_count_after_45s": 0
+    },
+    "npm_run_test_e2e": { "exit": 0, "passed": 22, "url": "http://127.0.0.1:3050" }
+  }
+}

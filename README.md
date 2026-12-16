@@ -27,6 +27,8 @@ Open **http://127.0.0.1:3010** (override port: `BRIEFLOOP_HOST_PORT=3020 docker 
 
 Shell scripts use LF line endings (`.gitattributes`); the image runs `dos2unix` on entrypoints for Windows clones.
 
+The **scheduler** uses the workspace’s weekly time (default Monday 07:00 Asia/Jerusalem) out of the box. Optional `BRIEFLOOP_SCHEDULE_DEMO_MINUTES=<positive integer>` on the scheduler service fires a one-off demo slot after container boot (unset, empty, or `0` = normal weekly only).
+
 ### Authentication
 
 Default workspace password: **`mondaybrief`** (see `data/workspace-password.hash.example`). For local Node dev, copy the example hash to `data/workspace-password.hash`. Rotate before any public deployment.

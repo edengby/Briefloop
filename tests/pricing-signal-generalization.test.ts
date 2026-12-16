@@ -42,6 +42,32 @@ describe("parsePricingSignalText generalization", () => {
   it("rejects unsupported free-forever sponsored tone", () => {
     expect(parsePricingSignalText("Replit Core now $1 forever.")).toBeNull();
   });
+
+  it("parses previously … cost $X … now $Y (independent audit-n1 phrasing)", () => {
+    const c = parsePricingSignalText(
+      "Previously Teams cost $25 per seat each month; the Teams tier is now $29.99/month per seat.",
+    );
+    expect(c).toMatchObject({
+      planName: "Teams",
+      amount: 29.99,
+      previousAmount: 25,
+      billingBasis: "per_seat",
+    });
+  });
+
+  it("parses formerly priced wording on another plan", () => {
+    const c = parsePricingSignalText(
+      "Formerly the Business tier cost €40 monthly; Business is now €48 per month.",
+    );
+    expect(c).toMatchObject({ planName: "Business", amount: 48, previousAmount: 40 });
+  });
+
+  it("parses previously without adjacent dollar sign", () => {
+    const c = parsePricingSignalText(
+      "Previously Pro was priced at 20 USD/month; Pro plan is now $22/month.",
+    );
+    expect(c).toMatchObject({ planName: "Pro", amount: 22, previousAmount: 20 });
+  });
 });
 
 describe("reviewer audit fixtures via decide()", () => {

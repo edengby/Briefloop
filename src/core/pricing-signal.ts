@@ -70,6 +70,11 @@ function inferPlanName(text: string): string | null {
   const listed = text.match(/\b([A-Za-z][A-Za-z0-9+]*)\s+plan\s+listed\b/i);
   if (listed?.[1]) return listed[1].charAt(0).toUpperCase() + listed[1].slice(1).toLowerCase();
 
+  const namedTier = text.match(/\b([A-Za-z][A-Za-z0-9+]*)\s+tier\b/i);
+  if (namedTier?.[1]) {
+    return namedTier[1].charAt(0).toUpperCase() + namedTier[1].slice(1).toLowerCase();
+  }
+
   const tier = [...text.matchAll(KNOWN_PLANS)][0];
   if (tier?.[1]) return tier[1].charAt(0).toUpperCase() + tier[1].slice(1).toLowerCase();
 
@@ -84,7 +89,7 @@ function extractPreviousAmount(text: string, planName: string): number | null {
   const patterns = [
     /\(was\s+(?:US\$|\$|€|£)?\s*(\d[\d,.]*)(?:\/\s*seat)?[^)]*\)/i,
     /\bwas\s+(?:US\$|\$|€|£)?\s*(\d[\d,.]*)/i,
-    /\b(?:previously|formerly)\s+(?:US\$|\$|€|£)?\s*(\d[\d,.]*)/i,
+    /\b(?:previously|formerly)\b[^.;]{0,140}?(?:cost(?:s|ed)?\s+)?(?:US\$|\$|€|£)?\s*(\d[\d,.]*)/i,
     /\b(?:increased|decreased|raised|lowered)\s+from\s+(?:US\$|\$|€|£)?\s*(\d[\d,.]*)/i,
     /\bfrom\s+(?:US\$|\$|€|£)?\s*(\d[\d,.]*)\s+(?:to|→)/i,
   ];
@@ -123,6 +128,11 @@ function extractCurrentAmount(text: string, planName: string, previous: number |
 
   const now = text.match(/\bnow\s+(?:US\$|\$|€|£)?\s*(\d[\d,.]*)/i);
   if (now?.[1]) return parseAmount(now[1]);
+
+  const tierNow = text.match(
+    /\b(?:tier|plan)\s+is\s+now\s+(?:US\$|\$|€|£)?\s*(\d[\d,.]*)/i,
+  );
+  if (tierNow?.[1]) return parseAmount(tierNow[1]);
 
   const shown = text.match(
     /\b(?:shown\s+at|listed\s+at|priced\s+at|is|at)\s+(?:US\$|\$|€|£)?\s*(\d[\d,.]*)/i,

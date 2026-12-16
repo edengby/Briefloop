@@ -50,7 +50,8 @@ services:
     environment:
       DATABASE_PATH: /data/monday-brief.db
       ARTIFACT_ROOT: /data/artifacts
-      BRIEFLOOP_SCHEDULE_DEMO_MINUTES: ${BRIEFLOOP_SCHEDULE_DEMO_MINUTES:-0}
+      # Unset / empty / 0 = normal weekly schedule (see schedule-demo-env.ts). Set a positive integer only for local demo runs.
+      BRIEFLOOP_SCHEDULE_DEMO_MINUTES: ${BRIEFLOOP_SCHEDULE_DEMO_MINUTES:-}
       BRIEFLOOP_SCHEDULER_BOOT_AT: ${BRIEFLOOP_SCHEDULER_BOOT_AT:-}
     volumes:
       - briefloop-data:/data

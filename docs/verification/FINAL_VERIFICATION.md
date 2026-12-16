@@ -1,7 +1,7 @@
 # Briefloop — Final verification & release gate
 
-**Document date:** 15 December **2026** (local, Asia/Jerusalem).  
-**Verified Git revision:** `6ec5d7b46cacbf6b1a79ad39a88b571dd87a92c5` — independent audit remediation (15 Dec 2026).
+**Document date:** 16 December **2026** (local, Asia/Jerusalem).  
+**Verified Git revision:** _updated on code-freeze commit_ (post re-audit closure on `683fde8` lineage).
 
 **Local acceptance** = commands below on this machine / Linux Docker verify image. **Hosted acceptance** = public URL, hosted scheduler, submission video (explicitly out of scope for this gate).
 
@@ -14,7 +14,7 @@
 | `npm ci` (Linux Docker) | **PASS** | `Dockerfile.ci-verify` stage `RUN npm ci` (Debian bookworm, Node 22). |
 | `npm ci` (Windows host) | **LIMITATION** | `EPERM` on `node_modules` teardown; lockfile present; use Docker verify for reproducibility. |
 | `npm run build` | **PASS** | Next.js production build. |
-| `npm test` | **PASS** | **137** tests, **37** files (vitest). Exit **0**. |
+| `npm test` | **PASS** | **147** tests, **38** files (vitest). Exit **0**. |
 | `npm run test:integration` | **PASS** | `tests/integration/**` (incl. real Chromium egress, partial run status, evidence provenance). |
 | `npm run test:coverage` | **PASS** | **95.32%** lines / **81.74%** branches (thresholds in `vitest.config.ts`). Exit **0**. |
 | `npm run test:e2e` | **PASS** | **21 passed**, **1 skipped** (`@network` live smoke; run `BRIEFLOOP_E2E_NETWORK=1 npm run test:e2e:live`). |
@@ -25,7 +25,8 @@
 | `npm run experiment:extraction` | **PASS** | `docs/verification/extraction-experiment-2025-12-15.json` |
 | `docker compose up` + `verify:docker` | **PASS** | `http://127.0.0.1:3010` — web **healthy** after CRLF remediation (`dos2unix` + `.gitattributes`). |
 | Reviewer CLI | **PASS** | `tests/reviewer-cli.test.ts`, v2/v3 fixtures (`docs/verification/v2-result-remediation.json`, `v3-result-remediation.json`). |
-| Normal weekly schedule enqueue | **PASS** | `scripts/verify-normal-schedule.ts` — **no** `BRIEFLOOP_SCHEDULE_DEMO_MINUTES`; evidence `docs/verification/normal-schedule-verify-2026-12-15.json`. |
+| Normal weekly schedule enqueue | **PASS** | `scripts/verify-normal-schedule.ts` + `tests/schedule-demo-env.test.ts`; default Compose **no** `demo-` slots without positive demo env (16 Dec 2026). |
+| Scheduler demo env `0` / empty / unset | **PASS** | `src/worker/schedule-demo-env.ts`; `docker-compose.yml` default empty; regression `tests/schedule-demo-env.test.ts`. |
 
 **E2E seed:** `e2e/global-setup.ts` → `docker compose exec worker … seed-e2e-presentation.ts` (fixtures tagged `e2e:true`; excluded from **weekly baseline** via `baseline.ts`, not from history list).
 
@@ -57,7 +58,7 @@
 | AC06 | **PASS** (local) | `e2e/evidence-stale.spec.ts`, scenario C, engine paths; **partial** when capture without verified pricing rows |
 | AC07 | **PASS** | `baseline-isolation.test.ts`, `e2e/deletion.spec.ts`, `presentation-delete.test.ts`; demo/replay/e2e excluded from baseline |
 | AC08 | **PASS** (local) | `e2e/settings.spec.ts`, URL safety suite |
-| AC09 | **PARTIAL** | **Missing local verification** for production cron only; **local demo + normal enqueue PASS** |
+| AC09 | **PARTIAL** (local only) | **Hosted production cron not claimed.** Local weekly scheduler + unattended worker path verified (re-audit 16 Dec 2026). |
 | AC10 | **PASS** | decide + reviewer CLI + v2/v3 generalization tests |
 | AC11 | **PASS** | Linux Docker CI + `proof`; Docker quickstart after CRLF fix |
 | AC12 | **PASS** (local E2E) | Viewer/history/export; not a formal human study |
@@ -167,3 +168,25 @@ Generated via **`scripts/run-scenario-artifacts.ts`**. Parity: **`tests/scenario
 | Fresh-clone Docker on Windows | Independent clone + `docker compose up --build` | `tests/shell-scripts-lf.test.ts` + clone experiment | **Fixed** — web **healthy** on `127.0.0.1:3030` | `docs/verification/docker-fresh-clone-remediation.json` |
 | Cloud deploy | Out of scope | — | **Deferred until deployment** | — |
 | Perfect Replit extraction | Partial/unverified labeling | extraction experiment | **Accepted limitation** | `docs/verification/extraction-experiment-2025-12-15.json` |
+| Re-audit scheduler `0` truthy | `schedule-demo-env.ts`; Compose default `${…:-}` | `tests/schedule-demo-env.test.ts` | **Fixed** (16 Dec 2026) | Fresh volume `briefloop-freeze-final`: **0** demo slots after 45s boot |
+| Re-audit audit-n1 phrasing | “Previously … cost $…” + tier-now | `tests/pricing-signal-generalization.test.ts` | **Fixed** | Generic parser rules only |
+
+---
+
+## 12. Code freeze regression (16 Dec 2026)
+
+Focused re-audit on `683fde8` → closure commits. **No hosted deployment claimed.**
+
+| Command | Exit | Notes |
+|---------|------|-------|
+| `npm test` | **0** | 147 tests |
+| `npm run test:coverage` | **0** | Thresholds met |
+| `npm run build` | **0** | |
+| `npm run proof` | **0** | |
+| `npm run run` (reviewer v2) | **0** | |
+| `npm run run` (reviewer v3) | **0** | |
+| `docker build -f Dockerfile.ci-verify .` | **0** | |
+| `docker compose up` (default env, fresh volume) | **0** | No `demo-%` scheduled_executions after boot window |
+| `npm run test:e2e` | **0** | 22 passed (isolated compose `briefloop-freeze-final`, port 3050) |
+
+**Remaining accepted limitations:** Windows host `npm ci` friction; Replit DOM extraction variability; optional `test:e2e:live` for network smoke; public URL / demo video / hosted AC09 **deferred**.

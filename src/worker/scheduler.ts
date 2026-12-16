@@ -4,6 +4,7 @@ import { enqueueRun } from "@/src/worker/queue";
 import { logRunEvent } from "@/src/storage/run-log";
 import { isScheduleDue, zonedParts } from "@/src/core/schedule-calc";
 import type { Settings } from "@/src/core/settings-types";
+import { isDemoSchedulingActive, readScheduleDemoMode } from "@/src/worker/schedule-demo-env";
 
 type DbSettings = {
   timezone: string;
@@ -30,11 +31,11 @@ export function slotKeyFor(date: Date, settings: Settings): string {
 }
 
 export function isDueNow(now: Date, settings: Settings): boolean {
-  if (process.env.BRIEFLOOP_SCHEDULE_DEMO_MINUTES) {
+  const demoMode = readScheduleDemoMode();
+  if (isDemoSchedulingActive(demoMode)) {
     const boot = process.env.BRIEFLOOP_SCHEDULER_BOOT_AT;
     if (!boot) return false;
-    const min = Number(process.env.BRIEFLOOP_SCHEDULE_DEMO_MINUTES);
-    const target = new Date(boot).getTime() + min * 60_000;
+    const target = new Date(boot).getTime() + demoMode.minutes * 60_000;
     return now.getTime() >= target && now.getTime() < target + 60_000;
   }
   return isScheduleDue(now, settings);
@@ -51,7 +52,8 @@ export function maybeEnqueueScheduledRun(now = new Date()): string | null {
 
   if (!isDueNow(now, settings)) return null;
 
-  const slotKey = process.env.BRIEFLOOP_SCHEDULE_DEMO_MINUTES
+  const demoMode = readScheduleDemoMode();
+  const slotKey = isDemoSchedulingActive(demoMode)
     ? `demo-${slotKeyFor(now, settings)}`
     : slotKeyFor(now, settings);
   const existing = db
