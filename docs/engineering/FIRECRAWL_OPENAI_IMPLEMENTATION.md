@@ -1,8 +1,8 @@
 # Firecrawl Local + OpenAI pricing pipeline — implementation report
 
 **Branch:** `feature/firecrawl-openai-pipeline`  
-**Commit:** `6462197`  
-**Status:** Implementation committed; full live E2E pending Firecrawl image build + owner `OPENAI_API_KEY`  
+**Commits:** `6462197` (pipeline), `75c70b3` (Firecrawl Docker pin/build)  
+**Status:** Code + Docker image verified (`GET /health` → `firecrawl-local` **0.1.1**). Full live seven-slide + OpenAI extraction pending owner `OPENAI_API_KEY`.  
 **Public deploy:** **NO-GO** (licensing review + evidence review per assignment)
 
 ## Architectural changes
@@ -51,7 +51,7 @@ Golden fixtures: `fixtures/regression/*` (Lovable Teams, Replit Free/Core, Bolt 
 
 ## Known limitations
 
-- Firecrawl Docker image builds `firecrawl-local` from crates.io (long first build; pin recorded in image tag).
+- Firecrawl Docker image installs `firecrawl-local` **0.1.1** via `cargo +nightly` (~5 min first build). `cargo install` on stable fails on transitive `edition2024` deps.
 - DOM-fraction crop is a fallback when Playwright element screenshot is unavailable; limitation text recorded in run when region unknown.
 - Stale capture fallback should be re-validated for blocked content (follow-up).
 - Token cost estimation not wired to billing API yet (usage logged in `run_events`).
