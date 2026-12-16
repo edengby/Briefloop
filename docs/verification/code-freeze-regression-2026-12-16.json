@@ -1,6 +1,7 @@
 {
   "date": "2026-12-16",
   "baseline_reaudit_commit": "683fde87f7e763698b791d5f1d06e156142243ec",
+  "code_freeze_commit": "3a68c03376df9fe8faee3beb2a71d49bcfcae12a",
   "freeze_scope": ["scheduler-demo-env", "pricing-previously-cost", "docs"],
   "commands": {
     "npm_test": { "exit": 0, "tests": 147, "files": 38 },

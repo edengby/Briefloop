@@ -1,7 +1,7 @@
 # Briefloop — Final verification & release gate
 
 **Document date:** 16 December **2026** (local, Asia/Jerusalem).  
-**Verified Git revision:** _updated on code-freeze commit_ (post re-audit closure on `683fde8` lineage).
+**Verified Git revision:** `3a68c03376df9fe8faee3beb2a71d49bcfcae12a` — code freeze after focused re-audit (`683fde8`).
 
 **Local acceptance** = commands below on this machine / Linux Docker verify image. **Hosted acceptance** = public URL, hosted scheduler, submission video (explicitly out of scope for this gate).
 
