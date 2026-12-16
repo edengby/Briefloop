@@ -115,4 +115,13 @@ test.describe("acceptance matrix — UI interactions", () => {
     });
     await expect(row.getByRole("button", { name: /presentation actions/i })).toHaveCount(0);
   });
+
+  test("[ERROR-09] failed run does not remove other briefings", async ({ page }) => {
+    const ids = loadE2eIds();
+    await login(page);
+    await expect(page.getByText(/briefing failed/i).first()).toBeVisible({ timeout: 15_000 });
+    await page.goto(`/briefings/${ids.manualPresentation}`);
+    await expect(page.getByText(/loading presentation/i)).toBeHidden({ timeout: 15_000 });
+    await expect(page.getByText(/Slide 1 \/ 7/i)).toBeVisible();
+  });
 });

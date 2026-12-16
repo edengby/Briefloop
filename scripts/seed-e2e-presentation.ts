@@ -172,6 +172,10 @@ function upsertRun(
   const db = getDb();
   const frozen = JSON.stringify({ e2e: true, competitors: ["lovable", "replit", "bolt"] });
   db.prepare(`DELETE FROM presentations WHERE run_id = ?`).run(id);
+  db.prepare(`DELETE FROM captures WHERE run_id = ?`).run(id);
+  db.prepare(`DELETE FROM job_queue WHERE run_id = ?`).run(id);
+  db.prepare(`DELETE FROM run_events WHERE run_id = ?`).run(id);
+  db.prepare(`DELETE FROM scheduled_executions WHERE run_id = ?`).run(id);
   db.prepare(`DELETE FROM runs WHERE id = ?`).run(id);
   db.prepare(
     `INSERT INTO runs (id, trigger, mode, status, frozen_config_json, scheduled_slot_key, queued_at, completed_at)
@@ -241,7 +245,13 @@ export async function seedE2ePresentations(): Promise<typeof IDS> {
   );
 
   const db = getDb();
-  db.prepare(`DELETE FROM runs WHERE id = ?`).run(IDS.failedRun);
+  const failedId = IDS.failedRun;
+  db.prepare(`DELETE FROM presentations WHERE run_id = ?`).run(failedId);
+  db.prepare(`DELETE FROM captures WHERE run_id = ?`).run(failedId);
+  db.prepare(`DELETE FROM job_queue WHERE run_id = ?`).run(failedId);
+  db.prepare(`DELETE FROM run_events WHERE run_id = ?`).run(failedId);
+  db.prepare(`DELETE FROM scheduled_executions WHERE run_id = ?`).run(failedId);
+  db.prepare(`DELETE FROM runs WHERE id = ?`).run(failedId);
   db.prepare(
     `INSERT INTO runs (id, trigger, mode, status, frozen_config_json, queued_at, completed_at)
      VALUES (?, 'manual', 'live', 'failed', ?, datetime('now', '-2 hours'), datetime('now', '-2 hours'))`,

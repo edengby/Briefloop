@@ -1,0 +1,37 @@
+Release candidate clean checkout verification
+==========================================
+
+Worktree: e:\Code\briefloop-rc
+Base commit (initial RC): bbdef72b6b501ccc40a54776f75c25fcb38b1398
+Final RC commit: see `git rev-parse HEAD` after closure commit on main.
+
+Recorded: 2026-12-16T21:03:00+02:00 (Asia/Jerusalem)
+
+Commands (clean worktree @ bbdef72 unless noted)
+-------------------------------------------------
+npm ci                          exit 0
+npm test                        155 passed
+npm run build                   exit 0
+npm run test:integration        19 passed
+npm run test:coverage             exit 0 (~95% stmts)
+
+Post-closure on main worktree (bbdef72 + closure commit, Docker rebuilt)
+------------------------------------------------------------------------
+COMPOSE_PROJECT_NAME=briefloop-qa-final-audit
+BRIEFLOOP_COMPOSE_FILES=-f docker-compose.yml -f docker-compose.e2e.yml
+BRIEFLOOP_E2E_URL=http://127.0.0.1:3072
+npm run test:e2e                42 passed (see logs/clean-checkout/playwright-e2e-rc.log)
+npm run proof                   exit 0
+BRIEFLOOP_BASE_URL=http://127.0.0.1:3072 npm run verify:docker  exit 0 (presentations=12)
+
+Docker images (briefloop-qa-final-audit, after --build)
+-------------------------------------------------------
+web:       sha256:59b0b0c115825c3e0f2f0ae7df899e8c4cf87ca9591d5f635cc692784705a3f6
+worker:    sha256:c4166666c7a7446578d6eb4b69bf0b96eb79a9427a13b3e9006db30cd9738682
+scheduler: sha256:4f6e301b2a92288b4518141e88ecf4f16e53639a8df9f6881e7f375fc727f8ff
+
+Deferred / limitation
+---------------------
+npm run verify:local full chain not re-run end-to-end on Windows host (npm ci EPERM noted in FINAL_VERIFICATION.md).
+Screenshot 02 (empty workspace): E2E stack always seeded; use isolated empty Compose volume for empty-state capture.
+Hosted AC09 / deploy: not executed (release stop condition).

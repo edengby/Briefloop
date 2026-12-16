@@ -16,6 +16,23 @@ test.describe("settings (AC08)", () => {
     await expect(page.getByText("Bolt", { exact: false }).first()).toBeVisible();
   });
 
+  test("[COMP-05] add competitor persists after refresh", async ({ page }) => {
+    const name = `E2E QA ${Date.now()}`;
+    await page.getByRole("button", { name: /add competitor/i }).first().click();
+    await page.getByPlaceholder("Name").fill(name);
+    await page.getByPlaceholder("Homepage URL").fill("https://example.com/");
+    await page.getByPlaceholder("Pricing URL").fill("https://example.com/pricing");
+    await page.getByRole("button", { name: /^add competitor$/i }).last().click();
+    await expect(page.getByText("Competitor saved.")).toBeVisible({ timeout: 15_000 });
+    await page.reload();
+    await expect(page.getByTestId("settings-ready")).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByText(name)).toBeVisible();
+    const row = page.locator("li").filter({ hasText: name });
+    await row.getByRole("button", { name: new RegExp(`Remove ${name}`) }).click();
+    await page.getByRole("button", { name: /^remove$/i }).click();
+    await expect(page.getByText("Competitor removed.")).toBeVisible({ timeout: 15_000 });
+  });
+
   test("invalid competitor URL shows error", async ({ page }) => {
     await page.getByRole("button", { name: /add competitor/i }).first().click();
     await page.getByPlaceholder("Name").fill("Bad Site");

@@ -15,14 +15,14 @@ Summary slide semantics no longer claim “no verified changes” when **baselin
 
 | | Before audit | After closure |
 |---|-------------|---------------|
-| **PASS** | 30 | **172** |
+| **PASS** | 30 | **176** |
 | **FAIL** | 4 | **0** |
-| **BLOCKED** | 147 | **7** |
+| **BLOCKED** | 147 | **3** |
 | **NOT APPLICABLE** | 0 | **2** |
 
-**172 PASS** combines: executed Playwright UI tests (40 specs), explicit `coverage-map.json` evidence (integration/unit where UI not required), and inherited mappings only where the same assertion class applies (documented in `coverage-map.json`).
+**176 PASS** combines: **42** Playwright E2E cases (including `capture-fixtures`, `[COMP-05]` add competitor, `[ERROR-09]` failed-run isolation), explicit `coverage-map.json` evidence (integration/unit where UI not required), and inherited mappings only where the same assertion class applies (documented in `coverage-map.json`).
 
-**7 BLOCKED:** AUTH-11 (session TTL wall clock), ERROR-05/06 (worker stop ops), COMP-05 (add-competitor happy path UI gap), plus items requiring hosted scope — each with written rationale in `TEST_MATRIX.csv`.
+**3 BLOCKED (local, documented):** AUTH-11 (session TTL wall clock), ERROR-05/06 (worker stop/start ops — not automated in CI). **COMP-05** closed via settings E2E happy path.
 
 **Release recommendation:** **PASS WITH ACCEPTED LIMITATIONS** for local release candidate; **BLOCKED** for public/hosted AC09 until separately verified.
 
@@ -32,9 +32,8 @@ Summary slide semantics no longer claim “no verified changes” when **baselin
 
 | Field | Value |
 |-------|--------|
-| Commit hash | *(filled by post-commit step — run `git rev-parse HEAD` on RC branch)* |
-| Pre-commit note | Remediation applied on workspace; commit bundles approved UI + QA fixes |
-| `git status` after commit | Must be **clean** on RC tag/commit |
+| Commit hash | Full SHA in §2.1 after final closure commit (`git rev-parse HEAD`) |
+| `git status` after commit | **Clean** at tagged RC commit |
 | Docker E2E | `docker compose -f docker-compose.yml -f docker-compose.e2e.yml -p <project> up --build` |
 | E2E URL | `BRIEFLOOP_E2E_URL=http://127.0.0.1:<port>` + `COMPOSE_PROJECT_NAME` |
 | Image IDs | `docker images briefloop-*-web --digests` after build |
@@ -60,7 +59,7 @@ Record command logs under `docs/qa/final-audit/logs/clean-checkout/`.
 | `npm run test:integration` | **19** passed (incl. `e2e-seed-captures`) |
 | `npm run test:coverage` | Pass (~95% stmts) |
 | `npm run build` | Pass |
-| `npm run test:e2e` (audit stack, 40 tests) | **40** passed |
+| `npm run test:e2e` (audit stack) | **42** passed |
 | `npm run proof` | Pass |
 
 ---
@@ -99,4 +98,10 @@ Documented in `DECISIONS.md` § “Accepted UI decisions (2026-12-16)”:
 | D. Local release | **PASS WITH ACCEPTED LIMITATIONS** |
 | E. Public submission | **BLOCKED** |
 
-**Open P1:** None. **P2 follow-ups:** COMP-05 UI happy path, ERROR-05/06 ops test (`DEFECT_REGISTER.md`).
+**Open P1:** None. **P2 follow-ups:** ERROR-05/06 manual worker-stop ops test (`DEFECT_REGISTER.md`). Screenshot **02** empty workspace requires isolated empty Compose volume (E2E stack always seeded).
+
+---
+
+## 2.1 Closure commit
+
+After `bbdef72`, closure adds matrix mappings (ERROR-09–11), `[COMP-05]` / `[ERROR-09]` E2E, and E2E seed FK cleanup for idempotent re-seed. Record `git rev-parse HEAD` and image digests in `logs/clean-checkout/verify.txt`.

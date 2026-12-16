@@ -1,23 +1,27 @@
-Briefloop final UI acceptance audit — environment record
-Generated: 2026-12-16T20:31:00+02:00
+Briefloop final UI acceptance — environment record (closure)
+Generated: 2026-12-16T21:05:00+02:00
 
-git_commit=3f7eae0091813f5440534f4523c662f6bcd1d3d5
-working_tree_dirty=true
 docker_project=briefloop-qa-final-audit
+BRIEFLOOP_COMPOSE_FILES=-f docker-compose.yml -f docker-compose.e2e.yml
 web_port=127.0.0.1:3072
-node_version=22 (container bookworm-slim)
-compose_services=web,worker,scheduler (all running; web healthy)
+BRIEFLOOP_E2E_URL=http://127.0.0.1:3072
 
-Regression exit codes:
-npm_test=0 (154 tests)
-npm_test_integration=0 (18 tests)
+Regression (closure worktree):
+npm_test=0 (155 tests)
+npm_test_integration=0 (19 tests)
 npm_test_coverage=0
 npm_build=0
 npm_proof=0
-playwright_e2e=0 (25 tests, COMPOSE_PROJECT_NAME=briefloop-qa-final-audit, BRIEFLOOP_E2E_URL=http://127.0.0.1:3072)
+playwright_e2e=0 (42 tests)
+verify_docker=0 (presentations=12)
+
+Docker image digests (post-build):
+web=sha256:59b0b0c115825c3e0f2f0ae7df899e8c4cf87ca9591d5f635cc692784705a3f6
+worker=sha256:c4166666c7a7446578d6eb4b69bf0b96eb79a9427a13b3e9006db30cd9738682
+scheduler=sha256:4f6e301b2a92288b4518141e88ecf4f16e53639a8df9f6881e7f375fc727f8ff
 
 Artifacts:
-fixtures/audit-fixture-download.pptx — 104606 bytes, 7 slides validated
-artifacts/live-seven-slide-audit.pptx — 1585336 bytes, 7 slides validated (network manual run 5bca57ee-…)
+docs/qa/final-audit/artifacts/live-seven-slide-final.pptx — 7 slides (lib/pptx-validate)
+docs/qa/final-audit/screenshots/final/01–17 (02 empty omitted — seeded stack)
 
-Credentials: not recorded (shared workspace password via env/hash)
+Credentials: not recorded (BRIEFLOOP_DEMO_PASSWORD / session cookie only)

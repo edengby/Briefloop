@@ -24,5 +24,5 @@
 
 | ID | Sev | Note |
 |----|-----|------|
-| QA-FUP-001 | P2 | `COMP-05` full happy-path “add competitor” UI test still mapped BLOCKED in coverage-map |
+| QA-FUP-001 | — | **CLOSED** — `e2e/settings.spec.ts [COMP-05]` |
 | QA-FUP-002 | P2 | `ERROR-05`/`ERROR-06` worker stop UI recovery — ops test not in automated e2e |
