@@ -1,7 +1,8 @@
 # Firecrawl Local + OpenAI pricing pipeline — implementation report
 
 **Branch:** `feature/firecrawl-openai-pipeline`  
-**Status:** Implementation complete pending full live E2E with Firecrawl image build + owner `OPENAI_API_KEY`  
+**Commit:** `6462197`  
+**Status:** Implementation committed; full live E2E pending Firecrawl image build + owner `OPENAI_API_KEY`  
 **Public deploy:** **NO-GO** (licensing review + evidence review per assignment)
 
 ## Architectural changes
@@ -25,7 +26,7 @@ See [.env.example](../../.env.example). Required for live AI extraction:
 - `BRIEFLOOP_COLLECTION_PROVIDER=firecrawl`
 - `FIRECRAWL_API_URL=http://firecrawl:3002`
 
-Compose builds `briefloop-firecrawl-local:2.11.162` from `docker/firecrawl-local/Dockerfile` with `FIRECRAWL_CLOUD=off` and Chromium.
+Compose builds `briefloop-firecrawl-local:0.1.1` from `docker/firecrawl-local/Dockerfile` (`firecrawl-local` crate **0.1.1**, v2 scrape API) with `FIRECRAWL_CLOUD=off` and Chromium.
 
 Offline/tests: `PRICING_EXTRACTION_PROVIDER=dom` (set in `vitest.config.ts`).
 
@@ -33,7 +34,8 @@ Offline/tests: `PRICING_EXTRACTION_PROVIDER=dom` (set in `vitest.config.ts`).
 
 | Suite | Purpose |
 |-------|---------|
-| `npm test` | 162+ unit tests incl. `pricing-extraction-golden.test.ts`, `p0-pptx-data-integrity.test.ts` |
+| `npm test` | 166 tests (44 files) incl. `pricing-extraction-golden.test.ts`, `p0-pptx-data-integrity.test.ts` |
+| `npm run build` | Next.js production build (excludes `docs/experiments` vendor from `tsc`) |
 | `npm run test:integration` | Worker + extraction mocks |
 | `npm run test:e2e` | UI workflows unchanged |
 

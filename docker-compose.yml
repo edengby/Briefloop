@@ -3,7 +3,7 @@ services:
     build:
       context: .
       dockerfile: docker/firecrawl-local/Dockerfile
-    image: briefloop-firecrawl-local:2.11.162
+    image: briefloop-firecrawl-local:0.1.1
     environment:
       FIRECRAWL_CLOUD: "off"
     expose:

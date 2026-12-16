@@ -1,9 +1,11 @@
-# Firecrawl Local — pinned API compatibility with experiment tag v2.11.162
-# Build: docker build -t briefloop-firecrawl-local:2.11.162 -f docker/firecrawl-local/Dockerfile .
+# Firecrawl Local crate 0.1.1 (v2 scrape API; evaluated in firecrawl-eval experiment).
+# Build: docker build -t briefloop-firecrawl-local:0.1.1 -f docker/firecrawl-local/Dockerfile .
 
 FROM rust:1.84-bookworm AS builder
 ENV CARGO_REGISTRIES_CRATES_IO_PROTOCOL=sparse
-RUN cargo install firecrawl-local --locked
+# Transitive deps may require edition2024; nightly cargo satisfies the install.
+RUN rustup toolchain install nightly \
+  && cargo +nightly install firecrawl-local --version 0.1.1 --locked
 
 FROM debian:bookworm-slim
 RUN apt-get update \
