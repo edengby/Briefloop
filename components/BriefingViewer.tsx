@@ -19,6 +19,8 @@ import {
   captureDiagnosticNote,
   captureUnavailableLabel,
 } from "@/lib/presentation-display";
+import { parseBriefingEvidenceHash } from "@/lib/briefing-evidence-link";
+import { getComparisonRowsForSlide } from "@/src/core/pricing-comparison";
 
 type Meta = {
   id: string;
@@ -72,6 +74,33 @@ export function BriefingViewer({ presentationId }: { presentationId: string }) {
   useEffect(() => {
     setIndex(0);
   }, [presentationId]);
+
+  useEffect(() => {
+    if (!model) return;
+    const parsed = parseBriefingEvidenceHash(window.location.hash);
+    if (!parsed) return;
+    for (let i = 0; i < model.slides.length; i += 1) {
+      const s = model.slides[i]!;
+      if (s.type !== "competitor" || s.captureKind !== "pricing") continue;
+      const rows = getComparisonRowsForSlide(s);
+      const row = rows.find((r) => {
+        if (r.planKey !== parsed.planKey) return false;
+        return parsed.focus === "previous"
+          ? r.previousCaptureId === parsed.captureId
+          : r.currentCaptureId === parsed.captureId;
+      });
+      if (row) {
+        setIndex(i);
+        setEvidence({
+          mode: "pricing-row",
+          slide: s,
+          row,
+          focus: parsed.focus,
+        });
+        break;
+      }
+    }
+  }, [model]);
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {

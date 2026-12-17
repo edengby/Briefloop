@@ -84,6 +84,7 @@ Local **Docker Compose** still uses split services for development; production p
 | `PRICING_EXTRACTION_PROVIDER` | `openai` |
 | `OPENAI_API_KEY` | secret |
 | `OPENAI_MODEL` | e.g. `gpt-6-luna` |
+| `BRIEFLOOP_PUBLIC_APP_URL` | Public HTTPS origin (no trailing slash) so PPTX “View” links open anchored Firecrawl citations in the briefing viewer |
 
 `PORT` and `HOSTNAME` are set by Railway / image; Next.js binds `0.0.0.0` and reads `PORT`.
 
@@ -202,6 +203,7 @@ Redeploys replace the container image only; data remains on the volume when moun
 | Health 503, processes stale | supervisord logs; worker/scheduler crashed |
 | Runs queued forever | worker program in supervisord |
 | DB empty after deploy | volume not mounted on **briefloop** service |
+| Briefing history lost on redeploy | Railway vars used `./data/...` (ephemeral under `/app`) instead of **`/data/...`** on a mounted volume |
 | Firecrawl errors | private `FIRECRAWL_API_URL`, token match |
 
 ---

@@ -15,6 +15,7 @@ import {
   listBriefingCapturePlansBefore,
   listVerifiedSnapshotsBefore,
 } from "@/src/storage/pricing-history";
+import { citationForCapture } from "@/src/core/pricing-comparison-citation";
 
 function normalizeInterval(v: string | undefined): string {
   const s = String(v ?? "unknown").toLowerCase();
@@ -74,6 +75,10 @@ export function buildPricingComparisonRows(
   for (const plan of slide.plans) {
     const norm = normalizePlanRow(plan);
     if (norm.price.kind === "contact" && norm.verified) {
+      const currentCit = citationForCapture(db, slide.captureId, slide.capturedAt, {
+        evidenceSnippet: plan.evidenceSnippet,
+        planName: plan.planName,
+      });
       rows.push({
         planKey: plan.planKey,
         planName: plan.planName,
@@ -85,6 +90,10 @@ export function buildPricingComparisonRows(
         currentObservedAt: slide.capturedAt,
         currentSourceUrl: slide.sourceUrl,
         evidenceSnippet: plan.evidenceSnippet,
+        currentCaptureCitation: currentCit?.excerpt ?? undefined,
+        currentCollectionEngine: currentCit?.collectionEngine,
+        currentFirecrawlFinalUrl: currentCit?.firecrawlFinalUrl ?? undefined,
+        currentCitationLabel: currentCit?.label,
       });
       continue;
     }
@@ -138,6 +147,18 @@ export function buildPricingComparisonRows(
     const currentFmt = formatPlanPriceDisplay(plan);
     const prevFmt = prev ? formatPlanPriceDisplay(prev.plan) : null;
 
+    const currentCit = citationForCapture(db, slide.captureId, slide.capturedAt, {
+      evidenceSnippet: plan.evidenceSnippet,
+      planName: plan.planName,
+    });
+    const previousCit =
+      prevCaptureId && prevObservedAt
+        ? citationForCapture(db, prevCaptureId, prevObservedAt, {
+            evidenceSnippet: prevSnippet,
+            planName: plan.planName,
+          })
+        : null;
+
     rows.push({
       planKey: plan.planKey,
       planName: plan.planName,
@@ -156,6 +177,14 @@ export function buildPricingComparisonRows(
       previousSourceUrl: prevSource,
       evidenceSnippet: plan.evidenceSnippet,
       previousEvidenceSnippet: prevSnippet,
+      currentCaptureCitation: currentCit?.excerpt ?? undefined,
+      previousCaptureCitation: previousCit?.excerpt ?? undefined,
+      currentCollectionEngine: currentCit?.collectionEngine,
+      previousCollectionEngine: previousCit?.collectionEngine,
+      currentFirecrawlFinalUrl: currentCit?.firecrawlFinalUrl ?? undefined,
+      previousFirecrawlFinalUrl: previousCit?.firecrawlFinalUrl ?? undefined,
+      currentCitationLabel: currentCit?.label,
+      previousCitationLabel: previousCit?.label,
       billingUncertainty: uncertainty,
     });
   }

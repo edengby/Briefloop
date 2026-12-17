@@ -253,7 +253,11 @@ export async function writePptx(model: SlideModel, outPath: string): Promise<voi
         const tableRows = [
           tableRow(["Plan", "Current price", "Previous price", "Change", "Evidence"]),
           ...visible.map((r) => {
-            const evidenceUrl = comparisonRowCurrentEvidenceUrl(r, slide.requestedUrl);
+            const evidenceUrl = comparisonRowCurrentEvidenceUrl(
+              r,
+              slide.requestedUrl,
+              model.presentationId,
+            );
             return tableRow([
               r.planName,
               normalizePriceDisplayString(r.currentPriceText),

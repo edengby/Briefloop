@@ -84,7 +84,7 @@ export async function collectPageViaPlaywright(
       document.body.innerText.replace(/\s+/g, " ").trim(),
     );
     const domHtml = await page.content();
-    const htmlPayload = `<!-- briefloop-rendered-text\n${renderedText.slice(0, 120_000)}\n-->\n${domHtml}`;
+    const htmlPayload = `<!-- briefloop-rendered-text\n${renderedText.slice(0, 120_000)}\n-->\n<!-- briefloop-collection-engine playwright -->\n${domHtml}`;
     fs.writeFileSync(htmlPath, htmlPayload, "utf8");
 
     const contentClass = classifyCapturedPageContent(renderedText, domHtml, finalUrl);

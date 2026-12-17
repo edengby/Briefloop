@@ -8,8 +8,11 @@ import type { SlideModel } from "@/src/presentation/slide-model";
 
 describe("PPTX pricing table hyperlinks", () => {
   it("embeds external hyperlinks on pricing evidence View cells", async () => {
+    const prev = process.env.BRIEFLOOP_PUBLIC_APP_URL;
+    process.env.BRIEFLOOP_PUBLIC_APP_URL = "https://briefloop.example";
     const model: SlideModel = {
       runId: "hyperlink-test",
+      presentationId: "pres-hyperlink-test",
       title: "Hyperlink test",
       createdAt: "2026-12-17T12:00:00.000Z",
       evidenceMode: "controlled",
@@ -65,9 +68,20 @@ describe("PPTX pricing table hyperlinks", () => {
     };
 
     const out = path.join(os.tmpdir(), `briefloop-hyperlink-${Date.now()}.pptx`);
-    await writePptx(model, out);
-  const buf = fs.readFileSync(out);
-    expect(pptxHasHyperlinkTo(buf, "https://bolt.new/pricing")).toBe(true);
-    fs.unlinkSync(out);
+    try {
+      await writePptx(model, out);
+      const buf = fs.readFileSync(out);
+      expect(pptxHasHyperlinkTo(buf, "https://briefloop.example/briefings/pres-hyperlink-test")).toBe(
+        true,
+      );
+    } finally {
+      if (prev === undefined) delete process.env.BRIEFLOOP_PUBLIC_APP_URL;
+      else process.env.BRIEFLOOP_PUBLIC_APP_URL = prev;
+      try {
+        fs.unlinkSync(out);
+      } catch {
+        /* ignore */
+      }
+    }
   });
 });

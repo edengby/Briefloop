@@ -96,5 +96,5 @@ export function briefloopHtmlFromFirecrawl(
       .slice(0, 120_000) ??
     "";
   const dom = rawHtml ?? `<html><body><pre>${markdown ?? ""}</pre></body></html>`;
-  return `<!-- briefloop-rendered-text\n${rendered}\n-->\n<!-- firecrawl-final-url ${finalUrl} -->\n${dom}`;
+  return `<!-- briefloop-rendered-text\n${rendered}\n-->\n<!-- firecrawl-final-url ${finalUrl} -->\n<!-- briefloop-collection-engine firecrawl -->\n${dom}`;
 }

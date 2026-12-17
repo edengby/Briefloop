@@ -8,6 +8,8 @@ import {
   captureFreshnessLabelForContent,
   isVerifiedCompetitorContent,
 } from "@/src/core/capture-content";
+import { parseCaptureCitationSource } from "@/src/core/capture-citation";
+import { publicBriefingEvidenceUrl } from "@/lib/briefing-evidence-link";
 import { presentationSourceUrl } from "@/lib/source-url";
 import { type SiteHook } from "@/src/collectors/extract/dom-pricing";
 import { writePptx } from "@/src/presentation/export-pptx";
@@ -199,6 +201,8 @@ export async function processRun(runId: string): Promise<void> {
       pricing.htmlPath &&
       isVerifiedCompetitorContent(pricing.contentClass)
     ) {
+      const pricingHtml = fs.readFileSync(pricing.htmlPath, "utf8");
+      const citationSource = parseCaptureCitationSource(pricingHtml);
       const extraction = await extractVerifiedPricing({
         runId,
         competitorId: competitor.id,
@@ -207,7 +211,8 @@ export async function processRun(runId: string): Promise<void> {
         capturedAt: pricing.collectedAt,
         htmlPath: pricing.htmlPath,
         siteHook: SITE_HOOK_GENERIC,
-        renderedText: pricing.renderedTextSample ?? "",
+        renderedText: citationSource.renderedText || (pricing.renderedTextSample ?? ""),
+        markdown: citationSource.renderedText || undefined,
       });
       if (extraction.coverageLimitations.length > 0) {
         for (const lim of extraction.coverageLimitations) {
@@ -402,8 +407,12 @@ export async function processRun(runId: string): Promise<void> {
       marketActivityThisWeek.length > 0 ? marketActivityThisWeek : undefined,
   };
 
+  const presentationId = randomUUID();
+  attachComparisonEvidenceHrefs(slideCompetitors, presentationId);
+
   const model: SlideModel = {
     runId,
+    presentationId,
     title: summarySlide.title,
     createdAt: generatedAt,
     evidenceMode: run.mode === "replay" ? "recorded" : "live",
@@ -416,8 +425,6 @@ export async function processRun(runId: string): Promise<void> {
   fs.mkdirSync(path.dirname(modelPath), { recursive: true });
   fs.writeFileSync(modelPath, JSON.stringify(model, null, 2), "utf8");
   await writePptx(model, pptxPath);
-
-  const presentationId = randomUUID();
   const kind = run.trigger === "scheduled" ? "scheduled" : "manual";
   db.prepare(
     `INSERT INTO presentations (id, run_id, title, kind, slide_model_path, pptx_path)
@@ -446,6 +453,32 @@ export async function processRun(runId: string): Promise<void> {
 /** @deprecated use processRun */
 export const processManualRun = processRun;
 
+function attachComparisonEvidenceHrefs(
+  slides: SlideDefinition[],
+  presentationId: string,
+): void {
+  for (const slide of slides) {
+    if (slide.type !== "competitor" || !slide.comparisonRows?.length) continue;
+    slide.comparisonRows = slide.comparisonRows.map((row) => ({
+      ...row,
+      currentEvidenceHref: publicBriefingEvidenceUrl(
+        presentationId,
+        row.currentCaptureId,
+        row.planKey,
+        "current",
+      ),
+      previousEvidenceHref:
+        row.previousCaptureId &&
+        publicBriefingEvidenceUrl(
+          presentationId,
+          row.previousCaptureId,
+          row.planKey,
+          "previous",
+        ),
+    }));
+  }
+}
+
 function buildCaptureSlide(
   competitor: CompetitorRow,
   kind: "home" | "pricing",
@@ -467,6 +500,7 @@ function buildCaptureSlide(
     sourceUrl: cap.finalUrl,
     requestedUrl: cap.requestedUrl,
     presentationSourceUrl: canonical,
+    collectionEngine: cap.collectionEngine,
     status: cap.status === "ok" && contentOk ? "ok" : "failed",
     freshnessLabel:
       cap.status === "ok"

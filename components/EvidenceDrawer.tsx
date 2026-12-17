@@ -127,19 +127,58 @@ export function EvidenceDrawer({
                   )}
                 </p>
               </div>
+              <section className="rounded-md border border-border bg-sidebar p-3 space-y-2">
+                <p className="text-xs font-semibold text-foreground">
+                  {payload.focus === "previous"
+                    ? payload.row.previousCitationLabel ?? "Captured citation"
+                    : payload.row.currentCitationLabel ?? "Captured citation"}
+                </p>
+                <p className="text-[11px] text-muted">
+                  Cross-check between extracted price and the anchored Firecrawl/capture text.
+                </p>
+                {(payload.focus === "previous"
+                  ? payload.row.previousCaptureCitation
+                  : payload.row.currentCaptureCitation) ? (
+                  <blockquote className="border-l-2 border-link pl-2 text-xs whitespace-pre-wrap text-foreground">
+                    {payload.focus === "previous"
+                      ? payload.row.previousCaptureCitation
+                      : payload.row.currentCaptureCitation}
+                  </blockquote>
+                ) : (
+                  <p className="text-xs text-muted">No anchored capture excerpt for this row.</p>
+                )}
+                {(payload.focus === "previous"
+                  ? payload.row.previousEvidenceSnippet
+                  : payload.row.evidenceSnippet) ? (
+                  <div>
+                    <p className="text-[11px] font-medium text-muted">Model evidence quote</p>
+                    <p className="mt-1 text-xs whitespace-pre-wrap">
+                      {payload.focus === "previous"
+                        ? payload.row.previousEvidenceSnippet
+                        : payload.row.evidenceSnippet}
+                    </p>
+                  </div>
+                ) : null}
+              </section>
               <div>
-                <p className="text-xs text-muted">Source</p>
+                <p className="text-xs text-muted">Firecrawl resolved URL</p>
                 <a
                   href={
-                    payload.focus === "previous" && payload.row.previousSourceUrl
+                    (payload.focus === "previous"
+                      ? payload.row.previousFirecrawlFinalUrl
+                      : payload.row.currentFirecrawlFinalUrl) ||
+                    (payload.focus === "previous" && payload.row.previousSourceUrl
                       ? payload.row.previousSourceUrl
-                      : payload.row.currentSourceUrl
+                      : payload.row.currentSourceUrl)
                   }
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-link break-all hover:underline"
+                  className="text-link break-all hover:underline text-xs"
                 >
-                  {(payload.focus === "previous" && payload.row.previousSourceUrl) ||
+                  {(payload.focus === "previous"
+                    ? payload.row.previousFirecrawlFinalUrl
+                    : payload.row.currentFirecrawlFinalUrl) ||
+                    (payload.focus === "previous" && payload.row.previousSourceUrl) ||
                     payload.row.currentSourceUrl}
                 </a>
               </div>
@@ -149,15 +188,6 @@ export function EvidenceDrawer({
                   ? payload.row.previousCaptureId
                   : payload.row.currentCaptureId}
               </p>
-              {(payload.focus === "previous"
-                ? payload.row.previousEvidenceSnippet
-                : payload.row.evidenceSnippet) ? (
-                <p className="rounded-md border border-border bg-sidebar p-2 text-xs whitespace-pre-wrap">
-                  {payload.focus === "previous"
-                    ? payload.row.previousEvidenceSnippet
-                    : payload.row.evidenceSnippet}
-                </p>
-              ) : null}
             </>
           ) : null}
           {payload.mode === "pricing" ? (

@@ -30,6 +30,19 @@ export type PricingComparisonRow = {
   previousSourceUrl?: string;
   evidenceSnippet?: string;
   previousEvidenceSnippet?: string;
+  /** Anchored excerpt from Firecrawl/capture text cross-checking this row. */
+  currentCaptureCitation?: string;
+  previousCaptureCitation?: string;
+  currentCollectionEngine?: "firecrawl" | "playwright" | "unknown";
+  previousCollectionEngine?: "firecrawl" | "playwright" | "unknown";
+  /** Resolved Firecrawl final URL from the capture artifact (when present). */
+  currentFirecrawlFinalUrl?: string;
+  previousFirecrawlFinalUrl?: string;
+  currentCitationLabel?: string;
+  previousCitationLabel?: string;
+  /** Deep link opening this citation in the briefing viewer. */
+  currentEvidenceHref?: string;
+  previousEvidenceHref?: string;
   billingUncertainty?: string;
 };
 

@@ -55,10 +55,13 @@ export type SlideDefinition =
       staleFromCapturedAt?: string;
       /** Persisted at briefing generation for web + PPTX (immutable per briefing). */
       comparisonRows?: PricingComparisonRow[];
+      collectionEngine?: "firecrawl" | "playwright";
     };
 
 export type SlideModel = {
   runId: string;
+  /** Set when the briefing is persisted — used for anchored evidence deep links. */
+  presentationId?: string;
   title: string;
   slides: SlideDefinition[];
   createdAt: string;
