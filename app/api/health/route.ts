@@ -1,16 +1,19 @@
-import { getDb } from "@/src/storage/db";
+import { evaluateRuntimeHealth, runtimeHealthRequired } from "@/src/runtime/runtime-health";
 
 export const dynamic = "force-dynamic";
 
 export async function GET() {
-  try {
-    getDb().prepare("SELECT 1 AS ok").get();
-    return Response.json({
-      ok: true,
-      service: "web",
+  const report = evaluateRuntimeHealth();
+  const status = report.ok ? 200 : 503;
+  return Response.json(
+    {
+      ok: report.ok,
+      service: "briefloop",
+      database: report.database,
+      processes: report.processes,
+      runtimeHealthRequired: runtimeHealthRequired(),
       ts: new Date().toISOString(),
-    });
-  } catch {
-    return Response.json({ ok: false, service: "web" }, { status: 503 });
-  }
+    },
+    { status },
+  );
 }

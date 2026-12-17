@@ -19,7 +19,7 @@ const PRICING_SIGNAL_RE =
 const PLAN_NAME_SIGNAL_RE = /\b(free|pro|business|enterprise|teams|core|starter|hobby)\b/i;
 
 export function visibleTextFromCapturedHtml(html: string): string {
-  const comment = html.match(/<!-- briefloop-rendered-text\n([\s\S]*?)\n-->/);
+  const comment = html.match(/<!-- briefloop-rendered-text\r?\n([\s\S]*?)\r?\n-->/);
   if (comment?.[1]) return comment[1].replace(/\s+/g, " ").trim();
   const $ = cheerio.load(html);
   $("script, style, noscript").remove();

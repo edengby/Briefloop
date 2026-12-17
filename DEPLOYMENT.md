@@ -1,234 +1,214 @@
 # Briefloop — Railway production deployment
 
-This guide deploys the existing Docker-based stack to [Railway](https://railway.app): **web** (Next.js), **worker** (queue + Playwright/Firecrawl collection), **scheduler** (cron without a browser), and **firecrawl-local** (optional but recommended primary collector).
+Railway **does not support attaching one volume to multiple services** ([staff confirmation](https://station.railway.com/questions/sharing-volumes-between-services-181804b2); [volume reference](https://docs.railway.com/volumes/reference) — each service gets at most one volume, not shared across services). SQLite and artifacts must therefore live on a **single Briefloop container** that runs web, worker, and scheduler together.
 
-SQLite and artifacts stay on a **single shared volume** mounted at `/data` on web, worker, and scheduler. Redeploys and image rebuilds do not wipe that volume when it is attached correctly.
-
-## Architecture
+## Architecture (two Railway services)
 
 ```mermaid
 flowchart LR
-  subgraph volume["Railway volume /data"]
-    DB[(monday-brief.db)]
-    Art[artifacts/]
+  subgraph briefloop_svc["Service: briefloop (1 replica)"]
+    SUP[supervisord]
+    WEB[Next.js web]
+    WRK[worker]
+    SCH[scheduler]
+    VOL[("Volume /data")]
+    SUP --> WEB
+    SUP --> WRK
+    SUP --> SCH
+    WEB --> VOL
+    WRK --> VOL
+    SCH --> VOL
   end
-  Web[web: Next.js]
-  Worker[worker]
-  Sched[scheduler]
-  FC[firecrawl-local]
-  Web --> volume
-  Worker --> volume
-  Sched --> volume
-  Worker -->|FIRECRAWL_API_URL| FC
+  FC["Service: firecrawl-local"]
+  WRK -->|private network| FC
 ```
 
-| Service | Start command | Browser | Volume |
-|--------|----------------|---------|--------|
-| **web** | `npm start` (default Dockerfile `CMD`) | No | `/data` |
-| **worker** | `npm run worker` | Playwright Chromium in image | `/data` |
-| **scheduler** | `npx tsx src/worker/scheduler-entry.ts` | No | `/data` |
-| **firecrawl-local** | Image `CMD` (see `docker/firecrawl-local/Dockerfile`) | Chromium in sidecar | Not required |
+| Railway service | Image | Processes | Public URL | Volume |
+|-----------------|-------|-----------|------------|--------|
+| **briefloop** | Root `Dockerfile` | supervisord → web + worker + scheduler | Yes | `/data` |
+| **firecrawl-local** | `docker/firecrawl-local/Dockerfile` | `firecrawl-local serve :3002` | No (private) | Optional none |
 
-Duplicate schedulers are safe: only one holder renews `scheduler_leadership` and enqueues runs; others log **standby**.
+**Do not scale `briefloop` above 1 replica** (SQLite + single volume; Railway also disallows replicas with volumes).
 
-## Prerequisites
+## Briefloop container internals
 
-- Railway project with billing enabled (Playwright image + worker memory).
-- Secrets generated locally (never commit):
-  - `SESSION_SECRET` — at least 32 random characters.
-  - `WORKSPACE_PASSWORD_HASH` — bcrypt hash for reviewer/workspace login (rotate away from `mondaybrief`).
-  - `FIRECRAWL_LOCAL_TOKEN` — shared secret between worker and firecrawl-local.
-  - `OPENAI_API_KEY` — if `PRICING_EXTRACTION_PROVIDER=openai` (default in Compose).
+- **Entrypoint:** `scripts/docker-entrypoint.sh` — seeds `/data`, runs **migrations once**, then starts supervisord.
+- **Supervisor:** `scripts/supervisord.conf` (installed to `/etc/supervisor/supervisord.conf`).
+- **Health:** `GET /api/health` — database ping + fresh **worker** and **scheduler** heartbeats (production default).
+- **Scheduler leader election:** unchanged (`scheduler_leadership`); protects against misconfiguration if a second scheduler ever runs.
+- **SQLite:** WAL + `busy_timeout=5000` for concurrent web/worker/scheduler in one container.
 
-Generate a password hash (example):
+Local **Docker Compose** still uses split services for development; production parity test uses the default image `CMD` (supervisord).
 
-```bash
-node -e "const b=require('bcryptjs'); console.log(b.hashSync('your-secure-password', 10));"
-```
+---
 
-## 1. Create the persistent volume
+## Step-by-step Railway setup
 
-1. In Railway: **Project → Volumes → Add volume** (e.g. `briefloop-data`).
-2. Mount path on **web**, **worker**, and **scheduler**: `/data`.
-3. Do **not** mount this volume on firecrawl-local.
+### 1. Create project
 
-Contents after first boot:
+1. [railway.app](https://railway.app) → **New project** → **Deploy from GitHub** → `Briefloop` repo.
+2. Use plan that allows **2+ volumes** if you want Firecrawl stateless (only Briefloop needs a volume).
 
-| Path | Purpose |
-|------|---------|
-| `/data/monday-brief.db` | SQLite (WAL) |
-| `/data/artifacts/` | Screenshots, PPTX, captures |
-| `/data/workspace-password.hash` | Seeded from image only if missing |
+### 2. Service — `firecrawl-local`
 
-Migrations run via `scripts/docker-entrypoint.sh` on every process start.
+1. **Add service** → same repo → **Settings → Build → Dockerfile path:** `docker/firecrawl-local/Dockerfile`.
+2. **Settings → Networking → Private networking:** enabled.
+3. Note private hostname (e.g. `firecrawl.railway.internal`) and port **3002**.
+4. **Variables:**
 
-## 2. Deploy firecrawl-local (recommended)
+| Name | Value |
+|------|--------|
+| `FIRECRAWL_CLOUD` | `off` |
+| `FIRECRAWL_LOCAL_TOKEN` | (long random secret) |
 
-1. **New service** → same repo → set **Dockerfile path** to `docker/firecrawl-local/Dockerfile`.
-2. Optional config file: copy settings from `railway/firecrawl.toml`.
-3. Variables:
-   - `FIRECRAWL_CLOUD=off`
-   - `FIRECRAWL_LOCAL_TOKEN` = (secret, same as worker)
-4. Networking: enable **private networking**; note internal host (e.g. `firecrawl.railway.internal`) and port `3002`.
-5. Health check: if `/health` requires the bearer token, use a **TCP** check on port `3002` or a custom check with the `Authorization` header (Railway dashboard).
+5. **Health check:** TCP port `3002`, or HTTP `/health` with `Authorization: Bearer <token>` if your check supports headers.
+6. Optional config: `railway/firecrawl.toml`.
 
-## 3. Deploy web
+### 3. Service — `briefloop`
 
-1. **New service** → repo root → `Dockerfile` (see root `railway.toml`).
-2. Attach volume at `/data`.
-3. **Public networking** → generate domain (HTTPS).
-4. Variables (minimum):
+1. **Add service** → same repo → Dockerfile path: **`Dockerfile`** (root).
+2. **Do not override start command** — default `CMD` runs supervisord.
+3. **Volume:** add volume → mount path **`/data`** (same service only).
+4. **Variables** (minimum):
 
 | Variable | Value |
 |----------|--------|
-| `SESSION_SECRET` | Secret (≥32 chars) |
-| `WORKSPACE_PASSWORD_HASH` | Bcrypt hash (preferred over file for Railway) |
+| `SESSION_SECRET` | ≥32 random chars |
+| `WORKSPACE_PASSWORD_HASH` | bcrypt hash (rotate off `mondaybrief`) |
 | `DATABASE_PATH` | `/data/monday-brief.db` |
 | `ARTIFACT_ROOT` | `/data/artifacts` |
-| `HOSTNAME` | `0.0.0.0` (default in image) |
-| `PORT` | Set by Railway automatically |
-
-5. Health check path: `/api/health` (unauthenticated JSON `{ "ok": true }`).
-
-Railway assigns `PORT`; Next.js reads it automatically. Image binds `0.0.0.0`.
-
-## 4. Deploy worker
-
-1. Duplicate service or new service from same `Dockerfile`.
-2. Attach the **same** volume at `/data`.
-3. **Start command** override:
-
-```bash
-npm run worker
-```
-
-4. **No public HTTP** required (private service).
-5. Variables — include web vars plus collection:
-
-| Variable | Typical production value |
-|----------|---------------------------|
+| `BRIEFLOOP_RUNTIME_HEALTH` | `1` (default in image) |
 | `BRIEFLOOP_COLLECTION_PROVIDER` | `firecrawl` |
 | `FIRECRAWL_API_URL` | `http://<firecrawl-private-host>:3002` |
-| `FIRECRAWL_LOCAL_TOKEN` | Same as firecrawl service |
+| `FIRECRAWL_LOCAL_TOKEN` | same as firecrawl service |
 | `PRICING_EXTRACTION_PROVIDER` | `openai` |
-| `OPENAI_API_KEY` | Secret |
+| `OPENAI_API_KEY` | secret |
 | `OPENAI_MODEL` | e.g. `gpt-6-luna` |
-| `BRIEFLOOP_RUN_TIMEOUT_MS` | `1200000` (default) |
 
-Do not set `BRIEFLOOP_SCHEDULE_DEMO_MINUTES` in production.
+`PORT` and `HOSTNAME` are set by Railway / image; Next.js binds `0.0.0.0` and reads `PORT`.
 
-6. Replicas: **1** worker recommended (SQLite single-writer). Scale vertically if runs are slow.
+5. **Networking:** generate **public domain** for HTTPS login.
+6. **Deploy → Health check path:** `/api/health` (must return `200` with `ok: true` and healthy `processes.worker` / `processes.scheduler`).
+7. **Replicas:** **1** (`railway.toml` sets `numReplicas = 1`).
+8. If volume permission errors occur on deploy, set `RAILWAY_RUN_UID=0` ([Railway volume caveat](https://docs.railway.com/volumes/reference)).
 
-## 5. Deploy scheduler
+### 4. Private networking between services
 
-1. Same `Dockerfile`, same volume `/data`.
-2. **Start command**:
+- In **briefloop** variables, `FIRECRAWL_API_URL` must use the **private** Firecrawl host, not the public edge URL.
+- Service-to-service traffic on Railway private network has **no egress fees** ([community guidance](https://station.railway.com/questions/shared-volume-8f0698a9)).
 
-```bash
-npx tsx src/worker/scheduler-entry.ts
-```
+### 5. Reviewer login
 
-3. Variables:
+- URL: `https://<briefloop-domain>/login`
+- Password: value hashed into `WORKSPACE_PASSWORD_HASH` (share out-of-band).
 
-| Variable | Notes |
-|----------|--------|
-| `DATABASE_PATH` | `/data/monday-brief.db` |
-| `ARTIFACT_ROOT` | `/data/artifacts` |
-| `BRIEFLOOP_SCHEDULE_DEMO_MINUTES` | **Unset** in production |
+### 6. Offline / assignment CLI (unchanged)
 
-4. Replicas: **1** (leadership lease prevents double enqueue if misconfigured).
-
-Scheduler uses DB schedule (default Monday 07:00 in workspace timezone) plus monitoring slots; no browser session.
-
-## 6. Reviewer authentication (production)
-
-Uses existing workspace password + JWT cookie (`mb_session`):
-
-1. Set `WORKSPACE_PASSWORD_HASH` on **web** (and worker if it ever checks auth — same env for consistency).
-2. Set a strong `SESSION_SECRET` on **web**.
-3. Share the **plaintext password** with reviewers out-of-band (not in Git).
-4. Login URL: `https://<your-railway-domain>/login`.
-
-CLI and offline proof are unchanged locally:
+On a dev machine or CI:
 
 ```bash
 npm run run -- --input fixtures/controlled/assignment-sample-cases.json --output result.json
 npm run proof
 ```
 
+---
+
 ## Environment variable checklist
 
-### Required (hosted web + worker)
+**Required (briefloop service)**
 
 - [ ] `SESSION_SECRET`
-- [ ] `WORKSPACE_PASSWORD_HASH` **or** rely on seeded `/data/workspace-password.hash` (not recommended for production)
+- [ ] `WORKSPACE_PASSWORD_HASH`
 - [ ] `DATABASE_PATH=/data/monday-brief.db`
 - [ ] `ARTIFACT_ROOT=/data/artifacts`
-- [ ] `OPENAI_API_KEY` (when extraction provider is `openai`)
-- [ ] `FIRECRAWL_LOCAL_TOKEN` + `FIRECRAWL_API_URL` (when provider is `firecrawl`)
+- [ ] `FIRECRAWL_LOCAL_TOKEN` + `FIRECRAWL_API_URL`
+- [ ] `OPENAI_API_KEY` (when using OpenAI extraction)
 
-### Recommended
+**Firecrawl service**
 
-- [ ] `OPENAI_MODEL`, `OPENAI_TIMEOUT_MS`
-- [ ] `BRIEFLOOP_COLLECT_PAGE_TIMEOUT_MS`
-- [ ] `PRICING_EXTRACTION_PROVIDER=openai` or `dom` (dom = no API key, lower quality)
+- [ ] `FIRECRAWL_CLOUD=off`
+- [ ] `FIRECRAWL_LOCAL_TOKEN` (match briefloop)
 
-### Local / CI only (do not set on Railway)
+**Do not set in production**
 
 - `BRIEFLOOP_SCHEDULE_DEMO_MINUTES`
-- `BRIEFLOOP_SCHEDULER_BOOT_AT` (demo scheduling)
-- `BRIEFLOOP_HOST_PORT`
 
-### Optional tuning
+See `.env.example` for tuning (timeouts, Playwright, vision crops).
 
-See `.env.example` for Playwright settle time, vision crops, collection provider fallback (`playwright` only if firecrawl unavailable).
+---
 
-## Production smoke-test checklist
+## Local verification (required before declaring ready)
 
-Run after first deploy (replace `BASE` with public URL):
+### Production image (all three processes)
 
-- [ ] `GET BASE/api/health` → `200`, `"ok": true`
-- [ ] `GET BASE/login` → 200
-- [ ] Login with production password → briefing history loads
-- [ ] Worker logs show `[briefloop:worker] ready`
-- [ ] Scheduler logs show `[briefloop:scheduler] ready` (not permanent **standby** unless two schedulers)
-- [ ] `docker`-equivalent: trigger **manual briefing** in UI → run completes or **partial** with evidence (not silent failure)
-- [ ] Download PPTX → file opens
-- [ ] Redeploy web image → `GET /api/health` still OK; previous briefings still listed (volume intact)
-- [ ] Firecrawl reachable from worker (check run logs for collection errors)
+```bash
+docker build -t briefloop-prod .
+docker volume create briefloop-prod-data
+docker run -d --name briefloop-prod-test -p 3011:3000 \
+  -e SESSION_SECRET=development-secret-minimum-32-characters-long \
+  -e WORKSPACE_PASSWORD_HASH_FILE=/data/workspace-password.hash \
+  -v briefloop-prod-data:/data \
+  briefloop-prod
+npm run verify:production-supervisor
+# optional: curl http://127.0.0.1:3011/api/health
+docker stop briefloop-prod-test && docker rm briefloop-prod-test
+```
 
-Local regression before push:
+### Split Compose (dev)
+
+```bash
+docker compose up --build -d
+npm run verify:docker
+```
+
+### Build and tests
 
 ```bash
 npm run build
 npm test
 npm run test:integration
-docker compose up --build -d
-npm run verify:docker
-docker compose exec worker npm run chromium-smoke
 ```
 
-## Graceful shutdown and recovery
+---
 
-- **Web**: Next.js handles SIGTERM on Railway deploys.
-- **Worker**: SIGINT/SIGTERM closes SQLite; in-flight job lease expires (`job_queue.lease_until`) and is re-queued on next worker start (`releaseStaleJobLeases`).
-- **Scheduler**: SIGTERM closes DB; another replica or restart acquires leadership after lease TTL (~45s).
-- **Restart policy**: `ON_FAILURE` in `railway.toml`; Railway restarts crashed containers.
+## Production smoke-test checklist (Railway)
+
+- [ ] `GET https://<domain>/api/health` → `200`, `"ok": true`, `database: true`, worker + scheduler heartbeats ok
+- [ ] Login → history loads
+- [ ] Manual briefing run completes or **partial** with evidence
+- [ ] PPTX download works
+- [ ] Redeploy briefloop → briefings and `/data` artifacts still present
+- [ ] Firecrawl reachable (no collection errors in run logs)
+- [ ] Exactly **one** briefloop replica
+
+---
+
+## Persistence
+
+| Path | Content |
+|------|---------|
+| `/data/monday-brief.db` | SQLite database |
+| `/data/artifacts/` | Screenshots, PPTX, captures |
+| `/data/workspace-password.hash` | Seeded once if missing |
+
+Redeploys replace the container image only; data remains on the volume when mount path stays `/data`.
+
+---
 
 ## Troubleshooting
 
-| Symptom | Likely cause |
-|---------|----------------|
-| 503 on `/api/health` | DB path wrong or volume not mounted |
-| Login works but runs stuck queued | Worker down or different DB path than web |
-| Double weekly briefings | Two schedulers with separate DBs (volume not shared) |
-| Collection failures | `FIRECRAWL_API_URL` not reachable; try private URL or `BRIEFLOOP_COLLECTION_PROVIDER=playwright` |
-| Playwright errors in worker | Ensure worker uses this repo’s `Dockerfile` (Chromium deps installed) |
+| Symptom | Check |
+|---------|--------|
+| Health 503, processes stale | supervisord logs; worker/scheduler crashed |
+| Runs queued forever | worker program in supervisord |
+| DB empty after deploy | volume not mounted on **briefloop** service |
+| Firecrawl errors | private `FIRECRAWL_API_URL`, token match |
+
+---
 
 ## Related docs
 
-- Local Compose: [docs/engineering/DEPLOY.md](docs/engineering/DEPLOY.md)
-- Change log for this deployment pass: [docs/engineering/RAILWAY_DEPLOYMENT_REPORT.md](docs/engineering/RAILWAY_DEPLOYMENT_REPORT.md)
-- Architecture: [docs/engineering/ARCHITECTURE.md](docs/engineering/ARCHITECTURE.md)
+- [docs/engineering/RAILWAY_DEPLOYMENT_REPORT.md](docs/engineering/RAILWAY_DEPLOYMENT_REPORT.md) — changes, risks, test failure analysis
+- [docs/engineering/DEPLOY.md](docs/engineering/DEPLOY.md) — local Compose
 
-**Note:** This document does not claim a live Railway URL until you complete deploy and smoke tests on your project.
+**Live Railway URL is not verified until you complete the smoke checklist on your project.**

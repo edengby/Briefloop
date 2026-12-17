@@ -12,6 +12,7 @@ import {
 } from "@/src/core/monitoring-schedule-calc";
 import { loadMonitoringSettings } from "@/src/storage/monitoring-store";
 import { renewSchedulerLeadership } from "@/src/worker/scheduler-leadership";
+import { touchProcessHeartbeat } from "@/src/runtime/process-heartbeat";
 
 type DbSettings = {
   timezone: string;
@@ -122,6 +123,7 @@ export async function schedulerLoop(): Promise<void> {
   }
   for (;;) {
     const now = new Date();
+    touchProcessHeartbeat("scheduler");
     if (renewSchedulerLeadership(now)) {
       maybeEnqueueMonitoringRun(now);
       maybeEnqueueScheduledRun(now);

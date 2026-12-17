@@ -50,6 +50,8 @@ services:
       DATABASE_PATH: /data/monday-brief.db
       ARTIFACT_ROOT: /data/artifacts
       HOSTNAME: 0.0.0.0
+      # Split Compose services: heartbeats come from worker/scheduler containers on shared DB.
+      BRIEFLOOP_RUNTIME_HEALTH: "1"
     volumes:
       - briefloop-data:/data
     command: ["npm", "start"]
@@ -64,7 +66,7 @@ services:
       interval: 15s
       timeout: 10s
       retries: 5
-      start_period: 45s
+      start_period: 90s
     restart: unless-stopped
 
   worker:

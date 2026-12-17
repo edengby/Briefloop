@@ -16,6 +16,16 @@ Pro Designed for teams $25 / month Business $50 / month
     expect(business?.amountText).toBe("$50");
   });
 
+  it("extracts from rendered-text comment with CRLF (Windows captures)", () => {
+    const html =
+      "<!-- briefloop-rendered-text\r\n" +
+      "Free Get started $0 Core $20 per month\r\n" +
+      "-->\r\n<html></html>";
+    const rows = extractPricingFromDom(html, "replit");
+    expect(rows.find((r) => r.planKey === "free")?.amountText).toBe("$0");
+    expect(rows.find((r) => r.planKey === "core")?.amountText).toBe("$20");
+  });
+
   it("falls back to block extraction when rendered comment is empty", () => {
     const html = fs.readFileSync(
       path.join(process.cwd(), "fixtures/recorded/bolt-pricing-snippet.html"),

@@ -6,7 +6,7 @@ export type SiteHook = "bolt" | "lovable" | "replit" | "generic";
 const PRICE_RE =
   /(?:US\$|\$|€|£)\s*(\d{1,3}(?:,\d{3})*(?:\.\d{2})?)|(\d{1,3}(?:,\d{3})*(?:\.\d{2})?)\s*(?:USD|EUR|GBP)/i;
 
-const RENDERED_TEXT_RE = /<!-- briefloop-rendered-text\n([\s\S]*?)\n-->/;
+const RENDERED_TEXT_RE = /<!-- briefloop-rendered-text\r?\n([\s\S]*?)\r?\n-->/;
 
 const TIER_ANCHOR_RE =
   /\b(Free|Starter|Pro|Business|Teams|Team|Enterprise|Core|Hobby|Builder)\b/gi;

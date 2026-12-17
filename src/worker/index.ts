@@ -4,6 +4,7 @@ import { claimNextJob, completeJob, releaseStaleJobLeases } from "@/src/worker/q
 import { RunCancelledError, RunTimedOutError } from "@/src/worker/run-control";
 import { processRun } from "@/src/worker/process-run";
 import { processMonitoringRun } from "@/src/worker/process-monitoring-run";
+import { touchProcessHeartbeat } from "@/src/runtime/process-heartbeat";
 
 runMigrations();
 const released = releaseStaleJobLeases();
@@ -47,6 +48,7 @@ async function tick(): Promise<void> {
 
 async function loop(): Promise<void> {
   for (;;) {
+    touchProcessHeartbeat("worker");
     await tick();
     await new Promise((r) => setTimeout(r, pollMs));
   }

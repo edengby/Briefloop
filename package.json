@@ -15,6 +15,7 @@
     "chromium-smoke": "tsx scripts/chromium-smoke.ts",
     "verify:slice": "tsx scripts/verify-vertical-slice.ts",
     "verify:docker": "tsx scripts/verify-docker-compose.ts",
+    "verify:production-supervisor": "tsx scripts/verify-production-supervisor.ts",
     "docker:rebuild": "powershell -ExecutionPolicy Bypass -File scripts/docker-rebuild.ps1",
     "docker:watch": "docker compose watch",
     "verify:seven-slide": "tsx scripts/verify-seven-slide-api.ts",

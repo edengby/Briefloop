@@ -19,6 +19,7 @@ ENV PLAYWRIGHT_BROWSERS_PATH=/ms-playwright
 RUN apt-get update && apt-get install -y --no-install-recommends \
     ca-certificates \
     dos2unix \
+    supervisor \
     && rm -rf /var/lib/apt/lists/*
 
 COPY --from=deps /app/node_modules ./node_modules
@@ -38,7 +39,8 @@ COPY scripts ./scripts
 RUN npx playwright install chromium --with-deps
 
 RUN dos2unix /app/scripts/docker-entrypoint.sh /app/scripts/linux-ci-verify.sh \
-    && chmod +x /app/scripts/docker-entrypoint.sh /app/scripts/linux-ci-verify.sh
+    && chmod +x /app/scripts/docker-entrypoint.sh /app/scripts/linux-ci-verify.sh \
+    && cp /app/scripts/supervisord.conf /etc/supervisor/supervisord.conf
 
 RUN mkdir -p /data
 ENV DATABASE_PATH=/data/monday-brief.db
@@ -46,5 +48,6 @@ ENV ARTIFACT_ROOT=/data/artifacts
 
 EXPOSE 3000
 ENV HOSTNAME=0.0.0.0
+ENV BRIEFLOOP_RUNTIME_HEALTH=1
 ENTRYPOINT ["/app/scripts/docker-entrypoint.sh"]
-CMD ["npm", "start"]
+CMD ["supervisord", "-n", "-c", "/etc/supervisor/supervisord.conf"]

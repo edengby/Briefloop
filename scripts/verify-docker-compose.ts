@@ -27,6 +27,22 @@ async function main(): Promise<void> {
   }
   const cookie = setCookie.split(";")[0]!;
 
+  const healthRes = await fetch(`${base}/api/health`);
+  if (!healthRes.ok) {
+    throw new Error(`GET /api/health failed: ${healthRes.status}`);
+  }
+  const health = (await healthRes.json()) as {
+    ok: boolean;
+    database?: boolean;
+    processes?: { worker?: { ok: boolean }; scheduler?: { ok: boolean } };
+  };
+  if (!health.ok || !health.database) {
+    throw new Error(`Health not ready: ${JSON.stringify(health)}`);
+  }
+  if (health.processes && (!health.processes.worker?.ok || !health.processes.scheduler?.ok)) {
+    throw new Error(`Worker/scheduler heartbeats missing: ${JSON.stringify(health.processes)}`);
+  }
+
   const listRes = await fetch(`${base}/api/presentations`, {
     headers: { Cookie: cookie },
   });

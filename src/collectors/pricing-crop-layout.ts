@@ -16,7 +16,7 @@ export function stripBriefloopHtmlEnvelope(html: string): string {
 }
 
 export function extractRenderedTextFromCapture(html: string): string {
-  const m = html.match(/<!-- briefloop-rendered-text\n([\s\S]*?)\n-->/);
+  const m = html.match(/<!-- briefloop-rendered-text\r?\n([\s\S]*?)\r?\n-->/);
   if (m?.[1]) return m[1].replace(/\s+/g, " ").trim();
   const headText = html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
   return headText.slice(0, 120_000);
@@ -72,6 +72,10 @@ export function estimatePricingVerticalBandFromRenderedText(
     const mid = (yStart + yEnd) / 2;
     yStart = Math.max(0, mid - minSpan / 2);
     yEnd = Math.min(1, mid + minSpan / 2);
+  }
+  if (faqIdx >= 0 && faqIdx > pricingIdx) {
+    const faqFrac = faqIdx / len;
+    yEnd = Math.min(yEnd, Math.max(yStart + 0.05, faqFrac - 0.001));
   }
 
   const textSlice = norm.slice(Math.floor(yStart * len), Math.ceil(yEnd * len));
