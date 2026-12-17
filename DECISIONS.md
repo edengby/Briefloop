@@ -42,7 +42,7 @@ Engineering evidence for data traps lives in `SPOTTED.md`, `src/core/decide.ts` 
 | --- | --- |
 | Screenshot-only weekly deck | Cheapest, highly transparent, but Maya still manually checks prices across weeks. |
 | LLM-based competitor analyst | Flexible summaries across novel sites, but harder to validate, incurs model dependency/cost and risks unsupported claims; broader than the immediate workflow. |
-| **Chosen: Briefloop deck builder with verified pricing comparison** | Firecrawl Local (primary) + Playwright fallback for capture; OpenAI structured extraction on sanitized capture only (`PRICING_EXTRACTION_PROVIDER=openai`); deterministic evidence validation before compare/export. DOM parser remains fallback when AI is off or fails the same gates. |
+| **Chosen: Briefloop deck builder with verified pricing comparison** | Firecrawl Local (primary) + Playwright fallback for capture; OpenAI structured extraction on sanitized capture only (`PRICING_EXTRACTION_PROVIDER=openai`); prices and intervals come from model JSON (no DOM re-extraction in production). Post-model validation attests evidence quotes and capture integrity only. DOM parser is for offline CI (`PRICING_EXTRACTION_PROVIDER=dom`). |
 
 **Approved revision (December 2026):** runtime OpenAI is limited to **pricing candidate extraction** from captured HTML/markdown — no browsing, tools, or market knowledge. All numbers in comparisons must pass independent validation (“no link, no number”). Offline CI and `npm run proof` use `PRICING_EXTRACTION_PROVIDER=dom` without an API key. Firecrawl Local runs with `FIRECRAWL_CLOUD=off` on the internal Docker network; **licensing review pending** before public deploy. Prefer explicit unknown over guessing; UI remains read-only viewer + history.
 
