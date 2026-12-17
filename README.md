@@ -2,8 +2,6 @@
 
 Automated competitor intelligence for **Maya** (Head of Growth at Brightloop): capture official pricing pages, compare week over week, and produce a **seven-slide, evidence-backed briefing deck** without manual screenshot work.
 
-![Briefing viewer — summary slide](docs/verification/ui-03-viewer-slide1.png)
-
 ## Release status
 
 **Production (reviewer demo):** [https://briefloop-production-68a1ee88.up.railway.app/](https://briefloop-production-68a1ee88.up.railway.app/) — password **`mondaybrief`** (verified 2026-12-17; rotate via Railway `WORKSPACE_PASSWORD_HASH` before wider exposure). Health: `GET /api/health` → `ok`, `persistentStorage: true`, worker + scheduler heartbeats — see [docs/verification/production-url-2026-12-17.json](docs/verification/production-url-2026-12-17.json).
