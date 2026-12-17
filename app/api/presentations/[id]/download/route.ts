@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import { NextResponse } from "next/server";
+import { briefingPptxDownloadFilename } from "@/lib/presentation-display";
 import { isAuthenticated } from "@/src/lib/auth";
 import { getDb } from "@/src/storage/db";
 
@@ -13,8 +14,10 @@ export async function GET(
   const { id } = await context.params;
   const db = getDb();
   const row = db
-    .prepare(`SELECT pptx_path AS pptxPath, title FROM presentations WHERE id = ?`)
-    .get(id) as { pptxPath: string | null; title: string } | undefined;
+    .prepare(
+      `SELECT pptx_path AS pptxPath, title, created_at AS createdAt FROM presentations WHERE id = ?`,
+    )
+    .get(id) as { pptxPath: string | null; title: string; createdAt: string } | undefined;
 
   if (!row?.pptxPath || !fs.existsSync(row.pptxPath)) {
     return NextResponse.json({ error: "Not ready" }, { status: 404 });
@@ -25,7 +28,7 @@ export async function GET(
     headers: {
       "Content-Type":
         "application/vnd.openxmlformats-officedocument.presentationml.presentation",
-      "Content-Disposition": `attachment; filename="Briefloop_${row.title.replace(/[^a-z0-9-_]/gi, "_")}.pptx"`,
+      "Content-Disposition": `attachment; filename="${briefingPptxDownloadFilename(row.title, row.createdAt)}"`,
     },
   });
 }

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  briefingPptxDownloadFilename,
   captureUnavailableLabel,
   generationStepLabel,
   historyEntryPrimary,
@@ -46,5 +47,13 @@ describe("generationStepLabel", () => {
 describe("captureUnavailableLabel", () => {
   it("prefers freshness label when present", () => {
     expect(captureUnavailableLabel("ok", "Stale fallback")).toBe("Stale fallback");
+  });
+});
+
+describe("briefingPptxDownloadFilename", () => {
+  it("includes UTC generation stamp in the filename", () => {
+    expect(briefingPptxDownloadFilename("Weekly briefing", "2026-12-17 10:32:50")).toBe(
+      "Briefloop_Weekly_briefing_2026-12-17_103250.pptx",
+    );
   });
 });

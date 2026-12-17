@@ -1,4 +1,24 @@
 import { formatBriefingHistoryLine } from "@/lib/time-display";
+import { parseStorageDateTime } from "@/lib/storage-datetime";
+
+/** Filesystem-safe PPTX name using briefing generation time (UTC). */
+export function briefingPptxDownloadFilename(
+  title: string,
+  generatedAtStorage: string,
+): string {
+  const d = parseStorageDateTime(generatedAtStorage);
+  let stamp = "undated";
+  if (!Number.isNaN(d.getTime())) {
+    const pad = (n: number) => String(n).padStart(2, "0");
+    stamp = `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}_${pad(d.getUTCHours())}${pad(d.getUTCMinutes())}${pad(d.getUTCSeconds())}`;
+  }
+  const slug =
+    title
+      .replace(/[^a-z0-9-_]+/gi, "_")
+      .replace(/^_+|_+$/g, "")
+      .slice(0, 72) || "Briefing";
+  return `Briefloop_${slug}_${stamp}.pptx`;
+}
 
 export function presentationListTitle(opts: {
   title: string;
