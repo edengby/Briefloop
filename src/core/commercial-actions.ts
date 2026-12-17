@@ -71,7 +71,7 @@ export function assignmentItemFromCommercialOffer(
       const exp = offer.expiresOn ? ` through ${offer.expiresOn}` : "";
       if (offer.ended) {
         const when = formatExpiresHuman(offer.expiresOn);
-        if (offer.promotionalAmountUnknown || (promo == null && offer.regularPrice != null)) {
+        if (offer.promotionalAmountUnknown) {
           const subject =
             plan.toLowerCase() === "plan" ? name : `${name} ${plan}`;
           action = `${subject}'s temporary promotion ended on ${when}. The regular price remains ${reg}. The promotional price could not be verified.`;

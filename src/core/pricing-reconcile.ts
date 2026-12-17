@@ -94,29 +94,58 @@ function offerCampaignKey(competitor: string, offer: ParsedCommercialOffer): str
   ].join("|");
 }
 
+export const SAME_PLAN_PROMO_CONFLICT_REASON =
+  "No supported single promo price for this same-plan offer.";
+
+function distinctPromotionalPrices(bucket: OfferCandidate[]): number[] {
+  return [
+    ...new Set(
+      bucket
+        .map((b) => b.offer.promotionalPrice)
+        .filter((p): p is number => p != null && Number.isFinite(p)),
+    ),
+  ];
+}
+
+function offerObservationInstantKey(candidate: OfferCandidate): string {
+  const campaign = offerCampaignKey(candidate.signal.competitor ?? "", candidate.offer);
+  const instant = instantMs(
+    typeof candidate.signal.ts === "string" ? candidate.signal.ts : undefined,
+  );
+  return `${campaign}|${instant}`;
+}
+
 function consolidateCampaignOffer(bucket: OfferCandidate[]): ParsedCommercialOffer {
   const offers = bucket.map((b) => b.offer);
   const ended = offers.some((o) => o.ended);
+  const promotionalAmountUnknown = offers.some((o) => o.promotionalAmountUnknown);
   let promotionalPrice: number | undefined;
   let regularPrice: number | undefined;
   let discountPercentExact: number | undefined;
   let expiresOn: string | null | undefined;
   let planName: string | undefined;
 
+  const statedPromos = distinctPromotionalPrices(bucket);
+  if (statedPromos.length === 1) {
+    promotionalPrice = statedPromos[0];
+  }
+
   for (const o of offers) {
     planName = planName ?? o.planName;
     expiresOn = expiresOn ?? o.expiresOn;
+    regularPrice = regularPrice ?? o.regularPrice;
     if (
+      promotionalPrice == null &&
       o.promotionalPrice != null &&
       o.regularPrice != null &&
       o.promotionalPrice < o.regularPrice
     ) {
       promotionalPrice = o.promotionalPrice;
-      regularPrice = o.regularPrice;
       discountPercentExact = o.discountPercentExact;
     }
-    regularPrice = regularPrice ?? o.regularPrice;
-    promotionalPrice = promotionalPrice ?? o.promotionalPrice;
+    if (discountPercentExact == null && o.discountPercentExact != null) {
+      discountPercentExact = o.discountPercentExact;
+    }
   }
 
   if (
@@ -134,9 +163,10 @@ function consolidateCampaignOffer(bucket: OfferCandidate[]): ParsedCommercialOff
   return {
     ...base,
     planName: planName ?? base.planName,
-    promotionalPrice,
+    promotionalPrice: promotionalAmountUnknown ? undefined : promotionalPrice,
+    promotionalAmountUnknown: promotionalAmountUnknown || base.promotionalAmountUnknown,
     regularPrice,
-    discountPercentExact,
+    discountPercentExact: promotionalAmountUnknown ? undefined : discountPercentExact,
     expiresOn: expiresOn ?? base.expiresOn,
     ended,
     supportingText: bucket.map((b) => stripComments(b.signal.text ?? "")).join(" | "),
@@ -322,18 +352,46 @@ export function reconcileOfficialPricingSignals(
 
   const resolved = signals.map((s) => classifyPricingSignal(s));
 
+  const offerCandidates = resolved.filter((r): r is OfferCandidate => r.kind === "offer");
+
+  const markOfferConflict = (bucket: OfferCandidate[]) => {
+    const reason = SAME_PLAN_PROMO_CONFLICT_REASON;
+    for (const b of bucket) {
+      if (accounted.has(b.signal.id)) continue;
+      skipped.push({ id: b.signal.id, reason });
+      accounted.add(b.signal.id);
+    }
+  };
+
+  const byInstant = new Map<string, OfferCandidate[]>();
+  for (const c of offerCandidates) {
+    const key = offerObservationInstantKey(c);
+    const list = byInstant.get(key) ?? [];
+    list.push(c);
+    byInstant.set(key, list);
+  }
+  for (const [, bucket] of byInstant) {
+    if (distinctPromotionalPrices(bucket).length > 1) markOfferConflict(bucket);
+  }
+
   const offerGroups = new Map<string, OfferCandidate[]>();
-  for (const r of resolved) {
-    if (r.kind !== "offer") continue;
-    const key = offerCampaignKey(r.signal.competitor ?? "", r.offer);
+  for (const c of offerCandidates) {
+    if (accounted.has(c.signal.id)) continue;
+    const key = offerCampaignKey(c.signal.competitor ?? "", c.offer);
     const list = offerGroups.get(key) ?? [];
-    list.push(r);
+    list.push(c);
     offerGroups.set(key, list);
   }
 
   for (const [, bucket] of offerGroups) {
-    const offer = consolidateCampaignOffer(bucket);
-    const sigs = bucket.map((b) => b.signal);
+    const active = bucket.filter((b) => !accounted.has(b.signal.id));
+    if (active.length === 0) continue;
+    if (distinctPromotionalPrices(active).length > 1) {
+      markOfferConflict(active);
+      continue;
+    }
+    const offer = consolidateCampaignOffer(active);
+    const sigs = active.map((b) => b.signal);
     try {
       items.push(mergeCommercialItem(sigs, offer, input, ctx));
       for (const s of sigs) accounted.add(s.id);
