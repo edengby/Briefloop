@@ -52,9 +52,17 @@ async function loop(): Promise<void> {
   }
 }
 
-process.on("SIGINT", () => {
+let stopping = false;
+
+function shutdown(signal: string) {
+  if (stopping) return;
+  stopping = true;
+  console.log(`[briefloop:worker] ${signal} — closing`);
   closeDb();
   process.exit(0);
-});
+}
+
+process.on("SIGINT", () => shutdown("SIGINT"));
+process.on("SIGTERM", () => shutdown("SIGTERM"));
 
 void loop();

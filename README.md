@@ -68,7 +68,7 @@ docker build -f Dockerfile.ci-verify .
 - Windows host `npm ci` can hit file-lock issues; prefer Docker for reproducible CI.
 - Replit and other sites may block automation — runs can be **Partial** when capture succeeds but pricing is unverified.
 - Supplied CLI text is deterministic parsing, not a guarantee of live market prices.
-- Hosted deployment and production cron are documented in [docs/engineering/DEPLOY.md](docs/engineering/DEPLOY.md) but not executed here.
+- Hosted deployment (Railway) is documented in [DEPLOYMENT.md](DEPLOYMENT.md); local Compose in [docs/engineering/DEPLOY.md](docs/engineering/DEPLOY.md). Live URL not verified until you deploy.
 
 ## Documentation
 

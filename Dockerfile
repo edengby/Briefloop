@@ -45,4 +45,6 @@ ENV DATABASE_PATH=/data/monday-brief.db
 ENV ARTIFACT_ROOT=/data/artifacts
 
 EXPOSE 3000
+ENV HOSTNAME=0.0.0.0
+ENTRYPOINT ["/app/scripts/docker-entrypoint.sh"]
 CMD ["npm", "start"]

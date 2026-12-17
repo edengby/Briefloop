@@ -11,6 +11,7 @@ import {
   type MonitoringSlotIndex,
 } from "@/src/core/monitoring-schedule-calc";
 import { loadMonitoringSettings } from "@/src/storage/monitoring-store";
+import { renewSchedulerLeadership } from "@/src/worker/scheduler-leadership";
 
 type DbSettings = {
   timezone: string;
@@ -113,14 +114,24 @@ export function maybeEnqueueScheduledRun(now = new Date()): string | null {
   return runId;
 }
 
+let lastStandbyLogAt = 0;
+
 export async function schedulerLoop(): Promise<void> {
   if (!process.env.BRIEFLOOP_SCHEDULER_BOOT_AT) {
     process.env.BRIEFLOOP_SCHEDULER_BOOT_AT = new Date().toISOString();
   }
   for (;;) {
     const now = new Date();
-    maybeEnqueueMonitoringRun(now);
-    maybeEnqueueScheduledRun(now);
+    if (renewSchedulerLeadership(now)) {
+      maybeEnqueueMonitoringRun(now);
+      maybeEnqueueScheduledRun(now);
+    } else {
+      const t = now.getTime();
+      if (t - lastStandbyLogAt > 120_000) {
+        console.log("[briefloop:scheduler] standby (another leader holds lease)");
+        lastStandbyLogAt = t;
+      }
+    }
     await new Promise((r) => setTimeout(r, 15_000));
   }
 }

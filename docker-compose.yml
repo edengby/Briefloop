@@ -52,7 +52,6 @@ services:
       HOSTNAME: 0.0.0.0
     volumes:
       - briefloop-data:/data
-    entrypoint: ["/app/scripts/docker-entrypoint.sh"]
     command: ["npm", "start"]
     healthcheck:
       test:
@@ -60,7 +59,7 @@ services:
           "CMD",
           "node",
           "-e",
-          "fetch('http://127.0.0.1:3000/login').then((r)=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+          "fetch('http://127.0.0.1:3000/api/health').then((r)=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
         ]
       interval: 15s
       timeout: 10s
@@ -97,7 +96,6 @@ services:
       ARTIFACT_ROOT: /data/artifacts
     volumes:
       - briefloop-data:/data
-    entrypoint: ["/app/scripts/docker-entrypoint.sh"]
     command: ["npm", "run", "worker"]
     depends_on:
       web:
@@ -119,7 +117,6 @@ services:
       BRIEFLOOP_SCHEDULER_BOOT_AT: ${BRIEFLOOP_SCHEDULER_BOOT_AT:-}
     volumes:
       - briefloop-data:/data
-    entrypoint: ["/app/scripts/docker-entrypoint.sh"]
     command: ["npx", "tsx", "src/worker/scheduler-entry.ts"]
     depends_on:
       web:

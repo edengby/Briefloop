@@ -1,0 +1,13 @@
+# Default Railway config for the **web** service (Briefloop UI).
+# Worker, scheduler, and firecrawl-local use the same Dockerfile with different start commands
+# (see DEPLOYMENT.md). Attach the shared data volume at /data on every app service.
+
+[build]
+builder = "DOCKERFILE"
+dockerfilePath = "Dockerfile"
+
+[deploy]
+healthcheckPath = "/api/health"
+healthcheckTimeout = 300
+restartPolicyType = "ON_FAILURE"
+restartPolicyMaxRetries = 10

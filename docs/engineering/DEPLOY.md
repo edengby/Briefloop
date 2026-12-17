@@ -20,6 +20,8 @@ docker compose ps
 
 Persistence lives on volume `briefloop-data` (`/data` in containers). Restart test: `docker compose restart` then re-run `verify:docker`.
 
-## Hosted URL (final release only)
+## Railway (production)
 
-Public login URL: **pending** — deploy the same Compose images/stack after local AC pass. Record URL in `docs/archive/TASKS.md` M1.6 when live.
+See **[DEPLOYMENT.md](../../DEPLOYMENT.md)** at the repo root for multi-service Railway setup, volume mounts, env checklist, and smoke tests. Implementation notes: [RAILWAY_DEPLOYMENT_REPORT.md](RAILWAY_DEPLOYMENT_REPORT.md).
+
+Public login URL: **pending** until you complete deploy and verification on your Railway project.

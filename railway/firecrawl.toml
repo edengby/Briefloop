@@ -1,0 +1,13 @@
+# Railway config for the **firecrawl-local** sidecar (collection API).
+# Set start command in the dashboard to the image CMD (firecrawl-local serve).
+# Expose port 3002; point BRIEFLOOP web/worker FIRECRAWL_API_URL at private hostname.
+
+[build]
+builder = "DOCKERFILE"
+dockerfilePath = "docker/firecrawl-local/Dockerfile"
+
+[deploy]
+healthcheckPath = "/health"
+healthcheckTimeout = 120
+restartPolicyType = "ON_FAILURE"
+restartPolicyMaxRetries = 10
