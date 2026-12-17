@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { NextResponse } from "next/server";
+import { resolveCapturePngPath } from "@/src/core/resolve-capture-file";
 import { isAuthenticated } from "@/src/lib/auth";
 import { getArtifactRoot, getDb } from "@/src/storage/db";
 
@@ -27,29 +28,36 @@ export async function GET(
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   }
 
-  const cap = competitor
-    ? (db
-        .prepare(
-          `SELECT screenshot_path AS screenshotPath FROM captures
-           WHERE run_id = ? AND competitor_id = ? AND kind = ? ORDER BY collected_at DESC LIMIT 1`,
-        )
-        .get(pres.runId, competitor, kind) as { screenshotPath: string } | undefined)
-    : (db
+  const resolved = competitor
+    ? resolveCapturePngPath({
+        db,
+        runId: pres.runId,
+        competitorId: competitor,
+        kind,
+      })
+    : null;
+
+  if (!resolved) {
+    if (!competitor) {
+      const cap = db
         .prepare(
           `SELECT screenshot_path AS screenshotPath FROM captures
            WHERE run_id = ? AND kind = ? AND status = 'ok' ORDER BY collected_at DESC LIMIT 1`,
         )
-        .get(pres.runId, kind) as { screenshotPath: string } | undefined);
-
-  const shot = cap?.screenshotPath;
-  if (!shot || !fs.existsSync(shot)) {
+        .get(pres.runId, kind) as { screenshotPath: string } | undefined;
+      const shot = cap?.screenshotPath;
+      if (shot && fs.existsSync(shot)) {
+        const root = path.resolve(getArtifactRoot());
+        const abs = path.resolve(shot);
+        if (abs.startsWith(root)) {
+          const buf = fs.readFileSync(abs);
+          return new NextResponse(buf, {
+            headers: { "Content-Type": "image/png", "Cache-Control": "private, max-age=3600" },
+          });
+        }
+      }
+    }
     return NextResponse.json({ error: "Capture not found" }, { status: 404 });
-  }
-
-  const root = path.resolve(getArtifactRoot());
-  const resolved = path.resolve(shot);
-  if (!resolved.startsWith(root)) {
-    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
   const buf = fs.readFileSync(resolved);

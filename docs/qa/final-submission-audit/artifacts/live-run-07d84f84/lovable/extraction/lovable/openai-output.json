@@ -1,0 +1,102 @@
+{
+  "extractionStatus": "ok",
+  "coverageLimitations": [
+    "The capture shows Monthly and Yearly options and “2 months free,” but does not show yearly prices.",
+    "No specific Enterprise price or platform fee amount is displayed."
+  ],
+  "rejectedRows": [],
+  "ambiguityReasons": [
+    "The “2 months free” annual offer does not state a yearly price or an explicit discount percentage.",
+    "“Up to 50% off Lovable Pro” does not state an exact discount or promotional price."
+  ],
+  "promotions": [
+    {
+      "planName": null,
+      "promotionTitle": "2 months free",
+      "promotionType": "annual_subscription_discount",
+      "originalPrice": null,
+      "promotionalPrice": null,
+      "currency": null,
+      "discountPercent": null,
+      "billingInterval": "yearly",
+      "billingBasis": "unknown",
+      "eligibilityRestrictions": null,
+      "promotionalCode": null,
+      "explicitStartDate": null,
+      "explicitExpirationDate": null,
+      "supportingSourceText": "Plans Monthly Yearly 2 months free",
+      "evidenceBlockId": "evidence-block-1"
+    },
+    {
+      "planName": "Lovable Pro",
+      "promotionTitle": "Student discount",
+      "promotionType": "temporary_discount",
+      "originalPrice": null,
+      "promotionalPrice": null,
+      "currency": null,
+      "discountPercent": null,
+      "billingInterval": null,
+      "billingBasis": null,
+      "eligibilityRestrictions": "Verify student status; offer is up to 50% off Lovable Pro.",
+      "promotionalCode": null,
+      "explicitStartDate": null,
+      "explicitExpirationDate": null,
+      "supportingSourceText": "Lovable for students Verify student status and get access to up to 50% off Lovable Pro.",
+      "evidenceBlockId": "evidence-block-1"
+    }
+  ],
+  "rows": [
+    {
+      "planName": "Free",
+      "price": 0,
+      "currency": null,
+      "displayedPriceText": "$0",
+      "displayInterval": null,
+      "billingInterval": null,
+      "billingCommitment": null,
+      "billingBasis": "flat",
+      "priceType": "free",
+      "evidenceBlockId": "evidence-block-1",
+      "evidenceText": "Free ... $0"
+    },
+    {
+      "planName": "Pro",
+      "price": 25,
+      "currency": null,
+      "displayedPriceText": "$25 / month",
+      "displayInterval": "month",
+      "billingInterval": "monthly",
+      "billingCommitment": null,
+      "billingBasis": "flat",
+      "priceType": "regular",
+      "evidenceBlockId": "evidence-block-1",
+      "evidenceText": "Pro ... $25/ month"
+    },
+    {
+      "planName": "Business",
+      "price": 50,
+      "currency": null,
+      "displayedPriceText": "$50 / month",
+      "displayInterval": "month",
+      "billingInterval": "monthly",
+      "billingCommitment": null,
+      "billingBasis": "flat",
+      "priceType": "regular",
+      "evidenceBlockId": "evidence-block-1",
+      "evidenceText": "Business ... $50/ month"
+    },
+    {
+      "planName": "Enterprise",
+      "price": null,
+      "currency": null,
+      "displayedPriceText": "Volume based pricing",
+      "displayInterval": null,
+      "billingInterval": null,
+      "billingCommitment": null,
+      "billingBasis": "custom",
+      "priceType": "contact",
+      "evidenceBlockId": "evidence-block-1",
+      "evidenceText": "Enterprise ... Platform fee Book a demo Volume based pricing"
+    }
+  ]
+}

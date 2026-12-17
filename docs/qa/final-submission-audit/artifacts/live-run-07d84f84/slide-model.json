@@ -1,0 +1,170 @@
+{
+  "runId": "07d84f84-5981-48c6-8054-28c391c482d6",
+  "title": "Briefloop — weekly summary",
+  "createdAt": "2026-12-17T05:29:53.918Z",
+  "evidenceMode": "live",
+  "slides": [
+    {
+      "type": "summary",
+      "title": "Briefloop — weekly summary",
+      "generatedAt": "2026-12-17T05:29:53.918Z",
+      "comparisonPeriod": "No scheduled baseline yet",
+      "baselineRunId": null,
+      "baselineStatus": "first_run",
+      "findings": [],
+      "noVerifiedChanges": false,
+      "partialWarning": "Blocked or challenge pages on Replit pricing capture.",
+      "coverageGaps": [
+        "Lovable homepage: Security challenge page — screenshot saved, competitor content not verified",
+        "Lovable pricing extraction: The capture shows Monthly and Yearly options and “2 months free,” but does not show yearly prices.",
+        "Lovable pricing extraction: No specific Enterprise price or platform fee amount is displayed.",
+        "Replit homepage: Access denied / blocked — screenshot saved, competitor content not verified",
+        "Replit pricing page: Access denied / blocked — screenshot saved, competitor content not verified",
+        "Bolt pricing extraction: The captured page has Monthly selected. It advertises yearly savings, but does not show the yearly prices in the captured content."
+      ]
+    },
+    {
+      "type": "competitor",
+      "competitorId": "lovable",
+      "competitorName": "Lovable",
+      "captureKind": "home",
+      "imagePath": "/data/artifacts/07d84f84-5981-48c6-8054-28c391c482d6/lovable/home-viewport.png",
+      "captureId": "cd4185a0-c9d4-4e95-8100-898c36a34dfe",
+      "capturedAt": "2026-12-17T05:29:55.483Z",
+      "plans": [],
+      "sourceUrl": "https://lovable.dev/?__cf_chl_rt_tk=CowOdu_aXh4SuCuhXY20oBUgPqh15vMnuQ_cSbD-1e6lUrGaHUl_EIV91vf7rYnn2dNBwg6YuJ14PdZz8E25T67hPDu4ScC_0uKzfBr_RojKg6HMqU1WekHmRzLHMTtap7jvFCzyzaASUI8KtnsrgKiSER1WEkcZYqvVhFw",
+      "requestedUrl": "https://lovable.dev/",
+      "presentationSourceUrl": "https://lovable.dev/",
+      "status": "failed",
+      "freshnessLabel": "Security challenge page — screenshot saved, competitor content not verified"
+    },
+    {
+      "type": "competitor",
+      "competitorId": "lovable",
+      "competitorName": "Lovable",
+      "captureKind": "pricing",
+      "imagePath": "/data/artifacts/07d84f84-5981-48c6-8054-28c391c482d6/lovable/pricing-display.png",
+      "fullCapturePath": "/data/artifacts/07d84f84-5981-48c6-8054-28c391c482d6/lovable/pricing-full.png",
+      "captureId": "748f825b-002a-4c0c-80d4-edd42ea79882",
+      "capturedAt": "2026-12-17T05:29:58.577Z",
+      "plans": [
+        {
+          "planKey": "pro",
+          "planName": "Pro",
+          "amountText": "$25 / month",
+          "currency": "USD",
+          "interval": "monthly",
+          "evidenceSnippet": "Pro ... $25/ month",
+          "billingBasis": "flat_monthly"
+        },
+        {
+          "planKey": "business",
+          "planName": "Business",
+          "amountText": "$50 / month",
+          "currency": "USD",
+          "interval": "monthly",
+          "evidenceSnippet": "Business ... $50/ month",
+          "billingBasis": "flat_monthly"
+        }
+      ],
+      "sourceUrl": "https://lovable.dev/pricing",
+      "requestedUrl": "https://lovable.dev/pricing",
+      "presentationSourceUrl": "https://lovable.dev/pricing",
+      "status": "ok",
+      "freshnessLabel": "Current capture",
+      "pricingVerified": true
+    },
+    {
+      "type": "competitor",
+      "competitorId": "replit",
+      "competitorName": "Replit",
+      "captureKind": "home",
+      "imagePath": "/data/artifacts/07d84f84-5981-48c6-8054-28c391c482d6/replit/home-viewport.png",
+      "captureId": "ddb3d410-8267-4479-8142-ce0c6440b15b",
+      "capturedAt": "2026-12-17T05:30:06.933Z",
+      "plans": [],
+      "sourceUrl": "https://replit.com/",
+      "requestedUrl": "https://replit.com/",
+      "presentationSourceUrl": "https://replit.com/",
+      "status": "failed",
+      "freshnessLabel": "Access denied / blocked — screenshot saved, competitor content not verified"
+    },
+    {
+      "type": "competitor",
+      "competitorId": "replit",
+      "competitorName": "Replit",
+      "captureKind": "pricing",
+      "imagePath": "/data/artifacts/07d84f84-5981-48c6-8054-28c391c482d6/replit/pricing-display.png",
+      "fullCapturePath": "/data/artifacts/07d84f84-5981-48c6-8054-28c391c482d6/replit/pricing-full.png",
+      "captureId": "c878eef6-e1d8-48d9-965f-a1edfbade543",
+      "capturedAt": "2026-12-17T05:30:08.510Z",
+      "plans": [],
+      "sourceUrl": "https://replit.com/pricing",
+      "requestedUrl": "https://replit.com/pricing",
+      "presentationSourceUrl": "https://replit.com/pricing",
+      "status": "failed",
+      "freshnessLabel": "Access denied / blocked — screenshot saved, competitor content not verified",
+      "pricingVerified": false
+    },
+    {
+      "type": "competitor",
+      "competitorId": "bolt",
+      "competitorName": "Bolt",
+      "captureKind": "home",
+      "imagePath": "/data/artifacts/07d84f84-5981-48c6-8054-28c391c482d6/bolt/home-viewport.png",
+      "captureId": "5cb8a815-5f68-4813-8843-8fce11d212bf",
+      "capturedAt": "2026-12-17T05:30:10.920Z",
+      "plans": [],
+      "sourceUrl": "https://bolt.new/",
+      "requestedUrl": "https://bolt.new/",
+      "presentationSourceUrl": "https://bolt.new/",
+      "status": "ok",
+      "freshnessLabel": "Current capture"
+    },
+    {
+      "type": "competitor",
+      "competitorId": "bolt",
+      "competitorName": "Bolt",
+      "captureKind": "pricing",
+      "imagePath": "/data/artifacts/07d84f84-5981-48c6-8054-28c391c482d6/bolt/pricing-display.png",
+      "fullCapturePath": "/data/artifacts/07d84f84-5981-48c6-8054-28c391c482d6/bolt/pricing-full.png",
+      "captureId": "6871f941-706a-478c-b79c-19b84827c45b",
+      "capturedAt": "2026-12-17T05:30:13.910Z",
+      "plans": [
+        {
+          "planKey": "free",
+          "planName": "Free",
+          "amountText": "$0 /month",
+          "currency": "USD",
+          "interval": "month",
+          "evidenceSnippet": "Free — $0 /month; Free forever, no card required.",
+          "billingBasis": "flat_monthly"
+        },
+        {
+          "planKey": "pro",
+          "planName": "Pro",
+          "amountText": "$25 /month",
+          "currency": "USD",
+          "interval": "month",
+          "evidenceSnippet": "Pro — $25 /month; Billed monthly.",
+          "billingBasis": "flat_monthly"
+        },
+        {
+          "planKey": "teams",
+          "planName": "Teams",
+          "amountText": "$30 /month",
+          "currency": "USD",
+          "interval": "month",
+          "evidenceSnippet": "Teams — $30 /month; Per paid seat, billed monthly.",
+          "billingBasis": "per_seat"
+        }
+      ],
+      "sourceUrl": "https://bolt.new/pricing",
+      "requestedUrl": "https://bolt.new/pricing",
+      "presentationSourceUrl": "https://bolt.new/pricing",
+      "status": "ok",
+      "freshnessLabel": "Current capture",
+      "pricingVerified": true
+    }
+  ]
+}

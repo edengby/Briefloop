@@ -1,0 +1,217 @@
+{
+  "generatedAt": "2026-12-17T05:44:01.545Z",
+  "releaseCommit": "f93f7c76e4e84f6098e54b32fd20b125ac0ff9b7",
+  "fileCount": 42,
+  "files": [
+    {
+      "path": "artifacts/live-run-07d84f84/bolt/extraction/bolt/openai-input.txt",
+      "bytes": 46607,
+      "sha256": "41b1afd5e2e0f9b487365c578195b50c36bf7c3d776f9253c0b716a74012adeb"
+    },
+    {
+      "path": "artifacts/live-run-07d84f84/bolt/extraction/bolt/openai-output.json",
+      "bytes": 2755,
+      "sha256": "32deb944af20e45825275abca17c6b6cd6ea065c997a120f71dcfe2bdef044c3"
+    },
+    {
+      "path": "artifacts/live-run-07d84f84/bolt/home-viewport.png",
+      "bytes": 311246,
+      "sha256": "8e894afcdb1325922f3d2713d9298e7904fb548d99366ec01cc85df34b50181c"
+    },
+    {
+      "path": "artifacts/live-run-07d84f84/bolt/home.html",
+      "bytes": 123535,
+      "sha256": "c18f3f146e30b7c3412be5855330eb1265dd2cde46c23742a83fd83a7828b072"
+    },
+    {
+      "path": "artifacts/live-run-07d84f84/bolt/pricing-display.png",
+      "bytes": 18351,
+      "sha256": "b12cad966579851ac1ae078cd508d4eb2a5eb6767a7f82b5df609ec605b988b7"
+    },
+    {
+      "path": "artifacts/live-run-07d84f84/bolt/pricing-full.png",
+      "bytes": 400453,
+      "sha256": "ab4b1f40b1a16d61e4161a8ff8d0251c6956081bae357e4a235d9d2182afb2b0"
+    },
+    {
+      "path": "artifacts/live-run-07d84f84/bolt/pricing.html",
+      "bytes": 82966,
+      "sha256": "03d3831851d42d8854d6f4836583e9b8aca3a20604cee9cfee8d40aeee821f31"
+    },
+    {
+      "path": "artifacts/live-run-07d84f84/briefloop-briefing.pptx",
+      "bytes": 610682,
+      "sha256": "3968381fca6866674b69329a61afc0960d823bb28daad58450c42a93dacc7bd1"
+    },
+    {
+      "path": "artifacts/live-run-07d84f84/lovable/extraction/lovable/openai-input.txt",
+      "bytes": 48819,
+      "sha256": "34223991af563c12ba60a1949dd0b144d76b8fbb4f47ec0a40dc6f1c7b0f14c4"
+    },
+    {
+      "path": "artifacts/live-run-07d84f84/lovable/extraction/lovable/openai-output.json",
+      "bytes": 3315,
+      "sha256": "dedbd52010f2d7e31fee4e56841389f56c70bfa1e71df4c214e5dae3275a974e"
+    },
+    {
+      "path": "artifacts/live-run-07d84f84/lovable/home-viewport.png",
+      "bytes": 98056,
+      "sha256": "d9303897ae0bd5e91b436df2e849ca0fea12d1cc5930032b926efa362464d692"
+    },
+    {
+      "path": "artifacts/live-run-07d84f84/lovable/home.html",
+      "bytes": 48890,
+      "sha256": "5fb5f3609066c04086184a234a1de248394cafa913469a8159abdfb157726245"
+    },
+    {
+      "path": "artifacts/live-run-07d84f84/lovable/pricing-display.png",
+      "bytes": 43348,
+      "sha256": "df7de356c8f32ae671cf39fe9df86451d428bf936b77706849743965e7cedfa4"
+    },
+    {
+      "path": "artifacts/live-run-07d84f84/lovable/pricing-full.png",
+      "bytes": 535345,
+      "sha256": "029f694105eac736e389868671845076a1b78f849c6b4066bb23718f906662c4"
+    },
+    {
+      "path": "artifacts/live-run-07d84f84/lovable/pricing.html",
+      "bytes": 340767,
+      "sha256": "af2a33de65ee3cc2d48d0939a70885f956358db300f98d1eec233c6d37635e50"
+    },
+    {
+      "path": "artifacts/live-run-07d84f84/replit/home-viewport.png",
+      "bytes": 30692,
+      "sha256": "d10685e1a5a10853e5ad6cec84f5c0b24d7404f3dabd497f2b99a39b8fb06c5e"
+    },
+    {
+      "path": "artifacts/live-run-07d84f84/replit/home.html",
+      "bytes": 6302,
+      "sha256": "98110f8c71320162d84f1037ada580a69f0fa5c0f185daefaf68cbd00c33008c"
+    },
+    {
+      "path": "artifacts/live-run-07d84f84/replit/pricing-full.png",
+      "bytes": 74039,
+      "sha256": "db2ef973b151cd1ef499e6c9db3b6827ab9eeab5cf2bcbb764bc26e44e4d15b7"
+    },
+    {
+      "path": "artifacts/live-run-07d84f84/replit/pricing.html",
+      "bytes": 6302,
+      "sha256": "c07593ed0898b0143c984d312d05a4140a23cc57d1aa4cc79f19e526418455bd"
+    },
+    {
+      "path": "artifacts/live-run-07d84f84/slide-model.json",
+      "bytes": 7058,
+      "sha256": "19bb391f1a1645ea535efce277046d65ed23d3e05eb4e7b7a1edd4480b95ff73"
+    },
+    {
+      "path": "artifacts/live-seven-slide-download.pptx",
+      "bytes": 610704,
+      "sha256": "95b1a8e5758e769b78119838033946af93b7daa8d4bb1add5214cd67a33236bd"
+    },
+    {
+      "path": "ASSIGNMENT_TRACEABILITY.md",
+      "bytes": 1192,
+      "sha256": "1a20a8ee3c2a88537ca7429341786d8b8dee1aaa238f1c2f747e82cf52060222"
+    },
+    {
+      "path": "AUTOMATED_TEST_RESULTS.json",
+      "bytes": 1096,
+      "sha256": "0e3cc7a53ccf46bcfb5fc2e46605e78c3a9b81e35b38e41f9a4c236f5dac8cbc"
+    },
+    {
+      "path": "DEFECT_REGISTER.md",
+      "bytes": 1359,
+      "sha256": "d7f76ff96835531b4a263496fd02c84ae3f16468d733baec32be23270d12e0df"
+    },
+    {
+      "path": "ENVIRONMENT_FREEZE.md",
+      "bytes": 1944,
+      "sha256": "3f77d59a0d58a7830d254fc154ec52f73feec31e7bef980b73260d5551881d49"
+    },
+    {
+      "path": "EXECUTIVE_SUMMARY.md",
+      "bytes": 2942,
+      "sha256": "7211ac1abc0d84efde90d00728049b4e0d3f98212ec42e7e04731ebe83691439"
+    },
+    {
+      "path": "FINAL_SUBMISSION_REPORT.md",
+      "bytes": 1326,
+      "sha256": "173954e2d744178f98b8204778aa90265872ec2779689970df702d89ee07b571"
+    },
+    {
+      "path": "FRESH_INSTALL_REPORT.md",
+      "bytes": 483,
+      "sha256": "7f5dcee728269adfc62371cd0ff36935f66e2f628bab294d55d10946a7a7d6d3"
+    },
+    {
+      "path": "INTERACTION_INVENTORY.md",
+      "bytes": 822,
+      "sha256": "f2c091ef4c2309dc5ebddc6becd6ee9df754f6648cc152f742c78e97ead15b4a"
+    },
+    {
+      "path": "LIVE_COLLECTION_REPORT.md",
+      "bytes": 1230,
+      "sha256": "d6354f21bca3fc88ad7d9521cae4da1bf64d8d91ef94c12ea380bb9e7475c30d"
+    },
+    {
+      "path": "MAYA_WORKFLOW_REPORT.md",
+      "bytes": 702,
+      "sha256": "0a276ccd6cf5f5979d9babd92e7fe1e78e0edab26897af2d015e6ab881643bf4"
+    },
+    {
+      "path": "PERFORMANCE_AND_COST_REPORT.md",
+      "bytes": 415,
+      "sha256": "7a7e89c142870be6963178262b78b8b73a986ba3f42d67985422320c3a664c41"
+    },
+    {
+      "path": "PREVIOUS_DEFECT_RECONCILIATION.md",
+      "bytes": 872,
+      "sha256": "d4fdbf902b01cf0a2d68c4122710ea907886ce3ae0789ba9b8462b97a22dcd57"
+    },
+    {
+      "path": "PRICING_ACCURACY_REPORT.md",
+      "bytes": 1110,
+      "sha256": "0bb53ce9e8b8a78e8f0767e4764060338908840334cc6cda276ea7fbafacbc5c"
+    },
+    {
+      "path": "PROMOTION_ACCURACY_REPORT.md",
+      "bytes": 359,
+      "sha256": "d6ec2fd7c82e1a7205132faedf79cc40d3da77590186398c445d0775385361a5"
+    },
+    {
+      "path": "README.md",
+      "bytes": 1286,
+      "sha256": "c41520d0fb55a0dfd31393357509cf0c73d6a8b0340f3726552f47eec6c5bca8"
+    },
+    {
+      "path": "SCHEDULER_VERIFICATION_REPORT.md",
+      "bytes": 516,
+      "sha256": "1014d1a35cf0e4168b9f4933082cbda83865ca960c886c2ca49aed45a45681d8"
+    },
+    {
+      "path": "scripts/build-artifact-manifest.mjs",
+      "bytes": 1074,
+      "sha256": "530a172fcab1ee3037c1a5c546fc2e372eb557d0f51b181a37804b44192d785a"
+    },
+    {
+      "path": "SEC-001_REMEDIATION.md",
+      "bytes": 1571,
+      "sha256": "23b18803a124c513fe01eed51dd89366b831e46309ddac81b492129388582ebe"
+    },
+    {
+      "path": "SECURITY_AND_PROMPT_INJECTION_REPORT.md",
+      "bytes": 825,
+      "sha256": "0e9517b55f16f9f7f378250b563b9f2de178abd1fc72df9f82978325d7943bfd"
+    },
+    {
+      "path": "TEST_MATRIX.csv",
+      "bytes": 867,
+      "sha256": "c8c2eec096256bfd652a2390de53007286c7378d917bf7fbe811d18c2a4844cc"
+    },
+    {
+      "path": "VISUAL_QA_REPORT.md",
+      "bytes": 417,
+      "sha256": "212a17572699c5eeadbecf0756e49e8ac7c18f32110dd0b0bc0f85d3a1deee9a"
+    }
+  ]
+}

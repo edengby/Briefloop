@@ -32,6 +32,14 @@ export function firecrawlScrapeTimeoutMs(): number {
 }
 
 /** Bearer token for Firecrawl Local when not bound to loopback (Docker internal network). */
+export function briefloopRunTimeoutMs(): number {
+  return Number(process.env.BRIEFLOOP_RUN_TIMEOUT_MS ?? 1_200_000);
+}
+
+export function briefloopCollectPageTimeoutMs(): number {
+  return Number(process.env.BRIEFLOOP_COLLECT_PAGE_TIMEOUT_MS ?? 120_000);
+}
+
 export function firecrawlApiToken(): string | undefined {
   const t = process.env.FIRECRAWL_LOCAL_TOKEN ?? process.env.FIRECRAWL_API_TOKEN;
   return t?.trim() || undefined;

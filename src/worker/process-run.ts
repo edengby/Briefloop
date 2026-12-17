@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
 import { collectPage } from "@/src/collectors/collect-page";
+import { assertRunActive, collectPageWithTimeout } from "@/src/worker/run-control";
 import { extractVerifiedPricing } from "@/src/pricing-extraction/extract-pricing";
 import {
   captureFreshnessLabelForContent,
@@ -120,6 +121,7 @@ function latestVerifiedStaleCapture(
 }
 
 export async function processRun(runId: string): Promise<void> {
+  assertRunActive(runId);
   const db = getDb();
   const run = db
     .prepare(`SELECT trigger, mode FROM runs WHERE id = ?`)
@@ -160,11 +162,17 @@ export async function processRun(runId: string): Promise<void> {
   pushProgress();
 
   for (const competitor of competitors) {
+    assertRunActive(runId);
     const pRow = progressCompetitors.find((c) => c.id === competitor.id);
     if (pRow) pRow.status = "collecting";
     pushProgress();
-    const home = await collectPage(runId, competitor.id, "home", competitor.homepage_url);
-    const pricing = await collectPage(runId, competitor.id, "pricing", competitor.pricing_url);
+    const home = await collectPageWithTimeout(() =>
+      collectPage(runId, competitor.id, "home", competitor.homepage_url),
+    );
+    assertRunActive(runId);
+    const pricing = await collectPageWithTimeout(() =>
+      collectPage(runId, competitor.id, "pricing", competitor.pricing_url),
+    );
     persistCapture(runId, competitor.id, home);
     persistCapture(runId, competitor.id, pricing);
 

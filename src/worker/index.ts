@@ -1,6 +1,7 @@
 import { runMigrations } from "@/src/storage/migrate";
 import { closeDb, getDb } from "@/src/storage/db";
 import { claimNextJob, completeJob, releaseStaleJobLeases } from "@/src/worker/queue";
+import { RunCancelledError, RunTimedOutError } from "@/src/worker/run-control";
 import { processRun } from "@/src/worker/process-run";
 import { processMonitoringRun } from "@/src/worker/process-monitoring-run";
 
@@ -28,7 +29,18 @@ async function tick(): Promise<void> {
     }
     completeJob(job.id, job.run_id, "completed");
   } catch (err) {
-    console.error("run failed:", err instanceof Error ? err.message : err);
+    const msg = err instanceof Error ? err.message : String(err);
+    console.error("run failed:", msg);
+    const db = getDb();
+    const summary =
+      err instanceof RunCancelledError
+        ? "Stopped by user."
+        : err instanceof RunTimedOutError
+          ? "Generation timed out."
+          : msg.slice(0, 240);
+    db.prepare(
+      `UPDATE runs SET error_summary = COALESCE(error_summary, ?) WHERE id = ?`,
+    ).run(summary, job.run_id);
     completeJob(job.id, job.run_id, "failed");
   }
 }

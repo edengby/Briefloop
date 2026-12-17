@@ -1,0 +1,83 @@
+{
+  "extractionStatus": "ok",
+  "coverageLimitations": [
+    "The captured page has Monthly selected. It advertises yearly savings, but does not show the yearly prices in the captured content."
+  ],
+  "rejectedRows": [],
+  "ambiguityReasons": [
+    "The page says “Save up to 28% with yearly billing” but does not specify which plan(s) receive the maximum savings or provide yearly price amounts."
+  ],
+  "promotions": [
+    {
+      "planName": null,
+      "promotionTitle": "Save up to 28% with yearly billing",
+      "promotionType": "annual_subscription_discount",
+      "originalPrice": null,
+      "promotionalPrice": null,
+      "currency": null,
+      "discountPercent": 28,
+      "billingInterval": "annual",
+      "billingBasis": "unknown",
+      "eligibilityRestrictions": null,
+      "promotionalCode": null,
+      "explicitStartDate": null,
+      "explicitExpirationDate": null,
+      "supportingSourceText": "Save up to 28% with yearly billing. The FAQ states: “With an annual plan, you pay for the full year up front at a discounted price.”",
+      "evidenceBlockId": "evidence-block-1"
+    }
+  ],
+  "rows": [
+    {
+      "planName": "Free",
+      "price": 0,
+      "currency": "USD",
+      "displayedPriceText": "$0 /month",
+      "displayInterval": "month",
+      "billingInterval": "month",
+      "billingCommitment": null,
+      "billingBasis": "flat",
+      "priceType": "free",
+      "evidenceBlockId": "evidence-block-1",
+      "evidenceText": "Free — $0 /month; Free forever, no card required."
+    },
+    {
+      "planName": "Pro",
+      "price": 25,
+      "currency": "USD",
+      "displayedPriceText": "$25 /month",
+      "displayInterval": "month",
+      "billingInterval": "month",
+      "billingCommitment": "Billed monthly",
+      "billingBasis": "flat",
+      "priceType": "regular",
+      "evidenceBlockId": "evidence-block-1",
+      "evidenceText": "Pro — $25 /month; Billed monthly."
+    },
+    {
+      "planName": "Teams",
+      "price": 30,
+      "currency": "USD",
+      "displayedPriceText": "$30 /month",
+      "displayInterval": "month",
+      "billingInterval": "month",
+      "billingCommitment": "Billed monthly",
+      "billingBasis": "per_seat",
+      "priceType": "regular",
+      "evidenceBlockId": "evidence-block-1",
+      "evidenceText": "Teams — $30 /month; Per paid seat, billed monthly."
+    },
+    {
+      "planName": "Enterprise",
+      "price": null,
+      "currency": null,
+      "displayedPriceText": "Custom",
+      "displayInterval": null,
+      "billingInterval": null,
+      "billingCommitment": null,
+      "billingBasis": "custom",
+      "priceType": "contact",
+      "evidenceBlockId": "evidence-block-1",
+      "evidenceText": "Enterprise — Custom. Book a Demo."
+    }
+  ]
+}

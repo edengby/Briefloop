@@ -1,0 +1,16 @@
+id,area,method,result,evidence,defect
+VITEST-ALL,regression,automated,PASS,180 tests AUTOMATED_TEST_RESULTS.json,
+INT-ALL,integration,automated,PASS,19 tests,
+BUILD,build,automated,PASS,npm run build,
+PROOF,assignment,automated,PASS,npm run proof,
+VERIFY-DOCKER,ops,automated,PASS,verify:docker 3010,
+E2E-FULL,e2e,automated,FAIL,3-4 failures test-results/,
+LIVE-3x,collection,automated,PASS,3 verify:seven-slide IDs LIVE_COLLECTION_REPORT.md,
+SEC-001,security,automated,PASS,prompt-injection-kelp-remediation.test.ts,
+BOLT-CLASS,live,manual review,PASS,07d84f84 bolt verified,
+REPLIT-LIVE,live,manual review,LIMITATION,blocked 3/3 rounds,FSA-P1-003
+MON-SCHED,monitoring,manual,NOT RUN,,FSA-P1-004
+SCEN-14,promotion,manual,NOT RUN,,FSA-P0-003
+VISUAL,ui,manual,NOT RUN,,FSA-P2-002
+HOSTED,deploy,manual,NOT RUN,, 
+FRESH-CLONE,install,manual,NOT RUN,dirty tree FSA-P0-001

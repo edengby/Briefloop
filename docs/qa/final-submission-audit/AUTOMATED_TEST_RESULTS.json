@@ -1,0 +1,36 @@
+{
+  "auditDate": "2026-12-17",
+  "releaseCommit": "f93f7c76e4e84f6098e54b32fd20b125ac0ff9b7",
+  "workingTree": "dirty",
+  "vitest": { "files": 50, "tests": 180, "status": "PASS" },
+  "integration": { "files": 12, "tests": 19, "status": "PASS" },
+  "build": { "status": "PASS" },
+  "proof": { "status": "PASS" },
+  "verifyDocker": { "baseUrl": "http://127.0.0.1:3010", "status": "PASS", "presentationCount": 50 },
+  "playwrightDefaultCompose": {
+    "baseUrl": "http://127.0.0.1:3010",
+    "passed": 37,
+    "failed": 4,
+    "skipped": 1,
+    "status": "FAIL"
+  },
+  "playwrightWithE2eOverlay": {
+    "passed": 38,
+    "failed": 3,
+    "skipped": 1,
+    "status": "FAIL",
+    "note": "capture-fixtures + settings checkbox strict-mode (dual checkbox UI)"
+  },
+  "testCoverage": { "status": "NOT RUN" },
+  "verifyFull": { "status": "NOT RUN" },
+  "liveVerifySevenSlideRounds": {
+    "count": 3,
+    "port": 3020,
+    "runIds": [
+      "07d84f84-5981-48c6-8054-28c391c482d6",
+      "28ecda8b-b33c-4d2e-ae63-4390a48d390c",
+      "c1bf5a70-5a46-4bf2-8a3e-eafac3eb7c3f"
+    ],
+    "status": "PASS"
+  }
+}

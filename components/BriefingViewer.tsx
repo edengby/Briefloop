@@ -299,6 +299,7 @@ function SlideCanvas({
           aria-label="Open full-size screenshot"
         >
           <CaptureImage
+            key={imgUrl}
             src={imgUrl}
             alt={`${slide.competitorName} ${slide.captureKind} screenshot`}
             className="h-full w-full min-h-[200px] object-contain bg-sidebar"

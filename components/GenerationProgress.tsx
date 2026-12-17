@@ -23,10 +23,14 @@ function StepDot({ step }: { step: ReturnType<typeof generationStepLabel> }) {
 export function GenerationProgress({
   competitors,
   className,
+  onStop,
+  stopping,
 }: {
   runId?: string | null;
   competitors?: CompetitorProgress[] | null;
   className?: string;
+  onStop?: () => void;
+  stopping?: boolean;
 }) {
   return (
     <div
@@ -37,9 +41,21 @@ export function GenerationProgress({
       role="status"
     >
       <p className="font-semibold text-foreground">Generating your briefing</p>
-      <p className="mt-0.5 text-xs text-muted-foreground">
-        Collection continues in the background. You can keep reviewing earlier decks.
-      </p>
+      <div className="mt-0.5 flex flex-wrap items-center justify-between gap-2">
+        <p className="text-xs text-muted-foreground">
+          Collection continues in the background. You can keep reviewing earlier decks.
+        </p>
+        {onStop ? (
+          <button
+            type="button"
+            onClick={onStop}
+            disabled={stopping}
+            className="shrink-0 rounded-md border border-border px-2 py-1 text-xs font-medium text-foreground hover:bg-surface-hover disabled:opacity-50"
+          >
+            {stopping ? "Stopping…" : "Stop"}
+          </button>
+        ) : null}
+      </div>
       {competitors && competitors.length > 0 ? (
         <ul className="mt-3 space-y-1 text-xs">
           {competitors.map((c) => {
