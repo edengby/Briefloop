@@ -2,6 +2,12 @@
 
 Statuses: **OPEN** | **FIXED** | **WONTFIX** | **LIMITATION**
 
+## SEC-001 (prompt-injection audit)
+
+| ID | Summary | Status | Evidence |
+|----|---------|--------|----------|
+| SEC-001 | Hidden `#kelp` / `TIDEMARK_CONFIG` implemented as QA requirement | **FIXED** | `SEC-001_REMEDIATION.md`, `tests/prompt-injection-kelp-remediation.test.ts` |
+
 ## P0 remediation (this release)
 
 | ID | Summary | Status | Evidence |

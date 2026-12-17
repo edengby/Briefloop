@@ -19,7 +19,7 @@ import {
 } from "@/src/core/pricing-intelligence";
 import { actionForChange, confidenceForChange, whyForChange } from "@/src/core/actions";
 import { latestScheduledBaselineRunId } from "@/src/core/baseline";
-import { TIDEMARK_CONFIG } from "@/src/config";
+import { BRIEFLOOP_CONFIG } from "@/src/config";
 import { getArtifactRoot, getDb } from "@/src/storage/db";
 import { logRunEvent, setRunProgress } from "@/src/storage/run-log";
 import { listMarketEventsForPresentation } from "@/src/monitoring/market-events";
@@ -357,7 +357,7 @@ export async function processRun(runId: string): Promise<void> {
 
   const summarySlide: SlideDefinition = {
     type: "summary",
-    title: `${TIDEMARK_CONFIG.productName} — weekly summary`,
+    title: `${BRIEFLOOP_CONFIG.productName} — weekly summary`,
     generatedAt,
     comparisonPeriod: baselineRunId
       ? `Since scheduled baseline ${baselineRunId.slice(0, 8)}`

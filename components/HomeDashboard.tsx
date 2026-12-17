@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import { TIDEMARK_CONFIG } from "@/src/config";
+import { BRIEFLOOP_CONFIG } from "@/src/config";
 
 type PresentationRow = {
   id: string;
@@ -69,7 +69,7 @@ export function HomeDashboard() {
   return (
     <div className="max-w-2xl">
       <div className="flex items-center justify-between gap-4">
-        <h1 className="text-2xl font-semibold tracking-tight">{TIDEMARK_CONFIG.productName}</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">{BRIEFLOOP_CONFIG.productName}</h1>
         <button
           type="button"
           onClick={generate}
@@ -80,7 +80,7 @@ export function HomeDashboard() {
         </button>
       </div>
       <p className="mt-3 text-sm leading-relaxed text-muted">
-        {TIDEMARK_CONFIG.tagline} Runs in the background — you can close this tab while
+        {BRIEFLOOP_CONFIG.tagline} Runs in the background — you can close this tab while
         collecting.
       </p>
       {generating ? (

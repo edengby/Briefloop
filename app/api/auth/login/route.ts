@@ -6,7 +6,7 @@ import {
   verifyWorkspacePassword,
 } from "@/src/lib/auth";
 import { checkRateLimit } from "@/src/lib/rate-limit";
-import { TIDEMARK_CONFIG } from "@/src/config";
+import { BRIEFLOOP_CONFIG } from "@/src/config";
 
 const BodySchema = z.object({
   password: z.string().min(1).max(256),
@@ -17,7 +17,7 @@ export async function POST(request: Request) {
     request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "local";
   const limit = checkRateLimit(
     `login:${ip}`,
-    TIDEMARK_CONFIG.maxLoginAttemptsPerMinute,
+    BRIEFLOOP_CONFIG.maxLoginAttemptsPerMinute,
     60_000,
   );
   if (!limit.allowed) {

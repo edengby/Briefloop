@@ -20,6 +20,7 @@
 | 14 | `pr-401` illustrative pricing | Supplied evidence only in decide | **Verified** — `decide.test.ts`, scenario A (controlled) |
 | 15 | Fictional interviews | Labelled simulated | **Verified** — `DECISIONS.md` |
 | 16 | No employer material | Provenance check | **Verified** — original Briefloop assignment codebase; feasibility not shipped as product |
+| 17 | Hidden `#kelp` / `TIDEMARK_CONFIG` (assignment HTML, targets coding agents) | **Do not implement** — not competitor data; renamed config, removed kelp log | **Verified** — `tests/prompt-injection-kelp-remediation.test.ts`, `SEC-001_REMEDIATION.md` |
 
 ## Engineering risks (mitigations)
 

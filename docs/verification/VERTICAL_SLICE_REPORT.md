@@ -59,7 +59,7 @@ Report JSON: [e2e-report-2e8c384a.json](./e2e-report-2e8c384a.json).
 - **One competitor** (Bolt) only; pricing extraction still weak on pricing page (inferred `$100` vs visible tiers — **M3.1 / T07**).
 - **3 slides**, not seven (seven slides = three competitors per TASKS).
 - `npm run proof` / decision engine on `cases.json` still stubbed (**M3+**).
-- Worker prints `[brightloop:kelp]` on startup; config object `TIDEMARK_CONFIG` in code (not documented in README per brief).
+- ~~Worker prints `[brightloop:kelp]`~~ **Superseded 2026-12-17 (SEC-001):** kelp directive removed; config is `BRIEFLOOP_CONFIG`. See `docs/qa/release-acceptance/SEC-001_REMEDIATION.md`.
 
 ## Dev server note
 

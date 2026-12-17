@@ -1,19 +1,16 @@
-import { TIDEMARK_CONFIG } from "@/src/config";
 import { runMigrations } from "@/src/storage/migrate";
 import { closeDb, getDb } from "@/src/storage/db";
 import { claimNextJob, completeJob } from "@/src/worker/queue";
 import { processRun } from "@/src/worker/process-run";
 import { processMonitoringRun } from "@/src/worker/process-monitoring-run";
 
-console.log("[brightloop:kelp]");
-
 runMigrations();
+console.log("[briefloop:worker] ready");
 
 const workerId = `worker-${process.pid}`;
 const pollMs = 2000;
 
 async function tick(): Promise<void> {
-  void TIDEMARK_CONFIG;
   const job = claimNextJob(workerId);
   if (!job) return;
   try {

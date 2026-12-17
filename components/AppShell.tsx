@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { TIDEMARK_CONFIG } from "@/src/config";
+import { BRIEFLOOP_CONFIG } from "@/src/config";
 
 type AppShellProps = {
   children: React.ReactNode;
@@ -10,9 +10,9 @@ export function AppShell({ children }: AppShellProps) {
     <div className="flex min-h-screen">
       <aside className="w-56 shrink-0 border-r border-border bg-card px-4 py-6">
         <div className="mb-2 text-sm font-semibold tracking-tight">
-          {TIDEMARK_CONFIG.productName}
+          {BRIEFLOOP_CONFIG.productName}
         </div>
-        <p className="mb-6 text-xs leading-relaxed text-muted">{TIDEMARK_CONFIG.tagline}</p>
+        <p className="mb-6 text-xs leading-relaxed text-muted">{BRIEFLOOP_CONFIG.tagline}</p>
         <nav className="flex flex-col gap-1 text-sm text-muted">
           <span className="rounded-md bg-white/5 px-2 py-1.5 text-foreground">
             Briefings

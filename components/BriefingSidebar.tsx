@@ -5,7 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { LogOut, MoreHorizontal, Plus, Settings } from "lucide-react";
 import { BriefloopWordmark } from "@/components/BriefloopBrand";
-import { TIDEMARK_CONFIG } from "@/src/config";
+import { BRIEFLOOP_CONFIG } from "@/src/config";
 import { cn } from "@/lib/utils";
 import {
   historyEntryPrimary,
@@ -233,7 +233,7 @@ export function BriefingSidebar({ activeId }: { activeId?: string }) {
           <LogOut className="h-4 w-4" />
           Sign out
         </button>
-        <p className="px-2 pt-1 text-[10px] text-muted">{TIDEMARK_CONFIG.workspaceName}</p>
+        <p className="px-2 pt-1 text-[10px] text-muted">{BRIEFLOOP_CONFIG.workspaceName}</p>
       </div>
       <ConfirmDialog
         open={Boolean(deleteTarget)}

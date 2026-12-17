@@ -3,7 +3,7 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { FormEvent, useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
-import { TIDEMARK_CONFIG } from "@/src/config";
+import { BRIEFLOOP_CONFIG } from "@/src/config";
 import { Button } from "@/components/ui/button";
 import { BriefloopWordmark } from "@/components/BriefloopBrand";
 
@@ -42,7 +42,7 @@ export function LoginForm() {
         className="w-full max-w-sm rounded-xl border border-border bg-surface p-8 shadow-sm"
       >
         <BriefloopWordmark size="login" className="justify-center" />
-        <p className="mt-2 text-center text-xs text-muted">{TIDEMARK_CONFIG.workspaceName} workspace</p>
+        <p className="mt-2 text-center text-xs text-muted">{BRIEFLOOP_CONFIG.workspaceName} workspace</p>
         <label htmlFor="briefloop-password" className="mt-8 block text-sm font-medium">
           Password
         </label>
