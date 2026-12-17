@@ -1,4 +1,4 @@
-# Briefloop
+# briefloop
 
 Automated competitor intelligence for **Maya** (Head of Growth at Brightloop): capture official pricing pages, compare week over week, and produce a **seven-slide, evidence-backed briefing deck** without manual screenshot work.
 
