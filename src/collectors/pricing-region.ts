@@ -1,10 +1,15 @@
 import * as cheerio from "cheerio";
 import type { Element } from "domhandler";
+import {
+  buildRichEvidenceBlocks,
+  formatRichBlocksForModel,
+} from "@/src/pricing-extraction/pricing-html-evidence";
 export type PricingRegionMeta = {
   method:
     | "playwright_locator"
     | "dom_fraction"
     | "rendered_text_fraction"
+    | "openai_vision"
     | "site_fallback"
     | "unavailable";
   selector?: string;
@@ -14,25 +19,18 @@ export type PricingRegionMeta = {
   limitation?: string;
 };
 
-const SITE_PRICING_SELECTORS: Record<string, string[]> = {
-  lovable: ['[class*="pricing"]', "#pricing"],
-  replit: ['[data-testid*="pricing"]', '[class*="Pricing"]', "#pricing"],
-  bolt: ['[class*="pricing"]', "#pricing-plans", '[class*="Pricing"]'],
-};
-
-const GENERIC_SELECTORS = [
+const PRICING_REGION_SELECTORS = [
   "#pricing",
   '[id*="pricing" i]',
+  '[class*="pricing" i]',
   '[class*="pricing-plan" i]',
   '[class*="price-table" i]',
+  '[data-testid*="pricing" i]',
 ];
 
-export function detectPricingRegionSelector(html: string, competitorId: string): string | null {
+export function detectPricingRegionSelector(html: string): string | null {
   const $ = cheerio.load(html);
-  const candidates = [
-    ...(SITE_PRICING_SELECTORS[competitorId] ?? []),
-    ...GENERIC_SELECTORS,
-  ];
+  const candidates = PRICING_REGION_SELECTORS;
   for (const sel of candidates) {
     try {
       if ($(sel).length > 0) return sel;
@@ -150,38 +148,31 @@ export async function cropPricingPresentationScreenshot(opts: {
   return cropPricingPresentationFromCapture(opts);
 }
 
-export function sanitizeHtmlForModelInput(html: string, maxChars = 48_000): string {
+export function sanitizeHtmlForModelInput(html: string, maxChars = 56_000): string {
+  const richBlocks = buildRichEvidenceBlocks(html);
+  const blocksBlob = formatRichBlocksForModel(richBlocks);
   const $ = cheerio.load(html);
   $("script, style, noscript, nav, footer, iframe").remove();
   $('[class*="cookie" i], [id*="cookie" i]').remove();
-  const blocks: string[] = [];
-  let blockId = 0;
-  $('section, article, [class*="plan" i], [class*="pricing" i], main > div').each((_, el) => {
-    const text = $(el).text().replace(/\s+/g, " ").trim();
-    if (text.length < 20 || !/(\$|€|£|\d)/.test(text)) return;
-    if (!/plan|pricing|tier|seat|month|annual|free|pro|business/i.test(text)) return;
-    blockId += 1;
-    const id = `evidence-block-${blockId}`;
-    $(el).attr("data-briefloop-evidence-id", id);
-    blocks.push(`<!-- ${id} -->\n${text.slice(0, 2_400)}`);
-  });
-  const slim = $.html().replace(/\s+/g, " ").slice(0, maxChars);
-  return `${blocks.join("\n\n")}\n\n${slim}`.slice(0, maxChars);
+  const slim = $.html().replace(/\s+/g, " ").slice(0, 24_000);
+  return [
+    "--- EVIDENCE BLOCKS (plain text + PRICE_MARKERS + HTML snippets; strikethrough => compare-at) ---",
+    blocksBlob,
+    "",
+    "--- CAPTURED HTML (trimmed) ---",
+    slim,
+  ]
+    .join("\n")
+    .slice(0, maxChars);
 }
 
 export function extractEvidenceBlocks(html: string): Map<string, string> {
   const map = new Map<string, string>();
-  const $ = cheerio.load(html);
-  $("[data-briefloop-evidence-id]").each((_, el) => {
-    const id = $(el).attr("data-briefloop-evidence-id");
-    if (!id) return;
-    map.set(id, $(el).text().replace(/\s+/g, " ").trim());
-  });
-  const commentRe = /<!-- (evidence-block-\d+) -->\n([\s\S]*?)(?=\n\n<!-- evidence-block-|\n\n<|$)/g;
-  let m: RegExpExecArray | null;
-  const blob = html;
-  while ((m = commentRe.exec(blob)) !== null) {
-    map.set(m[1]!, m[2]!.replace(/\s+/g, " ").trim());
+  for (const b of buildRichEvidenceBlocks(html)) {
+    map.set(
+      b.id,
+      `${b.plainText} PRICE_MARKERS:${b.priceAnnotations}`.replace(/\s+/g, " ").trim(),
+    );
   }
   return map;
 }

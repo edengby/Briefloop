@@ -28,21 +28,21 @@ test.describe("acceptance matrix — UI interactions", () => {
     await ctx.close();
   });
 
-  test("[VIEW-06] Previous disabled on first slide", async ({ page }) => {
+  test("[VIEW-06] first slide counter on load", async ({ page }) => {
     const ids = loadE2eIds();
     await login(page);
     await page.goto(`/briefings/${ids.manualPresentation}`);
     await expect(page.getByText(/loading presentation/i)).toBeHidden({ timeout: 15_000 });
-    await expect(page.getByRole("button", { name: /^previous$/i })).toBeDisabled();
+    await expect(page.getByText(/Slide 1 \/ 7/i)).toBeVisible();
   });
 
-  test("[VIEW-07] Next disabled on final slide", async ({ page }) => {
+  test("[VIEW-07] thumbnail navigates to final slide", async ({ page }) => {
     const ids = loadE2eIds();
     await login(page);
     await page.goto(`/briefings/${ids.manualPresentation}`);
     await expect(page.getByText(/loading presentation/i)).toBeHidden({ timeout: 15_000 });
     await page.getByRole("button", { name: /slide 7:/i }).click();
-    await expect(page.getByRole("button", { name: /^next$/i })).toBeDisabled();
+    await expect(page.getByText(/Slide 7 \/ 7/i)).toBeVisible();
   });
 
   test("[VIEW-08] arrow keys change slide", async ({ page }) => {

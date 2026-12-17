@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { isAuthenticated } from "@/src/lib/auth";
 import { getDb } from "@/src/storage/db";
 import type { SlideModel } from "@/src/presentation/slide-model";
+import { toIsoUtcFromStorage } from "@/lib/storage-datetime";
 
 export async function GET(
   _request: Request,
@@ -43,7 +44,7 @@ export async function GET(
     status: row.status,
     title: row.title,
     kind: row.kind,
-    createdAt: row.createdAt,
+    createdAt: toIsoUtcFromStorage(row.createdAt),
     model,
   });
 }

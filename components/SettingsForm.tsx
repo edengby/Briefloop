@@ -5,6 +5,7 @@ import { Pencil, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/dialog";
 import { formatBriefingDate } from "@/lib/utils";
+import { useDisplayTimeZone } from "@/lib/use-display-timezone";
 
 type Competitor = {
   id: string;
@@ -32,6 +33,7 @@ type Settings = {
 type LoadState = "loading" | "ready" | "error";
 
 export function SettingsForm() {
+  const displayTimeZone = useDisplayTimeZone();
   const [competitors, setCompetitors] = useState<Competitor[]>([]);
   const [settings, setSettings] = useState<Settings | null>(null);
   const [loadState, setLoadState] = useState<LoadState>("loading");
@@ -206,14 +208,16 @@ export function SettingsForm() {
             <p className="text-xs text-muted-foreground">Timezone: {settings.timezone}</p>
             {settings.lastMonitoringRunAt ? (
               <p className="text-xs text-muted-foreground">
-                Last run: {formatBriefingDate(settings.lastMonitoringRunAt)}
+                Last run:{" "}
+                {formatBriefingDate(settings.lastMonitoringRunAt, displayTimeZone)}
               </p>
             ) : (
               <p className="text-xs text-muted-foreground">Last run: none yet</p>
             )}
             {settings.nextMonitoringRunAt ? (
               <p className="text-xs text-muted-foreground">
-                Next run: {formatBriefingDate(settings.nextMonitoringRunAt)}
+                Next run:{" "}
+                {formatBriefingDate(settings.nextMonitoringRunAt, displayTimeZone)}
               </p>
             ) : null}
             <div className="flex flex-wrap gap-4">
@@ -265,7 +269,8 @@ export function SettingsForm() {
             </label>
             {settings.nextScheduledRunAt ? (
               <p className="text-xs text-muted-foreground">
-                Next run: {formatBriefingDate(settings.nextScheduledRunAt)}
+                Next run:{" "}
+                {formatBriefingDate(settings.nextScheduledRunAt, displayTimeZone)}
               </p>
             ) : (
               <p className="text-xs text-muted-foreground">Next run: not scheduled</p>

@@ -11,7 +11,12 @@ function envTruthy(name: string): boolean {
 }
 
 export function playwrightHeaded(): boolean {
-  return envTruthy("BRIEFLOOP_PLAYWRIGHT_HEADED");
+  if (!envTruthy("BRIEFLOOP_PLAYWRIGHT_HEADED")) return false;
+  /** Docker/Linux workers have no X11 — headed launch fails without xvfb. */
+  if (process.platform === "linux" && !process.env.DISPLAY?.trim()) {
+    return false;
+  }
+  return true;
 }
 
 export function playwrightUserAgent(): string {
@@ -32,7 +37,11 @@ export function collectBrowserLaunchOptions(): LaunchOptions {
   return {
     headless: !headed,
     channel,
-    args: ["--no-sandbox", "--disable-setuid-sandbox"],
+    args: [
+      "--no-sandbox",
+      "--disable-setuid-sandbox",
+      "--disable-blink-features=AutomationControlled",
+    ],
   };
 }
 

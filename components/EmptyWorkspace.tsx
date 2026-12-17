@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { GenerationProgress } from "@/components/GenerationProgress";
+import { usePendingBriefingNavigation } from "@/lib/use-pending-briefing-navigation";
 
 type Competitor = { id: string; name: string; homepageUrl: string; pricingUrl: string };
 type Settings = {
@@ -16,6 +17,9 @@ export function EmptyWorkspace() {
   const [busy, setBusy] = useState(false);
   const [generating, setGenerating] = useState(false);
   const [progress, setProgress] = useState<{ runId: string; competitors?: { id: string; name: string; status: string }[] } | null>(null);
+  const [stopping, setStopping] = useState(false);
+  const { markPendingNavigation, tryNavigateToCompletedBriefing } =
+    usePendingBriefingNavigation();
 
   const refresh = useCallback(async () => {
     const [cRes, sRes, pRes] = await Promise.all([
@@ -27,8 +31,15 @@ export function EmptyWorkspace() {
     if (sRes.ok) setSettings(((await sRes.json()) as { settings: Settings }).settings);
     if (pRes.ok) {
       const data = (await pRes.json()) as {
-        presentations: { status: string; runId: string; progressJson?: string }[];
+        presentations: {
+          id: string;
+          status: string;
+          runId: string;
+          hasDeck: number | boolean;
+          progressJson?: string;
+        }[];
       };
+      tryNavigateToCompletedBriefing(data.presentations);
       const inflight = data.presentations.find(
         (p) => p.status === "queued" || p.status === "running",
       );
@@ -42,7 +53,7 @@ export function EmptyWorkspace() {
         setProgress(null);
       }
     }
-  }, []);
+  }, [tryNavigateToCompletedBriefing]);
 
   useEffect(() => {
     void refresh();
@@ -50,13 +61,31 @@ export function EmptyWorkspace() {
     return () => clearInterval(t);
   }, [refresh]);
 
+  async function stopGeneration() {
+    if (!progress?.runId || stopping) return;
+    setStopping(true);
+    try {
+      await fetch(`/api/runs/${progress.runId}/cancel`, {
+        method: "POST",
+        headers: { Origin: window.location.origin },
+      });
+      await refresh();
+    } finally {
+      setStopping(false);
+    }
+  }
+
   async function generate() {
     setBusy(true);
-    await fetch("/api/presentations", {
+    const res = await fetch("/api/presentations", {
       method: "POST",
       headers: { Origin: window.location.origin },
     });
     setBusy(false);
+    if (res.ok) {
+      const body = (await res.json()) as { runId: string };
+      markPendingNavigation(body.runId);
+    }
     await refresh();
   }
 
@@ -69,7 +98,12 @@ export function EmptyWorkspace() {
         </p>
         {generating && progress ? (
           <div className="mt-6 text-left">
-            <GenerationProgress runId={progress.runId} competitors={progress.competitors} />
+            <GenerationProgress
+              runId={progress.runId}
+              competitors={progress.competitors}
+              onStop={stopGeneration}
+              stopping={stopping}
+            />
           </div>
         ) : (
           <Button className="mt-6" onClick={generate} disabled={busy} aria-label="Generate briefing">

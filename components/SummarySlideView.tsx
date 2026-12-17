@@ -5,9 +5,11 @@ import type { EvidencePayload } from "@/components/EvidenceDrawer";
 
 export function SummarySlideView({
   slide,
+  displayTimeZone,
   onOpenEvidence,
 }: {
   slide: Extract<SlideDefinition, { type: "summary" }>;
+  displayTimeZone: string;
   onOpenEvidence: (p: EvidencePayload | null) => void;
 }) {
   return (
@@ -16,7 +18,7 @@ export function SummarySlideView({
         <h2 className="text-2xl font-semibold tracking-tight text-foreground">{slide.title}</h2>
         <p className="mt-2 text-sm text-muted-foreground">{slide.comparisonPeriod}</p>
         <p className="mt-1 text-xs text-muted-foreground">
-          Generated {formatBriefingDate(slide.generatedAt)}
+          Generated {formatBriefingDate(slide.generatedAt, displayTimeZone)}
         </p>
       </div>
 

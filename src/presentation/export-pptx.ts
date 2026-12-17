@@ -2,19 +2,10 @@ import fs from "node:fs";
 import path from "node:path";
 import pptxgen from "pptxgenjs";
 import { presentationSourceUrl } from "@/lib/source-url";
-import type { PricingPlanRow } from "@/src/core/pricing";
+import { normalizePriceDisplayString } from "@/src/core/format-display-price";
+import { getComparisonRowsForSlide } from "@/src/core/pricing-comparison";
 import { containRect, readPngDimensions } from "@/src/presentation/png-dimensions";
 import type { SlideModel } from "./slide-model";
-
-function formatPlanLine(p: PricingPlanRow): string {
-  const basis =
-    p.billingBasis === "per_seat"
-      ? ", per seat"
-      : p.billingBasis === "flat_monthly"
-        ? ", flat monthly"
-        : "";
-  return `${p.planName}: ${p.amountText} (${p.interval}${basis})`;
-}
 
 const CHARCOAL = "252525";
 const MUTED = "696560";
@@ -213,10 +204,87 @@ export async function writePptx(model: SlideModel, outPath: string): Promise<voi
       hyperlink: { url: linkUrl },
     });
 
+    const slideBottom = 5.05;
     const imgX = 0.55;
-    const imgY = 1.42;
-    const imgW = 5.4;
-    const imgH = 3.55;
+    const imgW = isPricing ? 9.0 : 5.4;
+    let imgY = 1.35;
+    let imgH = isPricing ? 2.4 : 3.55;
+
+    if (isPricing) {
+      const rows = getComparisonRowsForSlide(slide);
+      const tableX = 0.45;
+      const tableW = 9.1;
+      const tableY = 1.2;
+      const rowH = 0.26;
+      if (rows.length === 0) {
+        s.addText("No verified plans extracted from this capture.", {
+          x: tableX,
+          y: tableY,
+          w: tableW,
+          fontSize: 10,
+          color: MUTED,
+        });
+        imgY = tableY + 0.45;
+      } else {
+        const changeCell = (r: (typeof rows)[0]) => {
+          const base = r.changeLabel;
+          return r.changeAmountLabel ? `${base} (${r.changeAmountLabel})` : base;
+        };
+        const tableRow = (cells: string[]) =>
+          cells.map((text) => ({ text, options: { fontSize: 9, color: CHARCOAL } }));
+        const maxTableH = 2.55;
+        const maxBody = Math.max(1, Math.floor((maxTableH - 0.34) / rowH));
+        const visible = rows.slice(0, maxBody);
+        const tableRows = [
+          tableRow(["Plan", "Current price", "Previous price", "Change", "Evidence"]),
+          ...visible.map((r) =>
+            tableRow([
+              r.planName,
+              normalizePriceDisplayString(r.currentPriceText),
+              r.previousPriceText
+                ? normalizePriceDisplayString(r.previousPriceText)
+                : "—",
+              changeCell(r),
+              "View",
+            ]),
+          ),
+        ];
+        const tableH = 0.34 + visible.length * rowH;
+        s.addTable(tableRows, {
+          x: tableX,
+          y: tableY,
+          w: tableW,
+          h: tableH,
+          colW: [1.35, 2.0, 2.0, 1.55, 0.9],
+          fontSize: 9,
+          color: CHARCOAL,
+          border: { pt: 0.5, color: "DDDDDD" },
+          autoPage: false,
+          valign: "middle",
+        });
+        imgY = tableY + tableH + 0.12;
+        if (visible.length < rows.length) {
+          s.addText(`+${rows.length - visible.length} more plans — see briefloop`, {
+            x: tableX,
+            y: imgY - 0.1,
+            w: tableW,
+            fontSize: 7,
+            color: MUTED,
+          });
+        }
+        const notes = rows
+          .map(
+            (r) =>
+              `${r.planName}: current ${r.currentObservedAt.slice(0, 16)}` +
+              (r.previousObservedAt ? `; prior ${r.previousObservedAt.slice(0, 16)}` : "") +
+              ` — ${linkUrl}`,
+          )
+          .join("\n");
+        s.addNotes(`Pricing comparison evidence:\n${notes}`);
+      }
+      imgH = Math.max(1.5, slideBottom - imgY);
+    }
+
     if (slide.imagePath && fs.existsSync(slide.imagePath)) {
       const dims = readPngDimensions(slide.imagePath);
       if (dims) {
@@ -234,31 +302,11 @@ export async function writePptx(model: SlideModel, outPath: string): Promise<voi
     } else {
       s.addText("Screenshot unavailable — not a verified capture", {
         x: imgX,
-        y: imgY + 1.4,
+        y: imgY + imgH / 2 - 0.2,
         w: imgW,
         fontSize: 11,
         color: MUTED,
         align: "center",
-      });
-    }
-
-    if (isPricing) {
-      const planLines = slide.plans.map(formatPlanLine).join("\n");
-      const cropNote = slide.fullCapturePath
-        ? "\n\n(Slide image: top pricing-region crop; full page kept as evidence artifact.)"
-        : "";
-      const body =
-        planLines.length > 0
-          ? `${planLines}\n\nSource: ${linkUrl}${cropNote}`
-          : "No verified plans extracted from this capture.";
-      s.addText(body, {
-        x: 6.15,
-        y: 1.42,
-        w: 3.5,
-        fontSize: 11,
-        h: 3.2,
-        color: CHARCOAL,
-        valign: "top",
       });
     }
   }

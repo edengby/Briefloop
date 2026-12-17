@@ -1,0 +1,52 @@
+{
+  "built_for": "maya",
+  "items": [
+    {
+      "id": "pricing-different-intervals",
+      "source_ids": [
+        "different-intervals"
+      ],
+      "confidence": 0.85,
+      "action": "Update the Replit battlecard: Core is now $180/year (was $20). Brief sales before the next pipeline review.",
+      "why": "replit.com/pricing (supplied) shows Core at $180/annual, compared to $20/annual on the selected baseline. Plan and billing interval match.",
+      "competitor": "Replit",
+      "change_type": "price_change",
+      "previous": {
+        "plan": "Core",
+        "amount": 20,
+        "currency": "USD",
+        "interval": "annual"
+      },
+      "current": {
+        "plan": "Core",
+        "amount": 180,
+        "currency": "USD",
+        "interval": "annual"
+      },
+      "evidence": {
+        "source": "replit.com/pricing",
+        "text_excerpt": "Core plan shown at $180/year (was $20/month last week)."
+      },
+      "evidence_mode": "supplied"
+    }
+  ],
+  "skipped": [
+    {
+      "id": "offer-up-to",
+      "reason": "Could not parse plan, price, and billing context from signal text."
+    },
+    {
+      "id": "offer-student",
+      "reason": "Could not parse plan, price, and billing context from signal text."
+    },
+    {
+      "id": "offer-temp",
+      "reason": "No comparable prior price in signal; cannot verify a pricing change."
+    }
+  ],
+  "run": {
+    "started_at": "2026-12-17T08:36:27.498Z",
+    "cost_usd": 0,
+    "errors": []
+  }
+}

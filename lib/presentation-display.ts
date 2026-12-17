@@ -1,3 +1,5 @@
+import { formatBriefingHistoryLine } from "@/lib/time-display";
+
 export function presentationListTitle(opts: {
   title: string;
   hasDeck: boolean;
@@ -17,23 +19,9 @@ export function historyEntryPrimary(kind: string): string {
 
 export function historyEntrySecondary(
   createdAtIso: string,
-  timezone: string,
+  displayTimeZone: string,
 ): string {
-  const d = new Date(createdAtIso);
-  if (Number.isNaN(d.getTime())) return createdAtIso;
-  const date = new Intl.DateTimeFormat(undefined, {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-    timeZone: timezone,
-  }).format(d);
-  const time = new Intl.DateTimeFormat(undefined, {
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: false,
-    timeZone: timezone,
-  }).format(d);
-  return `${date} · ${time}`;
+  return formatBriefingHistoryLine(createdAtIso, displayTimeZone);
 }
 
 export function generationStepLabel(

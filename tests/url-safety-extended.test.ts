@@ -48,9 +48,19 @@ describe("url-safety extended", () => {
     expect(shouldAbortBrowserRequest("https://lovable.dev/x", allow).abort).toBe(false);
   });
 
-  it("hostAllowedForNavigation is exact host match", () => {
+  it("hostAllowedForNavigation allows same host and subdomains", () => {
     const allow = new Set(["bolt.new"]);
     expect(hostAllowedForNavigation(new URL("https://bolt.new/pricing"), allow)).toBe(true);
-    expect(hostAllowedForNavigation(new URL("https://www.bolt.new/pricing"), allow)).toBe(false);
+    expect(hostAllowedForNavigation(new URL("https://www.bolt.new/pricing"), allow)).toBe(true);
+    expect(hostAllowedForNavigation(new URL("https://evil.example/pricing"), allow)).toBe(false);
+  });
+
+  it("allows competitor CDN subdomains for Playwright asset loads", () => {
+    const allow = new Set(["replit.com"]);
+    expect(shouldAbortBrowserRequest("https://cdn.replit.com/_next/static/chunk.js", allow).abort).toBe(
+      false,
+    );
+    expect(shouldAbortBrowserRequest("https://replit.com/pricing", allow).abort).toBe(false);
+    expect(shouldAbortBrowserRequest("https://notreplit.com/", allow).abort).toBe(true);
   });
 });

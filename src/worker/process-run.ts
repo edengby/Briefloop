@@ -24,6 +24,7 @@ import { BRIEFLOOP_CONFIG } from "@/src/config";
 import { getArtifactRoot, getDb } from "@/src/storage/db";
 import { logRunEvent, setRunProgress } from "@/src/storage/run-log";
 import { listMarketEventsForPresentation } from "@/src/monitoring/market-events";
+import { buildPricingComparisonRows } from "@/src/core/pricing-comparison-build";
 import type { MarketActivitySlideItem } from "@/src/monitoring/market-event-types";
 
 type CompetitorRow = {
@@ -33,10 +34,7 @@ type CompetitorRow = {
   pricing_url: string;
 };
 
-function siteHookFor(id: string): SiteHook {
-  if (id === "lovable" || id === "replit" || id === "bolt") return id;
-  return "generic";
-}
+const SITE_HOOK_GENERIC: SiteHook = "generic";
 
 function persistCapture(
   runId: string,
@@ -206,7 +204,7 @@ export async function processRun(runId: string): Promise<void> {
         sourceUrl: pricing.finalUrl,
         capturedAt: pricing.collectedAt,
         htmlPath: pricing.htmlPath,
-        siteHook: siteHookFor(competitor.id),
+        siteHook: SITE_HOOK_GENERIC,
         renderedText: pricing.renderedTextSample ?? "",
       });
       if (extraction.coverageLimitations.length > 0) {
@@ -294,6 +292,15 @@ export async function processRun(runId: string): Promise<void> {
         if (!cmp.comparable && cmp.reason && baselineRunId) {
           partialWarning = partialWarning ?? cmp.reason;
         }
+
+        pricingSlide.comparisonRows = buildPricingComparisonRows(db, competitor.id, {
+          plans: pricingSlide.plans,
+          captureId: pricingSlide.captureId,
+          capturedAt: pricingSlide.capturedAt,
+          sourceUrl: pricingSlide.sourceUrl,
+          requestedUrl: pricingSlide.requestedUrl,
+          pricingVerified: pricingSlide.pricingVerified,
+        });
       }
     } else if (pricing.status !== "ok") {
       const stale = latestVerifiedStaleCapture(runId, competitor.id, "pricing");

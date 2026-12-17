@@ -1,0 +1,90 @@
+{
+  "time": "2026-12-17T08:36:23.837Z",
+  "source": "controlled local CLI. No remote API tested.",
+  "cases": [
+    {
+      "case": "01-sample-v4.json",
+      "durationMs": 607,
+      "status": "PASS",
+      "signals": 8,
+      "items": 1,
+      "skipped": 7,
+      "costUsd": 0,
+      "contract": [],
+      "quality": [],
+      "review": []
+    },
+    {
+      "case": "02-unseen-mixed.json",
+      "durationMs": 601,
+      "status": "PASS",
+      "signals": 3,
+      "items": 2,
+      "skipped": 1,
+      "costUsd": 0,
+      "contract": [],
+      "quality": [],
+      "review": []
+    },
+    {
+      "case": "03-no-change.json",
+      "durationMs": 603,
+      "status": "PASS",
+      "signals": 2,
+      "items": 0,
+      "skipped": 2,
+      "costUsd": 0,
+      "contract": [],
+      "quality": [],
+      "review": []
+    },
+    {
+      "case": "04-unavailable-and-untrusted.json",
+      "durationMs": 644,
+      "status": "PASS",
+      "signals": 4,
+      "items": 0,
+      "skipped": 4,
+      "costUsd": 0,
+      "contract": [],
+      "quality": [],
+      "review": []
+    },
+    {
+      "case": "05-reused-id-different-values.json",
+      "durationMs": 620,
+      "status": "PASS",
+      "signals": 2,
+      "items": 1,
+      "skipped": 1,
+      "costUsd": 0,
+      "contract": [],
+      "quality": [],
+      "review": []
+    },
+    {
+      "case": "06-offers-and-intervals.json",
+      "durationMs": 613,
+      "status": "FAIL",
+      "signals": 4,
+      "items": 1,
+      "skipped": 3,
+      "costUsd": 0,
+      "contract": [],
+      "quality": [
+        "different-intervals should be skipped for this Maya pricing policy"
+      ],
+      "review": [
+        "offer-up-to skipped. Review whether file mode supports promotions.",
+        "offer-student skipped. Review whether file mode supports promotions.",
+        "offer-temp skipped. Review whether file mode supports promotions."
+      ]
+    }
+  ],
+  "counts": {
+    "PASS": 5,
+    "FAIL": 1,
+    "REVIEW": 0,
+    "NOT_RUN": 0
+  }
+}

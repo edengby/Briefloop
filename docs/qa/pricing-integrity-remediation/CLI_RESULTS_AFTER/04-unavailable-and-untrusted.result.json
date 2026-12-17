@@ -1,0 +1,27 @@
+{
+  "built_for": "maya",
+  "items": [],
+  "skipped": [
+    {
+      "id": "gap-1",
+      "reason": "Could not parse plan, price, and billing context from signal text."
+    },
+    {
+      "id": "gap-2",
+      "reason": "Source is not a trusted official pricing page; cannot verify competitor pricing from this channel."
+    },
+    {
+      "id": "gap-3",
+      "reason": "Out of scope for Maya pricing intelligence; launch signals are skipped."
+    },
+    {
+      "id": "gap-4",
+      "reason": "Out of scope for Maya pricing intelligence; ad signals are skipped."
+    }
+  ],
+  "run": {
+    "started_at": "2026-12-17T08:41:58.734Z",
+    "cost_usd": 0,
+    "errors": []
+  }
+}

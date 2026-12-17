@@ -6,12 +6,15 @@ import { Download, ExternalLink } from "lucide-react";
 import type { SlideDefinition, SlideModel } from "@/src/presentation/slide-model";
 import { CaptureImage } from "@/components/CaptureImage";
 import { EvidenceDrawer, type EvidencePayload } from "@/components/EvidenceDrawer";
-import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { slideLabel, slideShortLabel } from "@/lib/slide-labels";
 import { formatBriefingDate, cn } from "@/lib/utils";
+import { useDisplayTimeZone } from "@/lib/use-display-timezone";
 import { presentationSourceUrl } from "@/lib/source-url";
 import { SummarySlideView } from "@/components/SummarySlideView";
+import { PricingComparisonTable } from "@/components/PricingComparisonTable";
+import { PricingSlideHeader } from "@/components/PricingSlideHeader";
+import { PricingCapturePreview } from "@/components/PricingCapturePreview";
 import {
   captureDiagnosticNote,
   captureUnavailableLabel,
@@ -27,6 +30,7 @@ type Meta = {
 };
 
 export function BriefingViewer({ presentationId }: { presentationId: string }) {
+  const displayTimeZone = useDisplayTimeZone();
   const [model, setModel] = useState<SlideModel | null>(null);
   const [meta, setMeta] = useState<Meta | null>(null);
   const [index, setIndex] = useState(0);
@@ -93,7 +97,9 @@ export function BriefingViewer({ presentationId }: { presentationId: string }) {
         <div className="min-w-0">
           <h1 className="truncate text-base font-semibold">{meta?.title ?? "Briefing"}</h1>
           <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-muted">
-            {meta ? <span>{formatBriefingDate(meta.createdAt)}</span> : null}
+            {meta ? (
+              <span>{formatBriefingDate(meta.createdAt, displayTimeZone)}</span>
+            ) : null}
             {meta ? <StatusBadge status={meta.status} /> : null}
             {meta?.kind === "scheduled" ? <span>Weekly</span> : <span>Manual</span>}
           </div>
@@ -101,7 +107,7 @@ export function BriefingViewer({ presentationId }: { presentationId: string }) {
         <DownloadLink id={presentationId} ready={loadState === "ready" && Boolean(model)} />
       </header>
 
-      <div className="flex min-h-0 flex-1 flex-col overflow-hidden bg-background px-6 py-4">
+      <div className="flex min-h-0 flex-1 flex-col overflow-hidden bg-background px-6 py-2">
         {loadState === "error" ? (
           <p className="text-sm text-destructive" role="alert">
             Could not load this briefing. Try refreshing or pick another item from the sidebar.
@@ -114,6 +120,7 @@ export function BriefingViewer({ presentationId }: { presentationId: string }) {
           <SlideCanvas
             presentationId={presentationId}
             slide={slide}
+            displayTimeZone={displayTimeZone}
             lightbox={lightbox}
             onLightbox={setLightbox}
             onOpenEvidence={setEvidence}
@@ -142,27 +149,9 @@ export function BriefingViewer({ presentationId }: { presentationId: string }) {
             </button>
           ))}
         </div>
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex gap-2">
-            <Button
-              variant="secondary"
-              disabled={index <= 0}
-              onClick={() => setIndex((i) => Math.max(0, i - 1))}
-            >
-              Previous
-            </Button>
-            <Button
-              variant="secondary"
-              disabled={index >= total - 1}
-              onClick={() => setIndex((i) => Math.min(total - 1, i + 1))}
-            >
-              Next
-            </Button>
-          </div>
-          <p className="text-xs text-muted-foreground tabular-nums">
-            Slide {index + 1} / {total}
-          </p>
-        </div>
+        <p className="text-right text-xs text-muted-foreground tabular-nums">
+          Slide {index + 1} / {total}
+        </p>
       </footer>
       ) : null}
 
@@ -226,21 +215,29 @@ function Thumb({
 function SlideCanvas({
   presentationId,
   slide,
+  displayTimeZone,
   lightbox,
   onLightbox,
   onOpenEvidence,
 }: {
   presentationId: string;
   slide: SlideDefinition;
+  displayTimeZone: string;
   lightbox: boolean;
   onLightbox: (v: boolean) => void;
   onOpenEvidence: (p: EvidencePayload | null) => void;
 }) {
   if (slide.type === "summary") {
     return (
-      <div className="mx-auto flex w-full max-w-5xl flex-1 items-center justify-center py-2">
-        <div className="aspect-video w-full max-h-[min(56vh,720px)] overflow-hidden rounded-lg border border-border bg-surface shadow-sm">
-          <SummarySlideView slide={slide} onOpenEvidence={onOpenEvidence} />
+      <div className="mx-auto flex min-h-0 w-full max-w-5xl flex-1 flex-col overflow-hidden py-1">
+        <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg border border-border bg-surface shadow-sm">
+          <div className="min-h-0 flex-1 overflow-hidden">
+            <SummarySlideView
+              slide={slide}
+              displayTimeZone={displayTimeZone}
+              onOpenEvidence={onOpenEvidence}
+            />
+          </div>
         </div>
       </div>
     );
@@ -250,111 +247,75 @@ function SlideCanvas({
     slide.presentationSourceUrl ?? presentationSourceUrl(slide.requestedUrl, slide.sourceUrl);
   const unavailableLabel = captureUnavailableLabel(slide.status, slide.freshnessLabel);
   const diagnostic = captureDiagnosticNote(slide.status, slide.freshnessLabel);
+  const isPricing = slide.captureKind === "pricing";
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto">
-      <div className="flex flex-wrap items-start justify-between gap-2">
-        <section>
-          <h2 className="text-sm font-semibold">
-            {slide.competitorName} — {slide.captureKind === "home" ? "Homepage" : "Pricing"}
-          </h2>
-          {slide.status !== "ok" ? (
-            <p className="mt-1 text-sm text-warning">{unavailableLabel}</p>
-          ) : slide.freshnessLabel ? (
-            <p className="mt-1 text-xs text-muted-foreground">{slide.freshnessLabel}</p>
-          ) : null}
-          {diagnostic ? (
-            <p className="mt-1 text-xs text-muted-foreground">{diagnostic}</p>
-          ) : null}
-          {slide.captureKind === "pricing" && slide.pricingVerified === false && slide.status === "ok" ? (
-            <p className="mt-1 text-xs text-warning">Pricing extraction unverified on this capture.</p>
-          ) : null}
-          <p className="mt-1 text-xs text-muted-foreground">
-            Captured {formatBriefingDate(slide.capturedAt)}
-          </p>
-          <a
-            href={sourceLink}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mt-1 inline-flex items-center gap-1 text-xs text-link hover:underline break-all"
-          >
-            Source <ExternalLink className="h-3 w-3 shrink-0" />
-          </a>
-        </section>
-        {slide.captureKind === "pricing" ? (
-          <Button
-            variant="secondary"
-            className="shrink-0"
-            onClick={() => onOpenEvidence({ mode: "pricing", slide })}
-          >
-            View evidence
-          </Button>
-        ) : null}
-      </div>
-
-      <div className="mx-auto flex w-full max-w-5xl min-h-0 flex-1 items-center justify-center">
-        <button
-          type="button"
-          className="aspect-video w-full max-h-[min(56vh,720px)] overflow-hidden rounded-lg border border-border bg-surface shadow-sm"
-          onClick={() => onLightbox(!lightbox)}
-          aria-label="Open full-size screenshot"
-        >
-          <CaptureImage
-            key={imgUrl}
-            src={imgUrl}
-            alt={`${slide.competitorName} ${slide.captureKind} screenshot`}
-            className="h-full w-full min-h-[200px] object-contain bg-sidebar"
-            unavailableLabel={unavailableLabel}
+    <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+      {isPricing ? (
+        <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-hidden">
+          <PricingSlideHeader
+            slide={slide}
+            sourceLink={sourceLink}
+            displayTimeZone={displayTimeZone}
+            onOpenEvidence={onOpenEvidence}
           />
-        </button>
-      </div>
-
-      {slide.captureKind === "pricing" ? (
-        <PricingPlans slide={slide} onOpenEvidence={onOpenEvidence} />
-      ) : null}
+          <PricingComparisonTable
+            slide={slide}
+            displayTimeZone={displayTimeZone}
+            onOpenEvidence={onOpenEvidence}
+          />
+          <PricingCapturePreview
+            className="min-h-0 flex-1"
+            src={imgUrl}
+            alt={`${slide.competitorName} pricing screenshot`}
+            unavailableLabel={unavailableLabel}
+            onOpenLightbox={() => onLightbox(true)}
+          />
+        </div>
+      ) : (
+        <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-hidden">
+          <div className="flex shrink-0 flex-wrap items-start justify-between gap-2">
+            <section className="min-w-0 flex-1">
+              <h2 className="text-sm font-semibold">
+                {slide.competitorName} — Homepage
+              </h2>
+              <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-muted-foreground">
+                {slide.status !== "ok" ? (
+                  <span className="text-warning">{unavailableLabel}</span>
+                ) : slide.freshnessLabel ? (
+                  <span>{slide.freshnessLabel}</span>
+                ) : null}
+                {diagnostic ? <span>{diagnostic}</span> : null}
+                <span>Captured {formatBriefingDate(slide.capturedAt, displayTimeZone)}</span>
+                <a
+                  href={sourceLink}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 text-link hover:underline"
+                >
+                  Source <ExternalLink className="h-3 w-3 shrink-0" />
+                </a>
+              </div>
+            </section>
+          </div>
+          <div className="mx-auto flex min-h-0 w-full max-w-5xl flex-1 items-center justify-center overflow-hidden">
+            <button
+              type="button"
+              className="flex h-full max-h-full w-full items-center justify-center overflow-hidden rounded-lg border border-border bg-surface shadow-sm ring-1 ring-border/60"
+              onClick={() => onLightbox(!lightbox)}
+              aria-label="Open full-size screenshot"
+            >
+              <CaptureImage
+                key={imgUrl}
+                src={imgUrl}
+                alt={`${slide.competitorName} homepage screenshot`}
+                className="max-h-full max-w-full bg-sidebar object-contain"
+                unavailableLabel={unavailableLabel}
+              />
+            </button>
+          </div>
+        </div>
+      )}
     </div>
-  );
-}
-
-function PricingPlans({
-  slide,
-  onOpenEvidence,
-}: {
-  slide: Extract<SlideDefinition, { type: "competitor" }>;
-  onOpenEvidence: (p: EvidencePayload | null) => void;
-}) {
-  if (slide.plans.length === 0) {
-    return (
-      <p className="text-sm text-muted">
-        {slide.status === "ok"
-          ? "No verified plan prices extracted from this capture."
-          : "Pricing details unavailable — see status above."}
-      </p>
-    );
-  }
-  return (
-    <ul className="mx-auto w-full max-w-5xl space-y-2 text-sm">
-      {slide.plans.map((p) => (
-        <li
-          key={p.planKey}
-          className="flex flex-wrap items-baseline justify-between gap-2 rounded-md border border-border px-3 py-2"
-        >
-          <span className="font-medium">
-            {p.planName}: {p.amountText}{" "}
-            <span className="text-muted">
-              ({p.interval}
-              {p.billingBasis === "per_seat" ? ", per seat" : ""})
-            </span>
-          </span>
-          <button
-            type="button"
-            className="text-xs text-link hover:underline"
-            onClick={() => onOpenEvidence({ mode: "pricing", slide })}
-          >
-            Evidence
-          </button>
-        </li>
-      ))}
-    </ul>
   );
 }
 

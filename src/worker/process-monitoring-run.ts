@@ -30,10 +30,7 @@ type CompetitorRow = {
   pricing_url: string;
 };
 
-function siteHookFor(id: string): SiteHook {
-  if (id === "lovable" || id === "replit" || id === "bolt") return id;
-  return "generic";
-}
+const SITE_HOOK_GENERIC: SiteHook = "generic";
 
 function regularPlansOnly(plans: PricingPlanRow[]): PricingPlanRow[] {
   return plans.filter((p) => !p.amountText?.toLowerCase().includes("promo"));
@@ -148,7 +145,7 @@ export async function processMonitoringRun(runId: string): Promise<void> {
           sourceUrl: pricing.finalUrl,
           capturedAt: pricing.collectedAt,
           htmlPath: pricing.htmlPath,
-          siteHook: siteHookFor(competitor.id),
+          siteHook: SITE_HOOK_GENERIC,
           renderedText: pricing.renderedTextSample ?? "",
         });
         metrics.openaiRequests += extraction.openAi ? 1 : 0;

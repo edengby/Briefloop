@@ -14,6 +14,10 @@ export async function collectPage(
   if (collectionProvider() === "playwright") {
     return collectPageViaPlaywright(runId, competitorId, kind, url);
   }
+  /** Pricing pages often need live toggles/cookies; use Playwright for any competitor URL. */
+  if (kind === "pricing") {
+    return collectPageViaPlaywright(runId, competitorId, kind, url);
+  }
   const fc = await collectPageViaFirecrawl(runId, competitorId, kind, url);
   if (fc.status === "ok") return fc;
   return collectPageViaPlaywright(runId, competitorId, kind, url);

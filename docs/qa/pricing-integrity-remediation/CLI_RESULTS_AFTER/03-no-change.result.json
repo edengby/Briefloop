@@ -1,0 +1,19 @@
+{
+  "built_for": "maya",
+  "items": [],
+  "skipped": [
+    {
+      "id": "unchg-b",
+      "reason": "No pricing change between prior and current amounts in signal."
+    },
+    {
+      "id": "unchg-a",
+      "reason": "No pricing change between prior and current amounts in signal."
+    }
+  ],
+  "run": {
+    "started_at": "2026-12-17T08:41:58.101Z",
+    "cost_usd": 0,
+    "errors": []
+  }
+}

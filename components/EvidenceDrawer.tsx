@@ -3,12 +3,20 @@
 import { useEffect, useId, useRef } from "react";
 import { X } from "lucide-react";
 import type { DeckFinding, SlideDefinition } from "@/src/presentation/slide-model";
+import type { PricingComparisonRow } from "@/src/core/pricing-comparison";
 import type { PricingChange } from "@/src/core/compare";
 import { formatBriefingDate, cn } from "@/lib/utils";
+import { useDisplayTimeZone } from "@/lib/use-display-timezone";
 
 export type EvidencePayload =
   | { mode: "summary"; findings: DeckFinding[] }
-  | { mode: "pricing"; slide: Extract<SlideDefinition, { type: "competitor" }> };
+  | { mode: "pricing"; slide: Extract<SlideDefinition, { type: "competitor" }> }
+  | {
+      mode: "pricing-row";
+      slide: Extract<SlideDefinition, { type: "competitor" }>;
+      row: PricingComparisonRow;
+      focus: "current" | "previous";
+    };
 
 function describeChange(c: PricingChange): string {
   if (c.kind === "price_change") {
@@ -28,6 +36,7 @@ export function EvidenceDrawer({
   payload: EvidencePayload | null;
   onClose: () => void;
 }) {
+  const displayTimeZone = useDisplayTimeZone();
   const titleId = useId();
   const closeRef = useRef<HTMLButtonElement>(null);
 
@@ -99,6 +108,58 @@ export function EvidenceDrawer({
                 </section>
               ))
             : null}
+          {payload.mode === "pricing-row" ? (
+            <>
+              <div>
+                <p className="text-xs text-muted">Plan</p>
+                <p className="font-medium">{payload.row.planName}</p>
+              </div>
+              <div>
+                <p className="text-xs text-muted">
+                  {payload.focus === "previous" ? "Previous observation" : "Current capture"}
+                </p>
+                <p>
+                  {formatBriefingDate(
+                    payload.focus === "previous" && payload.row.previousObservedAt
+                      ? payload.row.previousObservedAt
+                      : payload.row.currentObservedAt,
+                    displayTimeZone,
+                  )}
+                </p>
+              </div>
+              <div>
+                <p className="text-xs text-muted">Source</p>
+                <a
+                  href={
+                    payload.focus === "previous" && payload.row.previousSourceUrl
+                      ? payload.row.previousSourceUrl
+                      : payload.row.currentSourceUrl
+                  }
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-link break-all hover:underline"
+                >
+                  {(payload.focus === "previous" && payload.row.previousSourceUrl) ||
+                    payload.row.currentSourceUrl}
+                </a>
+              </div>
+              <p className="text-xs text-muted">
+                Capture ID:{" "}
+                {payload.focus === "previous" && payload.row.previousCaptureId
+                  ? payload.row.previousCaptureId
+                  : payload.row.currentCaptureId}
+              </p>
+              {(payload.focus === "previous"
+                ? payload.row.previousEvidenceSnippet
+                : payload.row.evidenceSnippet) ? (
+                <p className="rounded-md border border-border bg-sidebar p-2 text-xs whitespace-pre-wrap">
+                  {payload.focus === "previous"
+                    ? payload.row.previousEvidenceSnippet
+                    : payload.row.evidenceSnippet}
+                </p>
+              ) : null}
+            </>
+          ) : null}
           {payload.mode === "pricing" ? (
             <>
               <div>
@@ -114,7 +175,7 @@ export function EvidenceDrawer({
               </div>
               <div>
                 <p className="text-xs text-muted">Captured</p>
-                <p>{formatBriefingDate(payload.slide.capturedAt)}</p>
+                <p>{formatBriefingDate(payload.slide.capturedAt, displayTimeZone)}</p>
               </div>
               <p
                 className={cn(

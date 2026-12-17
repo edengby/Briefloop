@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { BRIEFLOOP_CONFIG } from "@/src/config";
+import { formatBriefingHistoryLine } from "@/lib/time-display";
+import { useDisplayTimeZone } from "@/lib/use-display-timezone";
 
 type PresentationRow = {
   id: string;
@@ -16,6 +18,7 @@ type PresentationRow = {
 };
 
 export function HomeDashboard() {
+  const displayTimeZone = useDisplayTimeZone();
   const [items, setItems] = useState<PresentationRow[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -119,7 +122,7 @@ export function HomeDashboard() {
                     <span className="font-medium text-muted">{p.title}</span>
                   )}
                   <p className="text-xs text-muted">
-                    {p.status} · {p.createdAt}
+                    {p.status} · {formatBriefingHistoryLine(p.createdAt, displayTimeZone)}
                   </p>
                 </div>
                 <div className="flex flex-col items-end gap-1">

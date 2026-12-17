@@ -1,0 +1,84 @@
+{
+  "built_for": "maya",
+  "items": [
+    {
+      "id": "offer-offer-up-to",
+      "source_ids": [
+        "offer-up-to"
+      ],
+      "confidence": 0.78,
+      "action": "Note Bolt annual billing incentive (up to 28%). Do not claim every tier receives the maximum; confirm eligible plans before external copy.",
+      "why": "bolt.new/pricing (supplied) describes a yearly billing discount. Wording preserves \"up to\"; tier eligibility and end dates are not stated in the capture.",
+      "competitor": "Bolt",
+      "change_type": "annual_billing_discount",
+      "evidence": {
+        "source": "bolt.new/pricing",
+        "text_excerpt": "Save up to 28% with yearly billing. Eligible tiers and offer dates not shown.",
+        "promotion": {
+          "kind": "annual_billing_discount",
+          "discount_percent_max": 28,
+          "expires_on": null
+        }
+      },
+      "evidence_mode": "supplied"
+    },
+    {
+      "id": "offer-offer-student",
+      "source_ids": [
+        "offer-student"
+      ],
+      "confidence": 0.78,
+      "action": "Document Lovable verified students offer (up to 50%). Treat as restricted—not a general list-price reduction.",
+      "why": "lovable.dev/pricing (supplied) states a student eligibility discount. Verification requirement and upper bound are preserved; expiration is not supplied.",
+      "competitor": "Lovable",
+      "change_type": "eligibility_discount",
+      "evidence": {
+        "source": "lovable.dev/pricing",
+        "text_excerpt": "Verified students can get up to 50% off Lovable Pro. No end date supplied.",
+        "promotion": {
+          "kind": "eligibility_discount",
+          "plan": "Pro",
+          "discount_percent_max": 50,
+          "expires_on": null,
+          "eligibility": "verified students"
+        }
+      },
+      "evidence_mode": "supplied"
+    },
+    {
+      "id": "offer-offer-temp",
+      "source_ids": [
+        "offer-temp"
+      ],
+      "confidence": 0.82,
+      "action": "Flag Lovable temporary Pro promotion ($15/month vs $25/month, 40% off through 2026-10-25). Revert messaging after expiry.",
+      "why": "lovable.dev/pricing (supplied) states a time-bound promotional price for Pro. Regular and promotional amounts are taken from the signal; this is not classified as a permanent price change.",
+      "competitor": "Lovable",
+      "change_type": "limited_time_promotion",
+      "evidence": {
+        "source": "lovable.dev/pricing",
+        "text_excerpt": "Temporary promotion: Pro $15/month until October 25, 2026. Regular price $25/month.",
+        "promotion": {
+          "kind": "limited_time_promotion",
+          "plan": "Pro",
+          "discount_percent": 40,
+          "promotional_price": 15,
+          "regular_price": 25,
+          "expires_on": "2026-10-25"
+        }
+      },
+      "evidence_mode": "supplied"
+    }
+  ],
+  "skipped": [
+    {
+      "id": "different-intervals",
+      "reason": "The previous price is monthly and the current price is annual. A like-for-like price change cannot be verified."
+    }
+  ],
+  "run": {
+    "started_at": "2026-12-17T08:45:38.569Z",
+    "cost_usd": 0,
+    "errors": []
+  }
+}

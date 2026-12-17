@@ -6,12 +6,19 @@ import {
   collectBrowserContextOptions,
   launchCollectBrowser,
 } from "@/src/collectors/playwright-launch";
+import { applyCollectBrowserStealth } from "@/src/collectors/playwright-stealth";
+import {
+  briefloopPlaywrightSettleMs,
+  pricingDisplayUsesViewport,
+} from "@/src/config/pipeline";
 import {
   classifyCapturedPageContent,
   type CaptureContentClass,
 } from "@/src/core/capture-content";
-import { pricingClipRectInDocument } from "@/src/collectors/pricing-clip-browser";
-import { cropPricingPresentationScreenshot } from "@/src/collectors/pricing-region";
+import {
+  prepareHomepageViewport,
+  preparePricingCapturePage,
+} from "@/src/collectors/pricing-page-prep";
 import { getArtifactRoot } from "@/src/storage/db";
 import { validateUrl } from "@/src/core/url-safety";
 
@@ -56,9 +63,11 @@ export async function collectPageViaPlaywright(
 
   try {
     const context = await browser.newContext(collectBrowserContextOptions());
+    await applyCollectBrowserStealth(context);
     await applyBrowserNetworkPolicy(context, { allowedHosts });
     const page = await context.newPage();
     const { finalUrl } = await safeGoto(page, url, { allowedHosts });
+    await page.waitForTimeout(briefloopPlaywrightSettleMs());
     try {
       const accept = page.getByRole("button", { name: /accept|agree|allow|ok/i });
       if (await accept.isVisible({ timeout: 2500 })) await accept.click({ timeout: 2000 });
@@ -66,16 +75,9 @@ export async function collectPageViaPlaywright(
       /* no cookie banner */
     }
     if (kind === "pricing") {
-      await page.waitForLoadState("networkidle", { timeout: 12_000 }).catch(() => undefined);
-      await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight / 3));
-      await page.waitForTimeout(800);
-      await page
-        .getByText(/pro|business|pricing|plan/i)
-        .first()
-        .waitFor({ state: "visible", timeout: 10_000 })
-        .catch(() => undefined);
+      await preparePricingCapturePage(page);
     } else {
-      await page.waitForTimeout(1200);
+      await prepareHomepageViewport(page);
     }
     const htmlPath = path.join(runDir, `${kind}.html`);
     const renderedText = await page.evaluate(() =>
@@ -93,10 +95,12 @@ export async function collectPageViaPlaywright(
     if (kind === "pricing") {
       screenshotFullPath = path.join(runDir, `${kind}-full.png`);
       await page.screenshot({ path: screenshotFullPath, fullPage: true });
-      const clip = await page.evaluate(pricingClipRectInDocument);
-      if (clip) {
-        await page.screenshot({ path: screenshotPath, clip });
+      if (pricingDisplayUsesViewport()) {
+        await page.screenshot({ path: screenshotPath, fullPage: false });
       } else {
+        const { cropPricingPresentationScreenshot } = await import(
+          "@/src/collectors/pricing-region"
+        );
         await cropPricingPresentationScreenshot({
           fullScreenshotPath: screenshotFullPath,
           displayOutPath: screenshotPath,
@@ -107,6 +111,7 @@ export async function collectPageViaPlaywright(
       }
     } else {
       screenshotPath = path.join(runDir, `${kind}-viewport.png`);
+      await prepareHomepageViewport(page);
       await page.screenshot({ path: screenshotPath, fullPage: false });
     }
 
@@ -126,18 +131,51 @@ export async function collectPageViaPlaywright(
       collectionEngine: "playwright",
     };
   } catch (e) {
+    const htmlPath = path.join(runDir, `${kind}.html`);
+    const fullPath = path.join(runDir, `${kind}-full.png`);
+    const displayPath = path.join(runDir, `${kind}-display.png`);
+    let screenshotPath = "";
+    let screenshotFullPath: string | undefined;
+    let htmlPathOut = "";
+    let contentClass: CaptureContentClass = "uncertain";
+    let renderedTextSample = "";
+    if (kind === "pricing" && fs.existsSync(fullPath) && fs.existsSync(htmlPath)) {
+      try {
+        const htmlPayload = fs.readFileSync(htmlPath, "utf8");
+        renderedTextSample = htmlPayload.slice(0, 500);
+        contentClass = classifyCapturedPageContent("", htmlPayload, url);
+        const { cropPricingPresentationScreenshot } = await import(
+          "@/src/collectors/pricing-region"
+        );
+        await cropPricingPresentationScreenshot({
+          fullScreenshotPath: fullPath,
+          displayOutPath: displayPath,
+          html: htmlPayload,
+          competitorId,
+          finalUrl: url,
+        });
+        if (fs.existsSync(displayPath)) {
+          screenshotPath = displayPath;
+          screenshotFullPath = fullPath;
+          htmlPathOut = htmlPath;
+        }
+      } catch {
+        /* salvage failed */
+      }
+    }
     return {
       captureId,
       kind,
       requestedUrl: url,
       finalUrl: url,
-      screenshotPath: "",
-      htmlPath: "",
+      screenshotPath,
+      htmlPath: htmlPathOut,
+      screenshotFullPath,
       collectedAt: new Date().toISOString(),
-      status: "failed",
+      status: screenshotPath ? "ok" : "failed",
       failureCode: e instanceof Error ? e.message.slice(0, 200) : "collect_failed",
-      contentClass: "uncertain",
-      renderedTextSample: "",
+      contentClass,
+      renderedTextSample,
       collectionEngine: "playwright",
     };
   } finally {

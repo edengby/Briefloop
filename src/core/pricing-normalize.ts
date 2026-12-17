@@ -13,7 +13,13 @@ export type NormalizedPlan = {
   verified: boolean;
 };
 
-const AMOUNT_RE = /(?:US\$|\$|€|£)\s*(\d{1,3}(?:,\d{3})*(?:\.\d{2})?)/;
+const AMOUNT_RE = /(?:US\$|\$|€|£)\s*(\d{1,3}(?:,\d{3})*(?:\.\d{1,2})?)/;
+
+export function formatMoneyAmountText(amount: number, currency = "USD"): string {
+  const sym = currency === "EUR" ? "€" : currency === "GBP" ? "£" : "$";
+  if (Number.isInteger(amount)) return `${sym}${amount}`;
+  return `${sym}${amount.toFixed(2)}`;
+}
 
 export function normalizePlanRow(row: PricingPlanRow): NormalizedPlan {
   const rawText = row.amountText.trim();

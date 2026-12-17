@@ -1,0 +1,72 @@
+{
+  "built_for": "maya",
+  "items": [
+    {
+      "id": "pricing-qa-88a",
+      "source_ids": [
+        "qa-88a"
+      ],
+      "confidence": 0.85,
+      "action": "Update the Lovable battlecard: Pro is now $32/month (was $24). Brief sales before the next pipeline review.",
+      "why": "lovable.dev/pricing (supplied) shows Pro at $32/monthly, compared to $24/monthly on the selected baseline. Plan and billing interval match.",
+      "competitor": "Lovable",
+      "change_type": "price_change",
+      "previous": {
+        "plan": "Pro",
+        "amount": 24,
+        "currency": "USD",
+        "interval": "monthly"
+      },
+      "current": {
+        "plan": "Pro",
+        "amount": 32,
+        "currency": "USD",
+        "interval": "monthly"
+      },
+      "evidence": {
+        "source": "lovable.dev/pricing",
+        "text_excerpt": "Pro plan shown at $32/month (was $24 last week)."
+      },
+      "evidence_mode": "supplied"
+    },
+    {
+      "id": "pricing-qa-224",
+      "source_ids": [
+        "qa-224"
+      ],
+      "confidence": 0.85,
+      "action": "Update the Replit battlecard: Core is now $17/month (was $22). Brief sales before the next pipeline review.",
+      "why": "replit.com/pricing (supplied) shows Core at $17/monthly, compared to $22/monthly on the selected baseline. Plan and billing interval match.",
+      "competitor": "Replit",
+      "change_type": "price_change",
+      "previous": {
+        "plan": "Core",
+        "amount": 22,
+        "currency": "USD",
+        "interval": "monthly"
+      },
+      "current": {
+        "plan": "Core",
+        "amount": 17,
+        "currency": "USD",
+        "interval": "monthly"
+      },
+      "evidence": {
+        "source": "replit.com/pricing",
+        "text_excerpt": "Core plan shown at $17/month (was $22 last week)."
+      },
+      "evidence_mode": "supplied"
+    }
+  ],
+  "skipped": [
+    {
+      "id": "qa-5bd",
+      "reason": "No pricing change between prior and current amounts in signal."
+    }
+  ],
+  "run": {
+    "started_at": "2026-12-17T08:41:57.510Z",
+    "cost_usd": 0,
+    "errors": []
+  }
+}

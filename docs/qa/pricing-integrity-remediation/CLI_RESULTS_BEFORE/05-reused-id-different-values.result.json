@@ -1,0 +1,44 @@
+{
+  "built_for": "maya",
+  "items": [
+    {
+      "id": "pricing-pr-401",
+      "source_ids": [
+        "pr-401"
+      ],
+      "confidence": 0.85,
+      "action": "Update the Lovable battlecard: Pro is now $19/month (was $31). Brief sales before the next pipeline review.",
+      "why": "lovable.dev/pricing (supplied) shows Pro at $19/monthly, compared to $31/monthly on the selected baseline. Plan and billing interval match.",
+      "competitor": "Lovable",
+      "change_type": "price_change",
+      "previous": {
+        "plan": "Pro",
+        "amount": 31,
+        "currency": "USD",
+        "interval": "monthly"
+      },
+      "current": {
+        "plan": "Pro",
+        "amount": 19,
+        "currency": "USD",
+        "interval": "monthly"
+      },
+      "evidence": {
+        "source": "lovable.dev/pricing",
+        "text_excerpt": "Pro plan shown at $19/month (was $31 last week)."
+      },
+      "evidence_mode": "supplied"
+    }
+  ],
+  "skipped": [
+    {
+      "id": "new-same-49",
+      "reason": "No pricing change between prior and current amounts in signal."
+    }
+  ],
+  "run": {
+    "started_at": "2026-12-17T08:36:26.884Z",
+    "cost_usd": 0,
+    "errors": []
+  }
+}

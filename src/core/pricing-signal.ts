@@ -2,13 +2,23 @@ export type ParsedPricingClaim = {
   planName: string;
   amount: number;
   currency: string;
+  /** Current (payable) billing interval. */
   interval: string;
+  currentInterval: string;
+  previousInterval: string | null;
+  previousCurrency: string | null;
   previousAmount: number | null;
   billingBasis?: "flat" | "per_seat";
+  currentBillingBasis?: "flat" | "per_seat";
+  previousBillingBasis?: "flat" | "per_seat";
+  /** How the customer is billed when copy states billed monthly/annually. */
+  billingCommitment?: "monthly" | "annual" | "unknown";
+  currentBillingCommitment?: "monthly" | "annual" | "unknown";
+  previousBillingCommitment?: "monthly" | "annual" | "unknown";
 };
 
 const MONEY_RE =
-  /(?:US\$|USD\s*|€|EUR\s*|£|GBP\s*|\$)\s*(\d{1,3}(?:,\d{3})*(?:\.\d{2})?)|(\d{1,3}(?:,\d{3})*(?:\.\d{2})?)\s*(?:USD|EUR|GBP)/gi;
+  /(?:US\$|USD\s*|€|EUR\s*|£|GBP\s*|\$)\s*(\d{1,3}(?:,\d{3})*(?:\.\d{1,2})?)|(\d{1,3}(?:,\d{3})*(?:\.\d{1,2})?)\s*(?:USD|EUR|GBP)/gi;
 
 const KNOWN_PLANS =
   /\b(Free|Starter|Pro|Business|Teams|Team|Core|Enterprise|Hobby|Builder)\b/gi;
@@ -31,16 +41,72 @@ function currencyFromText(text: string): string {
   return "USD";
 }
 
-function intervalFromContext(text: string): string {
+function currencyForAmount(text: string, amount: number): string {
+  const amt = amount.toString().replace(".", "\\.");
+  const sym = text.match(
+    new RegExp(`((?:US\\$|\\$|€|£)|EUR\\s*|USD\\s*|GBP\\s*)\\s*${amt}`, "i"),
+  )?.[1];
+  if (sym) {
+    const s = sym.toUpperCase();
+    if (s.includes("EUR") || s.includes("€")) return "EUR";
+    if (s.includes("GBP") || s.includes("£")) return "GBP";
+    return "USD";
+  }
+  return currencyFromText(text);
+}
+
+function intervalAdjacentToAmount(text: string, amount: number): string | null {
+  const amt = String(amount);
+  const patterns = [
+    new RegExp(`(?:US\\$|\\$)\\s*${amt.replace(".", "\\.")}\\s*\\/\\s*(month|mo|year|yr)\\b`, "i"),
+    new RegExp(`${amt.replace(".", "\\.")}\\s*\\/\\s*(month|mo|year|yr)\\b`, "i"),
+  ];
+  for (const re of patterns) {
+    const m = text.match(re);
+    if (m?.[1]) return /^m/i.test(m[1]) ? "monthly" : "annual";
+  }
+  return null;
+}
+
+function intervalFromSlice(text: string, amount?: number): string | null {
+  if (amount != null) {
+    const adj = intervalAdjacentToAmount(text, amount);
+    if (adj) return adj;
+  }
   const t = text.toLowerCase();
   if (/(?:\/|\bper\s*)(?:yr|year|annual|annually)\b/.test(t)) return "annual";
   if (/\b(?:monthly|\/mo|\/month|per\s+month)\b/.test(t)) return "monthly";
-  return "monthly";
+  return null;
+}
+
+function wasClause(text: string): string | null {
+  const paren = text.match(/\(was\s+[^)]+\)/i);
+  if (paren) return paren[0];
+  const bare = text.match(/\bwas\s+[^.;,)]+/i);
+  return bare ? bare[0] : null;
+}
+
+function sliceForAmountHit(text: string, hit: MoneyHit, excludeWas = false): string {
+  if (excludeWas) {
+    const w = wasClause(text);
+    if (w && hit.index >= text.indexOf(w) && hit.index <= text.indexOf(w) + w.length) {
+      return hit.slice;
+    }
+  }
+  return hit.slice;
 }
 
 function billingBasisFromContext(text: string): "flat" | "per_seat" | undefined {
-  if (/\bper\s+seat\b|\/\s*seat\b|paid\s+seat/i.test(text)) return "per_seat";
+  if (/\bper\s+(?:paid\s+)?seat\b|\/\s*seat\b|paid\s+seat/i.test(text)) return "per_seat";
+  if (/\bflat\b/i.test(text)) return "flat";
   return undefined;
+}
+
+function billingCommitmentFromContext(text: string): "monthly" | "annual" | "unknown" {
+  const t = text.toLowerCase();
+  if (/\bbilled\s+annually\b|\bannual\s+billing\b/.test(t)) return "annual";
+  if (/\bbilled\s+monthly\b|\bmonthly\s+billing\b/.test(t)) return "monthly";
+  return "unknown";
 }
 
 type MoneyHit = { amount: number; index: number; slice: string };
@@ -86,9 +152,10 @@ function planInSlice(planName: string, slice: string): boolean {
 }
 
 function extractPreviousAmount(text: string, planName: string): number | null {
+  const moneyPrefix = "(?:US\\$|\\$|€|£|EUR\\s*|USD\\s*|GBP\\s*)";
   const patterns = [
-    /\(was\s+(?:US\$|\$|€|£)?\s*(\d[\d,.]*)(?:\/\s*seat)?[^)]*\)/i,
-    /\bwas\s+(?:US\$|\$|€|£)?\s*(\d[\d,.]*)/i,
+    new RegExp(`\\(was\\s+${moneyPrefix}?\\s*(\\d[\\d,.]*)(?:\\/\\s*seat)?[^)]*\\)`, "i"),
+    new RegExp(`\\bwas\\s+${moneyPrefix}?\\s*(\\d[\\d,.]*)(?:\\/\\s*seat)?`, "i"),
     /\b(?:previously|formerly)\b[^.;]{0,140}?(?:cost(?:s|ed)?\s+)?(?:US\$|\$|€|£)?\s*(\d[\d,.]*)/i,
     /\b(?:increased|decreased|raised|lowered)\s+from\s+(?:US\$|\$|€|£)?\s*(\d[\d,.]*)/i,
     /\bfrom\s+(?:US\$|\$|€|£)?\s*(\d[\d,.]*)\s+(?:to|→)/i,
@@ -180,6 +247,11 @@ export function parsePricingSignalText(text: string): ParsedPricingClaim | null 
   const planName = inferPlanName(normalized);
   if (!planName) return null;
 
+  const distinctPlanNames = new Set(
+    [...normalized.matchAll(KNOWN_PLANS)].map((m) => m[1]!.toLowerCase()),
+  );
+  if (distinctPlanNames.size > 1) return null;
+
   const previousAmount = extractPreviousAmount(normalized, planName);
   const amount = extractCurrentAmount(normalized, planName, previousAmount);
   if (amount === null) return null;
@@ -194,12 +266,55 @@ export function parsePricingSignalText(text: string): ParsedPricingClaim | null 
     return null;
   }
 
+  const hits = findMoneyHits(normalized);
+  const prevClause = wasClause(normalized) ?? "";
+  const currentHit =
+    hits.find((h) => h.amount === amount && (!prevClause || !prevClause.includes(String(amount)))) ??
+    hits.find((h) => h.amount === amount);
+  const previousHit = previousAmount != null ? hits.find((h) => h.amount === previousAmount) : undefined;
+
+  const currentSlice = currentHit ? sliceForAmountHit(normalized, currentHit, true) : normalized;
+  const previousSlice = prevClause || (previousHit ? previousHit.slice : normalized);
+
+  const currentInterval =
+    intervalFromSlice(currentSlice, amount) ?? intervalFromSlice(normalized, amount) ?? "monthly";
+  const previousInterval =
+    previousAmount !== null
+      ? intervalFromSlice(previousSlice, previousAmount) ??
+        intervalFromSlice(prevClause ?? previousSlice, previousAmount) ??
+        null
+      : null;
+
+  const currency = currencyForAmount(normalized, amount);
+  const previousCurrency =
+    previousAmount !== null ? currencyForAmount(normalized, previousAmount) : null;
+
+  const currentBillingBasis = billingBasisFromContext(currentSlice) ?? billingBasisFromContext(normalized);
+  const previousBillingBasis =
+    previousAmount !== null
+      ? billingBasisFromContext(previousSlice) ?? billingBasisFromContext(prevClause)
+      : undefined;
+
+  const currentBillingCommitment = billingCommitmentFromContext(currentSlice);
+  const previousBillingCommitment =
+    previousAmount !== null
+      ? billingCommitmentFromContext(previousSlice || prevClause || "")
+      : "unknown";
+
   return {
     planName,
     amount,
-    currency: currencyFromText(normalized),
-    interval: intervalFromContext(normalized),
+    currency,
+    interval: currentInterval,
+    currentInterval,
+    previousInterval,
+    previousCurrency,
     previousAmount,
-    billingBasis: billingBasisFromContext(normalized),
+    billingBasis: currentBillingBasis,
+    currentBillingBasis,
+    previousBillingBasis,
+    billingCommitment: currentBillingCommitment,
+    currentBillingCommitment,
+    previousBillingCommitment,
   };
 }

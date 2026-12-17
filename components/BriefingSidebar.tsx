@@ -12,10 +12,12 @@ import {
   historyEntrySecondary,
   presentationListTitle,
 } from "@/lib/presentation-display";
+import { useDisplayTimeZone } from "@/lib/use-display-timezone";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/dialog";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { GenerationProgress } from "@/components/GenerationProgress";
+import { usePendingBriefingNavigation } from "@/lib/use-pending-briefing-navigation";
 
 export type PresentationRow = {
   id: string;
@@ -41,8 +43,13 @@ export function BriefingSidebar({ activeId }: { activeId?: string }) {
   const [menuId, setMenuId] = useState<string | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<PresentationRow | null>(null);
   const [activeRunId, setActiveRunId] = useState<string | null>(null);
-  const [timezone, setTimezone] = useState("UTC");
+  const displayTimeZone = useDisplayTimeZone();
   const [stopping, setStopping] = useState(false);
+  const {
+    markPendingNavigation,
+    clearPendingNavigation,
+    tryNavigateToCompletedBriefing,
+  } = usePendingBriefingNavigation();
 
   const refresh = useCallback(async () => {
     const res = await fetch("/api/presentations");
@@ -50,6 +57,7 @@ export function BriefingSidebar({ activeId }: { activeId?: string }) {
     const data = (await res.json()) as {
       presentations: (PresentationRow & { progressJson?: string })[];
     };
+    tryNavigateToCompletedBriefing(data.presentations);
     setItems(
       data.presentations.map((p) => ({
         ...p,
@@ -62,22 +70,13 @@ export function BriefingSidebar({ activeId }: { activeId?: string }) {
       (p) => p.status === "queued" || p.status === "running",
     );
     setActiveRunId(inFlight?.runId ?? null);
-  }, []);
+  }, [tryNavigateToCompletedBriefing]);
 
   useEffect(() => {
     void refresh();
     const t = setInterval(refresh, 3000);
     return () => clearInterval(t);
   }, [refresh]);
-
-  useEffect(() => {
-    void (async () => {
-      const res = await fetch("/api/settings");
-      if (!res.ok) return;
-      const data = (await res.json()) as { settings?: { timezone?: string } };
-      if (data.settings?.timezone) setTimezone(data.settings.timezone);
-    })();
-  }, []);
 
   const generating = items.some((p) => p.status === "queued" || p.status === "running");
 
@@ -94,6 +93,7 @@ export function BriefingSidebar({ activeId }: { activeId?: string }) {
         const body = (await res.json().catch(() => ({}))) as { error?: string };
         setError(body.error ?? "Could not stop generation");
       }
+      clearPendingNavigation();
       await refresh();
     } finally {
       setStopping(false);
@@ -114,6 +114,7 @@ export function BriefingSidebar({ activeId }: { activeId?: string }) {
       return;
     }
     const body = (await res.json()) as { runId: string };
+    markPendingNavigation(body.runId);
     setActiveRunId(body.runId);
     await refresh();
   }
@@ -191,7 +192,7 @@ export function BriefingSidebar({ activeId }: { activeId?: string }) {
                         : "border-transparent hover:bg-surface-hover",
                     )}
                   >
-                    <RowContent p={p} timezone={timezone} />
+                    <RowContent p={p} displayTimeZone={displayTimeZone} />
                   </Link>
                 ) : (
                   <div
@@ -202,7 +203,7 @@ export function BriefingSidebar({ activeId }: { activeId?: string }) {
                         : "border-transparent opacity-80",
                     )}
                   >
-                    <RowContent p={p} timezone={timezone} />
+                    <RowContent p={p} displayTimeZone={displayTimeZone} />
                   </div>
                 )}
                 {canOpen && p.kind === "manual" && p.status !== "queued" && p.status !== "running" ? (
@@ -271,7 +272,13 @@ export function BriefingSidebar({ activeId }: { activeId?: string }) {
   );
 }
 
-function RowContent({ p, timezone }: { p: PresentationRow; timezone: string }) {
+function RowContent({
+  p,
+  displayTimeZone,
+}: {
+  p: PresentationRow;
+  displayTimeZone: string;
+}) {
   const trigger = p.kind === "scheduled" ? "Weekly" : "Manual";
   const inFlight = !p.hasDeck && (p.status === "queued" || p.status === "running" || p.status === "failed");
   const primary = inFlight
@@ -281,7 +288,7 @@ function RowContent({ p, timezone }: { p: PresentationRow; timezone: string }) {
         status: p.status,
       })
     : historyEntryPrimary(p.kind ?? "manual");
-  const secondary = historyEntrySecondary(p.createdAt, timezone);
+  const secondary = historyEntrySecondary(p.createdAt, displayTimeZone);
   return (
     <>
       <div className="text-[13px] font-medium leading-snug">{primary}</div>

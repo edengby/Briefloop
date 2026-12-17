@@ -1,15 +1,22 @@
 import type { PricingChange } from "@/src/core/compare";
 import { containsBannedWord, scrubBannedWords } from "@/src/core/banned-words";
 
+function formatUsd(amount: number): string {
+  return Number.isInteger(amount) ? String(amount) : amount.toFixed(2);
+}
+
 export function actionForChange(
   competitorName: string,
   change: PricingChange,
   banned?: string[],
+  billingBasis?: "flat" | "per_seat",
 ): string {
   let base: string;
   if (change.kind === "price_change") {
-    const dir = change.direction === "increase" ? "now" : "now";
-    base = `Update the ${competitorName} battlecard: ${change.planName} is ${dir} $${change.current.amount}/${change.current.interval === "annual" ? "year" : "month"} (was $${change.previous.amount}). Brief sales before the next pipeline review.`;
+    const unit = change.current.interval === "annual" ? "year" : "month";
+    const seat =
+      billingBasis === "per_seat" ? " per paid seat" : "";
+    base = `Update the ${competitorName} battlecard: ${change.planName} is now $${formatUsd(change.current.amount)}/${unit}${seat} (was $${formatUsd(change.previous.amount)}). Brief sales before the next pipeline review.`;
   } else if (change.kind === "plan_added") {
     base = `Review new ${competitorName} plan "${change.planName}" in competitive material before the leadership meeting.`;
   } else if (change.kind === "plan_removed") {
@@ -24,10 +31,12 @@ export function whyForChange(
   change: PricingChange,
   provenance: { sourceLabel: string; evidenceMode: string },
   banned?: string[],
+  billingBasis?: "flat" | "per_seat",
 ): string {
   let base: string;
   if (change.kind === "price_change") {
-    base = `${provenance.sourceLabel} (${provenance.evidenceMode}) shows ${change.planName} at $${change.current.amount}/${change.current.interval}, compared to $${change.previous.amount}/${change.previous.interval} on the selected baseline. Plan and billing interval match.`;
+    const seat = billingBasis === "per_seat" ? " per paid seat" : "";
+    base = `${provenance.sourceLabel} (${provenance.evidenceMode}) shows ${change.planName} at $${formatUsd(change.current.amount)}/${change.current.interval}${seat}, compared to $${formatUsd(change.previous.amount)}/${change.previous.interval}${seat} on the selected baseline. Plan and billing interval match.`;
   } else {
     base = `${provenance.sourceLabel} (${provenance.evidenceMode}) indicates a ${change.kind} for ${change.planName} under comparable extraction rules.`;
   }

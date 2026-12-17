@@ -7,6 +7,7 @@ import type { DeckFinding } from "@/src/presentation/slide-model";
 import type { AssignmentOutput } from "@/src/core/schemas/output";
 import { actionForChange, confidenceForChange, whyForChange } from "@/src/core/actions";
 import type { ParsedPricingClaim } from "@/src/core/pricing-signal";
+import { formatMoneyAmountText } from "@/src/core/pricing-normalize";
 
 export type EvidenceProvenance = {
   evidenceMode: "supplied" | "recorded" | "live" | "controlled";
@@ -44,29 +45,60 @@ export function plansFromSuppliedClaim(claim: ParsedPricingClaim): {
   baseline: PricingPlanRow[];
   current: PricingPlanRow[];
 } {
-  const snippetBase = (plan: string, amount: number) =>
-    `${plan} plan $${amount}/month on official pricing page`;
+  const unit = (interval: string) => (interval === "annual" ? "year" : "month");
+  const snippetBase = (plan: string, amount: number, interval: string) =>
+    `${plan} plan $${amount}/${unit(interval)} on official pricing page`;
+  const prevInterval = claim.previousInterval ?? claim.interval;
+  const curInterval = claim.currentInterval ?? claim.interval;
   const baseline: PricingPlanRow[] = [
     {
       planKey: claim.planName.toLowerCase().replace(/\s+/g, "-"),
       planName: claim.planName,
-      amountText: `$${claim.previousAmount}`,
-      currency: claim.currency,
-      interval: claim.interval,
-      evidenceSnippet: snippetBase(claim.planName, claim.previousAmount!),
+      amountText: formatMoneyAmountText(claim.previousAmount!, claim.previousCurrency ?? claim.currency),
+      currency: claim.previousCurrency ?? claim.currency,
+      interval: prevInterval,
+      evidenceSnippet: snippetBase(claim.planName, claim.previousAmount!, prevInterval),
+      billingBasis: claim.previousBillingBasis ?? claim.billingBasis,
     },
   ];
   const current: PricingPlanRow[] = [
     {
       planKey: baseline[0]!.planKey,
       planName: claim.planName,
-      amountText: `$${claim.amount}`,
+      amountText: formatMoneyAmountText(claim.amount, claim.currency),
       currency: claim.currency,
-      interval: claim.interval,
-      evidenceSnippet: snippetBase(claim.planName, claim.amount),
+      interval: curInterval,
+      evidenceSnippet: snippetBase(claim.planName, claim.amount, curInterval),
+      billingBasis: claim.currentBillingBasis ?? claim.billingBasis,
     },
   ];
   return { baseline, current };
+}
+
+export function priceChangeFromSuppliedClaim(claim: ParsedPricingClaim): PricingChange | null {
+  if (claim.previousAmount === null || claim.previousAmount === claim.amount) return null;
+  const prevInterval = claim.previousInterval ?? claim.interval;
+  const curInterval = claim.currentInterval ?? claim.interval;
+  if (prevInterval !== curInterval) return null;
+  const prevCur = claim.previousCurrency ?? claim.currency;
+  if (prevCur !== claim.currency) return null;
+
+  return {
+    kind: "price_change",
+    planKey: claim.planName.toLowerCase().replace(/\s+/g, "-"),
+    planName: claim.planName,
+    previous: {
+      amount: claim.previousAmount,
+      currency: prevCur,
+      interval: prevInterval,
+    },
+    current: {
+      amount: claim.amount,
+      currency: claim.currency,
+      interval: curInterval,
+    },
+    direction: claim.amount > claim.previousAmount ? "increase" : "decrease",
+  };
 }
 
 export function assignmentItemFromChange(
@@ -75,12 +107,19 @@ export function assignmentItemFromChange(
   change: PricingChange,
   provenance: EvidenceProvenance,
   banned?: string[],
+  claim?: ParsedPricingClaim,
 ): AssignmentOutput["items"][number] {
-  const action = actionForChange(competitor ?? "competitor", change, banned);
-  const why = whyForChange(change, {
-    sourceLabel: provenance.sourceLabel,
-    evidenceMode: provenance.evidenceMode,
-  }, banned);
+  const billingBasis = claim?.currentBillingBasis ?? claim?.billingBasis;
+  const action = actionForChange(competitor ?? "competitor", change, banned, billingBasis);
+  const why = whyForChange(
+    change,
+    {
+      sourceLabel: provenance.sourceLabel,
+      evidenceMode: provenance.evidenceMode,
+    },
+    banned,
+    billingBasis,
+  );
   const confidence = confidenceForChange(change, provenance.evidenceMode);
   return {
     id: `pricing-${signalId}`,
@@ -92,11 +131,19 @@ export function assignmentItemFromChange(
     change_type: change.kind,
   previous:
     change.kind === "price_change"
-      ? { plan: change.planName, ...change.previous }
+      ? {
+          plan: change.planName,
+          ...change.previous,
+          ...(billingBasis === "per_seat" ? { billing_basis: "per_seat" as const } : {}),
+        }
       : undefined,
   current:
     change.kind === "price_change"
-      ? { plan: change.planName, ...change.current }
+      ? {
+          plan: change.planName,
+          ...change.current,
+          ...(billingBasis === "per_seat" ? { billing_basis: "per_seat" as const } : {}),
+        }
       : undefined,
     evidence: { source: provenance.sourceLabel, mode: provenance.evidenceMode },
     evidence_mode: provenance.evidenceMode,

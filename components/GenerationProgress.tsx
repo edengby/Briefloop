@@ -1,5 +1,7 @@
 "use client";
 
+import { Square } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { generationStepLabel } from "@/lib/presentation-display";
 
@@ -46,14 +48,16 @@ export function GenerationProgress({
           Collection continues in the background. You can keep reviewing earlier decks.
         </p>
         {onStop ? (
-          <button
+          <Button
             type="button"
+            variant="danger"
             onClick={onStop}
             disabled={stopping}
-            className="shrink-0 rounded-md border border-border px-2 py-1 text-xs font-medium text-foreground hover:bg-surface-hover disabled:opacity-50"
+            className="h-8 shrink-0 border-0 bg-destructive px-2.5 text-xs text-white hover:bg-destructive/90"
           >
+            <Square className="h-3 w-3 fill-current" aria-hidden />
             {stopping ? "Stopping…" : "Stop"}
-          </button>
+          </Button>
         ) : null}
       </div>
       {competitors && competitors.length > 0 ? (

@@ -1,7 +1,11 @@
 import fs from "node:fs";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
-import { classifyCapturedPageContent } from "@/src/core/capture-content";
+import {
+  classifyCapturedPageContent,
+  hasMeaningfulCompetitorPricingOrMarketing,
+  visibleTextFromCapturedHtml,
+} from "@/src/core/capture-content";
 import {
   firecrawlApiToken,
   firecrawlApiUrl,
@@ -89,8 +93,17 @@ export async function collectPageViaFirecrawl(
     const htmlPath = path.join(runDir, `${kind}.html`);
     fs.writeFileSync(htmlPath, htmlPayload, "utf8");
 
-    const renderedText =
+    const markdownText =
       scrape.data.markdown?.replace(/\s+/g, " ").trim().slice(0, 120_000) ?? "";
+    const visibleFromHtml = visibleTextFromCapturedHtml(htmlPayload);
+    const renderedText =
+      kind === "pricing" &&
+      hasMeaningfulCompetitorPricingOrMarketing(visibleFromHtml) &&
+      !hasMeaningfulCompetitorPricingOrMarketing(markdownText)
+        ? visibleFromHtml.slice(0, 120_000)
+        : markdownText.length > 0
+          ? markdownText
+          : visibleFromHtml.slice(0, 120_000);
     const contentClass = classifyCapturedPageContent(
       renderedText,
       htmlPayload,

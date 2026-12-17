@@ -7,4 +7,8 @@ export type PricingPlanRow = {
   evidenceSnippet: string;
   /** per_seat | flat_monthly | annual | unknown — from evidence snippet only */
   billingBasis?: string;
+  /** monthly | annual | unknown — how the customer is billed when known */
+  billingCommitment?: string;
+  /** Unit shown in the UI (may differ from commitment for annual prepay shown as $/mo). */
+  displayInterval?: string;
 };

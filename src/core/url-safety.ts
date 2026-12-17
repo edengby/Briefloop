@@ -169,9 +169,14 @@ export async function validateRedirectChain(
   }
 }
 
+/** Same registrable host or a subdomain (e.g. cdn.replit.com when collecting replit.com). */
 export function hostAllowedForNavigation(url: URL, allowedHosts: Set<string>): boolean {
   const h = url.hostname.toLowerCase();
   if (allowedHosts.has(h)) return true;
+  for (const allowed of allowedHosts) {
+    const base = allowed.toLowerCase();
+    if (h.length > base.length + 1 && h.endsWith(`.${base}`)) return true;
+  }
   return false;
 }
 

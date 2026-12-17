@@ -1,8 +1,10 @@
 import fs from "node:fs";
+import path from "node:path";
 import type { Page } from "playwright";
 import sharp from "sharp";
 import { pricingClipRectInDocument, type PricingClipRect } from "@/src/collectors/pricing-clip-browser";
 import { launchCollectBrowser } from "@/src/collectors/playwright-launch";
+import { detectPricingRegionViaVision } from "@/src/collectors/pricing-region-vision";
 import type { PricingRegionMeta } from "@/src/collectors/pricing-region";
 
 export function stripBriefloopHtmlEnvelope(html: string): string {
@@ -74,6 +76,18 @@ export function estimatePricingVerticalBandFromRenderedText(
 
   const textSlice = norm.slice(Math.floor(yStart * len), Math.ceil(yEnd * len));
   return { method: "rendered_text_fraction", yStart, yEnd, textSlice };
+}
+
+/** Deck display crop — plan card row only; avoid giant Playwright unions on long pages. */
+const MAX_DISPLAY_CROP_HEIGHT_PX = 1_320;
+const MAX_DISPLAY_CROP_HEIGHT_FRACTION = 0.38;
+
+function clampCropHeight(imgHeight: number, top: number, height: number): number {
+  const maxH = Math.min(
+    MAX_DISPLAY_CROP_HEIGHT_PX,
+    Math.floor(imgHeight * MAX_DISPLAY_CROP_HEIGHT_FRACTION),
+  );
+  return Math.min(height, Math.max(280, maxH), imgHeight - top);
 }
 
 export function validatePricingBandSemantics(
@@ -159,6 +173,64 @@ export async function cropPricingPresentationFromCapture(opts: {
 
   const meta = await sharp(opts.fullScreenshotPath).metadata();
   const imgHeight = meta.height ?? 720;
+  const width = meta.width ?? 1280;
+  const artifactDir = path.dirname(opts.displayOutPath);
+
+  const vision = await detectPricingRegionViaVision({
+    fullScreenshotPath: opts.fullScreenshotPath,
+    competitorId: opts.competitorId,
+    sourceUrl: opts.finalUrl,
+    artifactDir,
+  }).catch(() => null);
+
+  if (vision && vision.yStartFraction != null && vision.yEndFraction != null) {
+    const yStart = vision.yStartFraction;
+    const yEnd = vision.yEndFraction;
+    const semantics = validatePricingBandSemantics(opts.html, yStart, yEnd);
+    const top = Math.max(0, Math.floor(yStart * imgHeight));
+    const height = Math.min(
+      imgHeight - top,
+      Math.ceil((yEnd - yStart) * imgHeight),
+    );
+    if (!semantics.ok && artifactDir) {
+      fs.writeFileSync(
+        path.join(artifactDir, "pricing-region-vision-attempt.json"),
+        JSON.stringify(
+          {
+            at: new Date().toISOString(),
+            outcome: "rejected",
+            reason: "html_semantics",
+            semantics,
+            yStart,
+            yEnd,
+          },
+          null,
+          2,
+        ),
+        "utf8",
+      );
+    }
+    const visionConfident =
+      vision.visiblePlanNames.length >= 2 && vision.containsPlanCards && vision.excludesFaqCookie;
+    const useVisionCrop =
+      height >= 250 && (semantics.ok || (visionConfident && yEnd - yStart >= 0.05));
+
+    if (useVisionCrop) {
+      const cropH = clampCropHeight(imgHeight, top, height);
+      await sharp(opts.fullScreenshotPath)
+        .extract({ left: 0, top, width, height: cropH })
+        .toFile(opts.displayOutPath);
+      if (opts.overlayOutPath) {
+        await drawRegionOverlay(opts.fullScreenshotPath, opts.overlayOutPath, top, cropH);
+      }
+      return {
+        ...vision.meta,
+        limitation: semantics.ok
+          ? vision.meta.limitation
+          : "Vision crop used; HTML text band check did not match narrow screenshot region.",
+      };
+    }
+  }
 
   let layout: { clip: PricingClipRect; pageHeight: number } | null = null;
   try {
@@ -180,12 +252,14 @@ export async function cropPricingPresentationFromCapture(opts: {
     const yStart = top / imgHeight;
     const yEnd = (top + height) / imgHeight;
     const semantics = validatePricingBandSemantics(opts.html, yStart, yEnd);
-    if (semantics.ok) {
+    const cropH = clampCropHeight(imgHeight, top, height);
+    const playwrightTooTall = height > cropH + 80;
+    if (semantics.ok && !playwrightTooTall) {
       await sharp(opts.fullScreenshotPath)
-        .extract({ left: 0, top, width: meta.width ?? 1280, height })
+        .extract({ left: 0, top, width: meta.width ?? 1280, height: cropH })
         .toFile(opts.displayOutPath);
       if (opts.overlayOutPath) {
-        await drawRegionOverlay(opts.fullScreenshotPath, opts.overlayOutPath, top, height);
+        await drawRegionOverlay(opts.fullScreenshotPath, opts.overlayOutPath, top, cropH);
       }
       return {
         method: "playwright_locator",
@@ -208,16 +282,14 @@ export async function cropPricingPresentationFromCapture(opts: {
       textBand.yEnd,
     );
     if (semantics.ok) {
-      await extractSharpCropFromFullPage({
-        fullScreenshotPath: opts.fullScreenshotPath,
-        displayOutPath: opts.displayOutPath,
-        yStart: textBand.yStart,
-        yEnd: textBand.yEnd,
-      });
+      const top = Math.max(0, Math.floor(textBand.yStart * imgHeight));
+      let bandH = Math.ceil((textBand.yEnd - textBand.yStart) * imgHeight);
+      bandH = clampCropHeight(imgHeight, top, bandH);
+      await sharp(opts.fullScreenshotPath)
+        .extract({ left: 0, top, width, height: bandH })
+        .toFile(opts.displayOutPath);
       if (opts.overlayOutPath) {
-        const top = Math.floor(textBand.yStart * imgHeight);
-        const h = Math.ceil((textBand.yEnd - textBand.yStart) * imgHeight);
-        await drawRegionOverlay(opts.fullScreenshotPath, opts.overlayOutPath, top, h);
+        await drawRegionOverlay(opts.fullScreenshotPath, opts.overlayOutPath, top, bandH);
       }
       return {
         method: "rendered_text_fraction",

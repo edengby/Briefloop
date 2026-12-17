@@ -3,14 +3,8 @@ import { isKnownSignalType } from "@/src/core/schemas/input";
 import type { AssignmentOutput } from "@/src/core/schemas/output";
 import { assertUniqueSignalIds } from "@/src/core/schemas/input";
 import { AssignmentOutputSchema } from "@/src/core/schemas/output";
-import { containsBannedWord } from "@/src/core/banned-words";
-import { parsePricingSignalText } from "@/src/core/pricing-signal";
 import { isOfficialPricingSource } from "@/src/core/source-trust";
-import {
-  assignmentItemFromChange,
-  comparePricingEvidence,
-  plansFromSuppliedClaim,
-} from "@/src/core/pricing-intelligence";
+import { reconcileOfficialPricingSignals } from "@/src/core/pricing-reconcile";
 import type { z } from "zod";
 
 type Signal = z.infer<typeof SignalSchema>;
@@ -28,59 +22,7 @@ function stripUntrustedInstructions(text: string): string {
   return text.replace(/<!--[\s\S]*?-->/g, "").trim();
 }
 
-function pricingItemFromSignal(
-  signal: Signal,
-  input: CasesInput,
-  ctx: DecideContext,
-): { item: AssignmentOutput["items"][number] } | { skip: string } {
-  const text = stripUntrustedInstructions(signal.text ?? "");
-  if (!text) return { skip: "Empty pricing signal text." };
-
-  if (!isOfficialPricingSource(signal.competitor, signal.source)) {
-    return {
-      skip:
-        "Source is not a trusted official pricing page; cannot verify competitor pricing from this channel.",
-    };
-  }
-
-  const claim = parsePricingSignalText(text);
-  if (!claim) {
-    return { skip: "Could not parse plan, price, and billing context from signal text." };
-  }
-
-  if (claim.previousAmount === null) {
-    return { skip: "No comparable prior price in signal; cannot verify a pricing change." };
-  }
-
-  const { baseline, current } = plansFromSuppliedClaim(claim);
-  const compare = comparePricingEvidence(baseline, current);
-  if (compare.changes.length === 0) {
-    return { skip: "No pricing change between prior and current amounts in signal." };
-  }
-
-  const banned = input.brand?.banned_words;
-  try {
-    const item = assignmentItemFromChange(
-      signal.id,
-      signal.competitor,
-      compare.changes[0]!,
-      {
-        evidenceMode: ctx.evidenceMode,
-        sourceLabel: signal.source ?? "official pricing page",
-      },
-      banned,
-    );
-    if (containsBannedWord(`${item.action} ${item.why}`, banned)) {
-      return { skip: "Generated copy would include a banned word." };
-    }
-    item.evidence = { source: signal.source, text_excerpt: text.slice(0, 500) };
-    return { item };
-  } catch (e) {
-    return { skip: e instanceof Error ? e.message : "Could not generate action copy." };
-  }
-}
-
-function skipReasonForSignal(signal: Signal, input: CasesInput, ctx: DecideContext): string {
+function skipReasonForSignal(signal: Signal): string {
   const type = signal.type;
   if (!isKnownSignalType(type)) {
     return `Unknown signal type "${type}"; no automated handling.`;
@@ -94,8 +36,7 @@ function skipReasonForSignal(signal: Signal, input: CasesInput, ctx: DecideConte
     return SCOPE_SKIP_LAUNCH;
   }
   if (type === "pricing") {
-    const result = pricingItemFromSignal(signal, input, ctx);
-    if ("skip" in result) return result.skip;
+    return "Source is not a trusted official pricing page; cannot verify competitor pricing from this channel.";
   }
   return "No actionable pricing intelligence for this signal.";
 }
@@ -110,17 +51,22 @@ export function decide(
   const skipped: AssignmentOutput["skipped"] = [];
   const errors: string[] = [];
 
+  const officialPricing = input.signals.filter(
+    (s) => s.type === "pricing" && isOfficialPricingSource(s.competitor, s.source),
+  );
+  const pricingOut = reconcileOfficialPricingSignals(officialPricing, input, ctx);
+  items.push(...pricingOut.items);
+  skipped.push(...pricingOut.skipped);
+
+  const handled = new Set<string>();
+  for (const item of pricingOut.items) {
+    for (const sid of item.source_ids) handled.add(sid);
+  }
+  for (const s of pricingOut.skipped) handled.add(s.id);
+
   for (const signal of input.signals) {
-    if (signal.type === "pricing" && isOfficialPricingSource(signal.competitor, signal.source)) {
-      const result = pricingItemFromSignal(signal, input, ctx);
-      if ("item" in result) {
-        items.push(result.item);
-        continue;
-      }
-      skipped.push({ id: signal.id, reason: result.skip });
-      continue;
-    }
-    skipped.push({ id: signal.id, reason: skipReasonForSignal(signal, input, ctx) });
+    if (handled.has(signal.id)) continue;
+    skipped.push({ id: signal.id, reason: skipReasonForSignal(signal) });
   }
 
   const output = AssignmentOutputSchema.parse({

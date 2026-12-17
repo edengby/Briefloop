@@ -5,6 +5,7 @@ import { getDb } from "@/src/storage/db";
 import { enqueueRun } from "@/src/worker/queue";
 import { verifyMutationOrigin } from "@/src/lib/csrf";
 import { setRunProgress } from "@/src/storage/run-log";
+import { toIsoUtcFromStorage } from "@/lib/storage-datetime";
 
 export async function GET() {
   if (!(await isAuthenticated())) {
@@ -29,7 +30,13 @@ export async function GET() {
        LIMIT 50`,
     )
     .all();
-  return NextResponse.json({ presentations: rows });
+  const presentations = (
+    rows as { createdAt: string; [key: string]: unknown }[]
+  ).map((row) => ({
+    ...row,
+    createdAt: toIsoUtcFromStorage(row.createdAt),
+  }));
+  return NextResponse.json({ presentations });
 }
 
 export async function POST(request: Request) {
