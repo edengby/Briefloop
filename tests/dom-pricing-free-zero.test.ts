@@ -126,13 +126,13 @@ describe("DOM pricing — zero and free plans", () => {
           billingCommitment: "monthly",
           billingBasis: "flat",
           priceType: "free",
-          evidenceBlockId: "evidence-block-1",
-          evidenceText: "Free Get started $0 per month",
+          evidenceBlockId: null,
+          evidenceText: "Free Get started $0",
         },
       ],
     };
     const v = validateExtractionCandidates({
-      html: "<!-- evidence-block-1 --> Free Get started $0 per month",
+      html: `<p>${rendered}</p>`,
       renderedText: rendered,
       response,
     });

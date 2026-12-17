@@ -3,12 +3,8 @@ import { extractEvidenceBlocks } from "@/src/collectors/pricing-region";
 import { normalizePlanRow } from "@/src/core/pricing-normalize";
 import { classifyCapturedPageContent, isVerifiedCompetitorContent } from "@/src/core/capture-content";
 import type { PricingExtractionResponse, PricingExtractionRow } from "@/src/pricing-extraction/schema";
-import { normalizeDisplayedAmountText } from "@/src/pricing-extraction/normalize-display-price";
-import {
-  applyToggleToExtractionIntervals,
-  detectBillingToggleState,
-  type BillingToggleState,
-} from "@/src/pricing-extraction/billing-toggle-state";
+import { detectBillingToggleState, type BillingToggleState } from "@/src/pricing-extraction/billing-toggle-state";
+import { mapAiInterval } from "@/src/pricing-extraction/map-ai-interval";
 
 export type ValidatedExtraction = {
   verifiedPlans: PricingPlanRow[];
@@ -17,32 +13,46 @@ export type ValidatedExtraction = {
   billingToggleState: BillingToggleState;
 };
 
-function priceInEvidence(price: number, evidence: string): boolean {
-  const variants = [
-    `$${price}`,
-    `$${price.toFixed(2)}`,
-    String(price),
-    String(Math.round(price)),
-  ];
-  return variants.some((v) => evidence.includes(v));
-}
-
-function planInEvidence(planName: string, evidence: string): boolean {
-  const n = planName.toLowerCase();
-  const e = evidence.toLowerCase();
-  if (!n || n.length < 2) return false;
-  const escaped = n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  if (new RegExp(`\\b${escaped}\\b`).test(e)) return true;
-  /** Model evidence often names the plan; sanitized HTML blocks may only carry PRICE_MARKERS. */
-  return e.includes(n);
-}
-
 function mergeRowEvidence(blockText: string, rowText: string | null | undefined): string {
   return [blockText, rowText ?? ""].map((s) => s.trim()).filter(Boolean).join(" ");
 }
 
-function supportsPerSeatBilling(evidence: string): boolean {
-  return /per\s+seat|\/\s*seat|paid seat|\/\s*user|per\s+user/i.test(evidence);
+function normalizeWs(text: string): string {
+  return text.replace(/\s+/g, " ").trim();
+}
+
+/** Ensure the model quoted text that appears on the captured page (anti-hallucination, not re-extraction). */
+function modelQuoteInCapture(
+  quote: string,
+  evidenceBlob: string,
+  minLen = 8,
+): boolean {
+  const q = normalizeWs(quote);
+  if (q.length < minLen) return false;
+  const flat = normalizeWs(evidenceBlob);
+  const head = q.slice(0, Math.min(80, q.length));
+  return flat.includes(head);
+}
+
+function modelQuoteInEvidence(quote: string, evidence: string): boolean {
+  const q = normalizeWs(quote);
+  if (q.length < 8) return false;
+  const ev = normalizeWs(evidence);
+  return ev.includes(q.slice(0, Math.min(q.length, 120)));
+}
+
+function planMentionedInEvidence(planName: string, evidence: string): boolean {
+  const n = planName.toLowerCase().trim();
+  if (n.length < 2) return false;
+  return normalizeWs(evidence).toLowerCase().includes(n);
+}
+
+function displayAmountFromModel(
+  displayedPriceText: string | null | undefined,
+  price: number,
+): string {
+  const raw = normalizeWs(displayedPriceText ?? "");
+  return raw || `$${price}`;
 }
 
 export function validateExtractionCandidates(opts: {
@@ -54,7 +64,7 @@ export function validateExtractionCandidates(opts: {
   const limitations = [...(opts.response.coverageLimitations ?? [])];
   const rejected: ValidatedExtraction["rejected"] = [];
   const verifiedPlans: PricingPlanRow[] = [];
-
+  const captureBlob = `${opts.renderedText}\n${opts.html}`;
   const billingToggleState = detectBillingToggleState(opts.renderedText, opts.html);
 
   if (!isVerifiedCompetitorContent(contentClass)) {
@@ -80,21 +90,24 @@ export function validateExtractionCandidates(opts: {
           ? blocks.get(row.evidenceBlockId)!
           : "";
       const evidence = mergeRowEvidence(blockEvidence, row.evidenceText);
-      if (!evidence || !planInEvidence(row.planName, evidence)) {
-        rejected.push({ row, reason: "contact plan missing evidence" });
+      const quote = row.evidenceText?.trim() ?? "";
+      if (
+        !quote ||
+        !planMentionedInEvidence(row.planName, evidence || quote) ||
+        !modelQuoteInCapture(quote, captureBlob, 8)
+      ) {
+        rejected.push({ row, reason: "contact plan missing attested evidence" });
         continue;
       }
       const evidenceSource: PricingPlanRow["evidenceSource"] = blockEvidence
         ? "evidence_block"
-        : row.evidenceText
-          ? "row_text"
-          : "capture_text";
+        : "row_text";
       verifiedPlans.push({
         planKey: row.planName.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
         planName: row.planName,
         amountText: row.displayedPriceText?.trim() || "Contact sales",
         currency: row.currency ?? "USD",
-        interval: "unknown",
+        interval: mapAiInterval(row.displayInterval ?? row.billingInterval),
         evidenceSnippet: evidence.slice(0, 240),
         evidenceSource,
       });
@@ -108,23 +121,37 @@ export function validateExtractionCandidates(opts: {
       rejected.push({ row, reason: "zero price without free plan type" });
       continue;
     }
+
+    const quote = row.evidenceText?.trim() ?? "";
+    if (!quote) {
+      rejected.push({ row, reason: "missing evidence quote from model" });
+      continue;
+    }
+
     const blockEvidence =
       row.evidenceBlockId && blocks.has(row.evidenceBlockId)
         ? blocks.get(row.evidenceBlockId)!
         : "";
-    const evidence = mergeRowEvidence(blockEvidence, row.evidenceText);
-    if (!evidence || evidence.length < 8) {
-      rejected.push({ row, reason: "missing evidence text" });
+    if (row.evidenceBlockId && !blockEvidence) {
+      rejected.push({ row, reason: "evidence block id not found in capture" });
       continue;
     }
-    if (!planInEvidence(row.planName, evidence)) {
-      rejected.push({ row, reason: "plan name not in evidence block" });
+
+    const evidence = mergeRowEvidence(blockEvidence, quote);
+    if (!planMentionedInEvidence(row.planName, evidence || quote)) {
+      rejected.push({ row, reason: "plan name not in model evidence" });
       continue;
     }
-    if (!priceInEvidence(row.price, evidence)) {
-      rejected.push({ row, reason: "price not found in evidence block" });
+
+    if (blockEvidence && !modelQuoteInEvidence(quote, blockEvidence)) {
+      rejected.push({ row, reason: "model evidence quote not in cited evidence block" });
       continue;
     }
+    if (!modelQuoteInCapture(quote, captureBlob)) {
+      rejected.push({ row, reason: "model evidence quote not found in capture" });
+      continue;
+    }
+
     const compareAtHints = [...evidence.matchAll(/compare-at:\$?(\d[\d,]*(?:\.\d+)?)/gi)].map((m) =>
       Number(m[1]!.replace(/,/g, "")),
     );
@@ -132,20 +159,6 @@ export function validateExtractionCandidates(opts: {
       rejected.push({ row, reason: "price matches compare-at strikethrough amount" });
       continue;
     }
-    const captureBlob = `${opts.renderedText} ${opts.html}`.replace(/\s+/g, " ");
-    if (!priceInEvidence(row.price, captureBlob)) {
-      rejected.push({ row, reason: "price not found in captured html" });
-      continue;
-    }
-    if (row.billingBasis === "per_seat" && !supportsPerSeatBilling(evidence)) {
-      rejected.push({ row, reason: "per-seat basis not supported by evidence" });
-      continue;
-    }
-
-    const evidenceLower = evidence.toLowerCase();
-    const monthlyDisplayed =
-      /\/mo\b|\/month|per month|monthly/i.test(evidenceLower) ||
-      /\$\d[\d,.]*\s*\/\s*mo/i.test(evidenceLower);
 
     const basisMap: Record<string, string> = {
       flat: "flat_monthly",
@@ -154,45 +167,30 @@ export function validateExtractionCandidates(opts: {
       custom: "unknown",
       unknown: "unknown",
     };
-    const toggled = applyToggleToExtractionIntervals(
-      billingToggleState,
-      row.displayInterval,
-      row.billingInterval,
-    );
-    let displayInterval = toggled.displayInterval;
-    let billingCommitment = toggled.billingCommitment;
-    if (billingToggleState === "monthly" && row.billingInterval === "annual" && !monthlyDisplayed) {
-      displayInterval = "unknown";
-      billingCommitment = "unknown";
-    }
+
+    const displayInterval = mapAiInterval(row.displayInterval);
+    const billingInterval = mapAiInterval(row.billingInterval);
     const interval =
       displayInterval !== "unknown"
         ? displayInterval
-        : monthlyDisplayed
-          ? "monthly"
+        : billingInterval !== "unknown"
+          ? billingInterval
           : "unknown";
+
+    const billingCommitmentRaw = row.billingCommitment?.trim().toLowerCase();
+    let billingCommitment: string | undefined;
+    if (billingCommitmentRaw && billingCommitmentRaw !== "unknown") {
+      billingCommitment =
+        mapAiInterval(billingCommitmentRaw) !== "unknown"
+          ? mapAiInterval(billingCommitmentRaw)
+          : billingCommitmentRaw;
+    }
+
     const evidenceSource: PricingPlanRow["evidenceSource"] = blockEvidence
       ? "evidence_block"
-      : row.evidenceText
-        ? "row_text"
-        : "capture_text";
-    if (
-      interval === "monthly" &&
-      /billed annually|annual billing|per year|\/yr\b|yearly/i.test(evidenceLower) &&
-      !monthlyDisplayed
-    ) {
-      rejected.push({ row, reason: "monthly billing not supported by annual evidence" });
-      continue;
-    }
-    if (
-      interval === "annual" &&
-      monthlyDisplayed &&
-      !/annual|yearly|per year|billed annually/i.test(evidenceLower)
-    ) {
-      rejected.push({ row, reason: "annual billing not supported by monthly evidence" });
-      continue;
-    }
-    const amountText = normalizeDisplayedAmountText(row.displayedPriceText, row.price);
+      : "row_text";
+
+    const amountText = displayAmountFromModel(row.displayedPriceText, row.price);
     const planRow: PricingPlanRow = {
       planKey: row.planName.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
       planName: row.planName,
@@ -201,9 +199,9 @@ export function validateExtractionCandidates(opts: {
       interval: interval === "unknown" ? "unknown" : interval,
       evidenceSnippet: evidence.slice(0, 240),
       billingBasis: basisMap[row.billingBasis ?? "unknown"] ?? "unknown",
-      billingCommitment:
-        billingCommitment === "unknown" ? undefined : String(billingCommitment),
-      displayInterval: displayInterval === "unknown" ? undefined : String(displayInterval),
+      billingCommitment,
+      displayInterval:
+        displayInterval === "unknown" ? undefined : String(displayInterval),
       evidenceSource,
     };
     const norm = normalizePlanRow(planRow);

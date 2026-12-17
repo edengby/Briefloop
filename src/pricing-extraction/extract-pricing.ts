@@ -90,29 +90,18 @@ export async function extractVerifiedPricing(opts: {
   });
 
   if (response.extractionStatus === "failed" || response.extractionStatus === "unavailable") {
-    const fallback = domFallback(html, opts.siteHook, opts.renderedText);
-    if (fallback.verifiedPlans.length > 0) {
-      return {
-        ...fallback,
-        provider: "dom_after_openai_failure",
-        openAi: meta,
-        rawResponse: response,
-        coverageLimitations: reconcileCoverageLimitations({
-          limitations: response.coverageLimitations ?? [],
-          verifiedPlanCount: fallback.verifiedPlans.length,
-          toggleState: fallback.billingToggleState,
-          rejectedReasons: [],
-        }),
-        verifiedPromotions: promoValidatedEarly.verified,
-      };
-    }
     return {
       provider: "openai",
       verifiedPlans: [],
       verifiedPromotions: promoValidatedEarly.verified,
       rejected: [],
       billingToggleState: detectBillingToggleState(opts.renderedText, html),
-      coverageLimitations: response.coverageLimitations ?? [meta.error ?? "extraction failed"],
+      coverageLimitations: reconcileCoverageLimitations({
+        limitations: response.coverageLimitations ?? [meta.error ?? "extraction failed"],
+        verifiedPlanCount: 0,
+        toggleState: detectBillingToggleState(opts.renderedText, html),
+        rejectedReasons: [],
+      }),
       openAi: meta,
       rawResponse: response,
     };
@@ -144,29 +133,6 @@ export async function extractVerifiedPricing(opts: {
       rejectedReasons: base.rejected.map((r) => r.reason),
     }),
   });
-
-  if (validated.verifiedPlans.length === 0) {
-    const fallback = domFallback(html, opts.siteHook, opts.renderedText);
-    if (fallback.verifiedPlans.length > 0) {
-      return {
-        ...fallback,
-        provider: "dom_after_validation_empty",
-        openAi: meta,
-        rawResponse: response,
-        rejected: validated.rejected.map((r) => ({
-          row: r.row,
-          reason: r.reason,
-        })) as ValidatedExtraction["rejected"],
-        coverageLimitations: reconcileCoverageLimitations({
-          limitations: validated.coverageLimitations,
-          verifiedPlanCount: fallback.verifiedPlans.length,
-          toggleState: validated.billingToggleState,
-          rejectedReasons: validated.rejected.map((r) => r.reason),
-        }),
-        verifiedPromotions: promoValidated.verified,
-      };
-    }
-  }
 
   return mergeResult(validated, "openai");
 }

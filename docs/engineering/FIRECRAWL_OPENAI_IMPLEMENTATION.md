@@ -10,7 +10,7 @@
 | Layer | Before | After |
 |-------|--------|-------|
 | Collection | Playwright only | `BRIEFLOOP_COLLECTION_PROVIDER` → Firecrawl Local (`http://firecrawl:3002`) or Playwright fallback |
-| Extraction | DOM `dom-pricing.ts` primary | `PRICING_EXTRACTION_PROVIDER=openai` + schema; DOM only if validation passes same gates |
+| Extraction | DOM `dom-pricing.ts` (offline CI only) | `PRICING_EXTRACTION_PROVIDER=openai` — prices/intervals come from structured model output only; DOM not used as production fallback |
 | Pricing screenshots | Fixed top crop | Semantic region: Playwright locator or DOM-fraction crop via **sharp** on full-page artifact |
 | Validation | Plan anchors + normalize | + `validateExtractionCandidates` (evidence blocks, blocked-page rejection) |
 

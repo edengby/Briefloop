@@ -55,7 +55,7 @@ export async function extractPricingViaOpenAi(opts: {
     "Use EVIDENCE BLOCKS: PLAIN_TEXT, PRICE_MARKERS (compare-at = strikethrough/old price; current = payable price), and HTML_SNIPPET.",
     "Set price to the current payable amount only — not compare-at / struck amounts. When two dollar amounts appear, use PRICE_MARKERS and HTML <s>/del/line-through to decide.",
     "displayedPriceText must be how a customer reads the live price (e.g. \"$18/month\" or \"$18 / month, billed annually\"), not a concatenation like \"$20 $18\".",
-    "billingInterval must match the selected toggle (Monthly vs Yearly) and card copy.",
+    "billingInterval, displayInterval, and billingCommitment must reflect the visible pricing UI (toggle state and card copy). These fields are authoritative — downstream steps do not re-parse prices or intervals from HTML.",
     "Scan pricing cards, banners, headers, and visible discount messaging on the pricing page.",
     "Associate each plan and promotion with evidenceBlockId and supporting text from the capture only.",
     "promotions: limited-time offers, coupons, intro pricing, trial extensions, bonus credits, annual discounts, billing-condition promos.",
