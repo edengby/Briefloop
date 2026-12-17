@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17T05:17:26.251Z",
+  "generatedAt": "2026-12-17T05:17:30.859Z",
   "releaseCommit": "391dc548655cbd7fb1401aae281c0a7785b3ff78",
   "root": "docs/qa/submission-readiness",
   "fileCount": 43,
@@ -11,8 +11,8 @@
     },
     {
       "path": "ARTIFACT_MANIFEST.json",
-      "bytes": 7650,
-      "sha256": "a99a76dea7f4826553267cb8c5bcd2522caf3382715f647e6601b0def10f4d6d"
+      "bytes": 7807,
+      "sha256": "9cf2fd53a568a878c490a2de953c090c630a9d82f95bea5f689dfc59e5a440da"
     },
     {
       "path": "artifacts/extraction-replay/bolt/console.json",
@@ -171,8 +171,8 @@
     },
     {
       "path": "ENVIRONMENT_FREEZE.md",
-      "bytes": 1517,
-      "sha256": "506a0c89643b0b111c588e96c078f9491a522735482c5c835515ad14710dd8e6"
+      "bytes": 1605,
+      "sha256": "c331585e127944ec28826ab2d68677dd84001512cd3612d20f78450d33af6422"
     },
     {
       "path": "EXECUTIVE_SUMMARY.md",
