@@ -30,6 +30,15 @@ describe("promotion closure (FIX-13)", () => {
     expect(parsed.regularPrice).toBe(25);
   });
 
+  it("binds offer-at phrasing (Replit Core v3 case 25)", () => {
+    const text =
+      "The Core temporary offer at $39/month ended on December 3, 2026. The regular price is $48.75/month.";
+    const offer = parseCommercialOfferSignal(text);
+    expect(offer?.promotionalPrice).toBe(39);
+    expect(offer?.regularPrice).toBe(48.75);
+    expect(offer?.ended).toBe(true);
+  });
+
   it("case 13 produces one historical item with three source IDs", () => {
     const inputPath = path.join(
       process.cwd(),
