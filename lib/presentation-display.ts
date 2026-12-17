@@ -46,10 +46,11 @@ export function historyEntrySecondary(
 
 export function generationStepLabel(
   status: string,
-): "Waiting" | "Collecting" | "Collected" | "Verified" {
+): "Waiting" | "Collecting" | "Verifying" | "Collected" | "Verified" {
   if (status === "verified") return "Verified";
   if (status === "collected" || status === "done") return "Collected";
   if (status === "collecting") return "Collecting";
+  if (status === "extracting") return "Verifying";
   return "Waiting";
 }
 

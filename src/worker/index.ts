@@ -1,6 +1,11 @@
 import { runMigrations } from "@/src/storage/migrate";
 import { closeDb, getDb } from "@/src/storage/db";
-import { claimNextJob, completeJob, releaseStaleJobLeases } from "@/src/worker/queue";
+import {
+  claimNextJob,
+  completeJob,
+  releaseForeignJobClaims,
+  releaseStaleJobLeases,
+} from "@/src/worker/queue";
 import { reconcileInFlightRuns } from "@/src/worker/reconcile-runs";
 import {
   RunCancelledError,
@@ -12,13 +17,16 @@ import { processMonitoringRun } from "@/src/worker/process-monitoring-run";
 import { touchProcessHeartbeat } from "@/src/runtime/process-heartbeat";
 
 runMigrations();
+const workerId = `worker-${process.pid}`;
+const foreign = releaseForeignJobClaims(workerId);
+if (foreign > 0) {
+  console.log(`[briefloop:worker] re-queued ${foreign} job(s) from previous worker`);
+}
 const released = releaseStaleJobLeases();
 if (released > 0) {
   console.log(`[briefloop:worker] released ${released} stale job lease(s)`);
 }
 console.log("[briefloop:worker] ready");
-
-const workerId = `worker-${process.pid}`;
 const pollMs = 2000;
 const reconcileMs = 15_000;
 

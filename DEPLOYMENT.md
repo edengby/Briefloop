@@ -174,10 +174,16 @@ npm run test:integration
 
 ---
 
+## Production URL
+
+**Live:** [https://briefloop-production-68a1ee88.up.railway.app/](https://briefloop-production-68a1ee88.up.railway.app/)
+
+Verification record: [docs/verification/production-url-2026-12-17.json](docs/verification/production-url-2026-12-17.json).
+
 ## Production smoke-test checklist (Railway)
 
-- [ ] `GET https://<domain>/api/health` → `200`, `"ok": true`, `database: true`, worker + scheduler heartbeats ok
-- [ ] Login → history loads
+- [x] `GET https://briefloop-production-68a1ee88.up.railway.app/api/health` → `200`, `"ok": true`, `database: true`, `persistentStorage: true`, worker + scheduler heartbeats ok (2026-12-17)
+- [x] Login → history loads (`mondaybrief`, 2026-12-17)
 - [ ] Manual briefing run completes or **partial** with evidence
 - [ ] PPTX download works
 - [ ] Redeploy briefloop → briefings and `/data` artifacts still present
@@ -215,4 +221,4 @@ Redeploys replace the container image only; data remains on the volume when moun
 - [docs/engineering/RAILWAY_DEPLOYMENT_REPORT.md](docs/engineering/RAILWAY_DEPLOYMENT_REPORT.md) — changes, risks, test failure analysis
 - [docs/engineering/DEPLOY.md](docs/engineering/DEPLOY.md) — local Compose
 
-**Live Railway URL is not verified until you complete the smoke checklist on your project.**
+Complete the remaining checklist items (login, manual briefing, PPTX, redeploy persistence) on the production URL above before final sign-off.

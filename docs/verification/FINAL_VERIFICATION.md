@@ -4,7 +4,7 @@
 **Release-freeze RC:** `59733518410183f3170d5c36a4fec997b6f4add0` — see `docs/qa/final-audit/FINAL_UI_QA_REPORT.md` (`docker-compose.e2e.yml`, capture fixtures, **42** E2E specs, 181-ID matrix closure).  
 **Prior verified revision:** `3a68c03376df9fe8faee3beb2a71d49bcfcae12a` — code freeze after focused re-audit (`683fde8`).
 
-**Local acceptance** = commands below on this machine / Linux Docker verify image. **Hosted acceptance** = public URL, hosted scheduler, submission video (explicitly out of scope for this gate).
+**Local acceptance** = commands below on this machine / Linux Docker verify image. **Hosted acceptance:** production URL verified 2026-12-17 — [production-url-2026-12-17.json](./production-url-2026-12-17.json) (`https://briefloop-production-68a1ee88.up.railway.app/`). Submission demo video still operator-owned.
 
 ---
 

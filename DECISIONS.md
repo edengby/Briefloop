@@ -1,13 +1,15 @@
 # Briefloop — Decision Log
 
-**Draft — 15 December 2026.** Update with actual results before submission.
+**Final — 17 December 2026** (production: [briefloop-production-68a1ee88.up.railway.app](https://briefloop-production-68a1ee88.up.railway.app/)).
 
 ## Implementation tracking (live)
 
 | Item | Status |
 |------|--------|
 | Published sample `cases.json` | In repo as `fixtures/controlled/assignment-sample-cases.json`; Zod input/output frozen (M1.5). Hidden reviewer cases are same schema — engine must generalize (M3.4+) |
-| Implementation order | [docs/archive/TASKS.md](docs/archive/TASKS.md) (archived; remediation complete) | Short answers follow the assignment's five prompts. Interview episodes are simulated; implementation choices are not test results.
+| Implementation order | [docs/archive/TASKS.md](docs/archive/TASKS.md) (archived; remediation complete) |
+
+Short answers below follow the assignment's five prompts. Interview episodes are simulated; implementation choices are not test results.
 
 ## 1. What happened to the user?
 
@@ -72,6 +74,21 @@ Prior feasibility report supplied in conversation described a conditional go for
 ## 5. What remains unproven?
 
 - Replit live pricing in automation (blocked/variable); resilience across future redesigns and localized billing; complete unseen-input behavior; hosted worker costs at scale; usability timing study (§4 hypothesis still unrun).
+
+### Production hosting vs local capture (accepted for submit; fix deferred)
+
+**Observation (December 2026):** competitor page collection is **more reliable on local Docker / dev** than on **[Railway production](https://briefloop-production-68a1ee88.up.railway.app/)**. Hosted workers share **datacenter egress IPs** that competitor sites (and bot/challenge layers) block or challenge more often than a home/office IP running Compose locally. On production we therefore see more **Partial** briefings, security-challenge homepages, and flaky pricing captures even when the same pipeline succeeds locally.
+
+**Submission scope:** we are **not** investing more time before handoff to chase perfect production capture rates. The assignment deliverables still stand: shared `decide()` engine, reviewer CLI, zero-key replay, scheduled/unattended runs, evidence labelling (including unavailable/stale), and the live app for Maya’s workflow — with limitations surfaced honestly in the deck and evidence panel.
+
+**Likely fix (post-feedback):** routing fetches through a **third-party capture/scraping service** (e.g. Firecrawl Cloud or similar managed browser/proxy APIs) is straightforward engineering-wise; the real decision is **ongoing cost** vs reliability. Today production uses **Firecrawl Local** on a private Railway service (`FIRECRAWL_CLOUD=off`) to avoid that spend during the build.
+
+**What we want from the client / reviewer first**
+
+1. Confirm the product matches **what was asked for** in the brief (Maya’s Monday deck workflow, evidence-backed pricing deltas, scope boundaries, file-mode CLI) — not 100% capture success on every competitor from every IP.
+2. If that scope is accepted, **then** decide whether Brightloop should pay for managed fetch so production matches local reliability — and prioritize which competitors/sources matter most.
+
+Until that decision, production may remain noisier than local; that is a **documented trade-off**, not a hidden failure.
 - Manual work remains: inspect evidence, confirm unusual changes or unknown sources, review slide crop/readability, and import/edit/present in Google Slides if desired. Human review is not replaced by an automatic pricing recommendation.
 - No real adoption, no validated conversion impact, no measured time saved. Fictional interviewees cannot open links or test the product.
 - A shared-password single workspace and single-host storage are deliberately limited MVP choices; individual accounts, RBAC/SSO, scaling and email delivery are deferred unless core is complete. No employer material may be reused; confirm provenance before release.
@@ -100,5 +117,6 @@ The following differences from the original PRD wireframe are **approved** for l
 | Google Slides-style viewer + simple history, Linear-inspired styling | Familiar slide navigation without implementing an editor. |
 | App delivery by default; email opt-in future | Avoid dependency while preserving a useful delivery destination. |
 | CLI instead of additional reviewer upload UI | Meets file contract with less UI work; invitation explicitly asks for command. |
+| Defer premium fetch on Railway | Local capture works; production IP blocking is worse; third-party fetch is easy but adds recurring cost — implement only after client confirms scope and budget (§5). |
 
-**Finalization checklist:** replace this draft's prospective statements with actual experiment outcomes, run/test references and measured limitations; do not retroactively change success thresholds or report proposed features as shipped.
+**Finalization:** experiment outcomes and run references above reflect executed gates (extraction, proof replay, unattended scheduler demo, Railway health). Usability timing (§4) remains unrun. Production-vs-local blocking is accepted for submit; managed fetch is explicitly **post-feedback**.

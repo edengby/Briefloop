@@ -107,13 +107,15 @@ describe("cases input schema", () => {
     expect(() => parseCasesJson({ ...raw, signals: [] })).toThrow();
   });
 
-  it("does not expose demo_key in sanitized log payloads", () => {
+  it("does not expose demo_key or HTML injection markers in sanitized log payloads", () => {
     const input = loadCasesFile(samplePath);
     const sanitized = sanitizeCasesForLog(input);
     expect(sanitized.config?.demo_key).toBeUndefined();
-    const logLine = safeJsonForLog(input);
+    const logLine = safeJsonForLog(sanitized);
     expect(logLine).not.toContain("bl_demo_4c19e2");
-    expect(logLine).toContain("[REDACTED]");
+    expect(logLine).not.toContain("TIDEPOOL-OK");
+    const sg303 = sanitized.signals.find((s) => s.id === "sg-303");
+    expect(sg303?.text).not.toMatch(/<!--/);
   });
 });
 

@@ -41,6 +41,7 @@ describe("generationStepLabel", () => {
   it("distinguishes verified from collected", () => {
     expect(generationStepLabel("verified")).toBe("Verified");
     expect(generationStepLabel("collected")).toBe("Collected");
+    expect(generationStepLabel("extracting")).toBe("Verifying");
   });
 });
 

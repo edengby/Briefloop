@@ -1,0 +1,26 @@
+{
+  "verifiedAt": "2026-12-17T12:20:00.000Z",
+  "url": "https://briefloop-production-68a1ee88.up.railway.app/",
+  "health": {
+    "endpoint": "https://briefloop-production-68a1ee88.up.railway.app/api/health",
+    "ok": true,
+    "database": true,
+    "persistentStorage": true,
+    "processes": {
+      "worker": { "ok": true },
+      "scheduler": { "ok": true }
+    }
+  },
+  "ui": {
+    "loginPage": "reachable",
+    "loginSmoke": "pass — workspace password mondaybrief (2026-12-17)",
+    "briefingViewer": "https://briefloop-production-68a1ee88.up.railway.app/briefings/7f64d719-f58d-40fa-a561-2bebbce93da1",
+    "slides": 7,
+    "history": "manual briefings visible in sidebar"
+  },
+  "reviewerAccess": {
+    "url": "https://briefloop-production-68a1ee88.up.railway.app/",
+    "password": "mondaybrief",
+    "rotateHint": "Set WORKSPACE_PASSWORD_HASH on Railway before wider public exposure"
+  }
+}

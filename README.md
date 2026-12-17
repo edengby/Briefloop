@@ -6,7 +6,13 @@ Automated competitor intelligence for **Maya** (Head of Growth at Brightloop): c
 
 ## Release status
 
-**Local release candidate** (December 2026): Docker quickstart, offline proof, assignment CLI, and test gates verified — see [docs/verification/FINAL_VERIFICATION.md](docs/verification/FINAL_VERIFICATION.md). Public URL, hosted cron, and demo video are **out of scope** in this repository state.
+**Production (reviewer demo):** [https://briefloop-production-68a1ee88.up.railway.app/](https://briefloop-production-68a1ee88.up.railway.app/) — password **`mondaybrief`** (verified 2026-12-17; rotate via Railway `WORKSPACE_PASSWORD_HASH` before wider exposure). Health: `GET /api/health` → `ok`, `persistentStorage: true`, worker + scheduler heartbeats — see [docs/verification/production-url-2026-12-17.json](docs/verification/production-url-2026-12-17.json).
+
+**Release candidate** (December 2026): Docker quickstart, offline proof, assignment CLI, and test gates — [docs/verification/FINAL_VERIFICATION.md](docs/verification/FINAL_VERIFICATION.md). Hosted scheduler runs on Railway.
+
+**Submission video (brief):** one recording **up to 10 minutes** — live app from cold start through a real briefing, evidence panel, and PPTX; include `npm ci && npm run proof` (replay). **5–7 minutes** is a good target if you stay focused.
+
+**Assignment sample accounting:** `fixtures/controlled/assignment-sample-cases.json` has **8** signals → **1** item (`pr-401`) + **7** skipped (exact-once).
 
 ## Capabilities
 
@@ -16,42 +22,49 @@ Automated competitor intelligence for **Maya** (Head of Growth at Brightloop): c
 - Shared **`decide()`** engine for live runs and assignment **file mode** (supplied evidence only)
 - Workspace **auth**, URL safety, and protected artifact downloads
 
-## Quickstart (Docker Compose)
+## Quickstart (reviewer — zero API keys, macOS / Linux / Windows)
+
+From a fresh clone, install dependencies and run the **recorded replay** proof (no `.env`, no OpenAI/Firecrawl keys):
+
+```bash
+npm ci
+npm run proof
+```
+
+- **Replay label:** `fixtures/proof-output/run-log.json` → `"mode": "replay"`, `"evidence_mode": "recorded"`, `"cost_usd": 0`.
+- **Assignment contract output:** `fixtures/proof-output/assignment-sample-result.json` (wrapper: `built_for`, `items`, `skipped`, `run`).
+- **CLI parity (supplied evidence):** pre-checked artifact `fixtures/proof-output/cli-sample-result.json`; regenerate with:
+
+```bash
+npm run run -- --input fixtures/controlled/assignment-sample-cases.json --output fixtures/proof-output/cli-sample-result.json
+```
+
+- **Your own input file:** same command with your `cases.json` path and desired `result.json` (always pass `--input` and `--output`).
+
+Optional stricter fresh-clone checks: `npm run proof:fresh-clone` (Windows PowerShell) or `docker build -f Dockerfile.ci-verify .` (Linux/macOS/CI, runs `npm run proof` with network disabled inside the image).
+
+### Proof outcomes (A / B / C)
+
+Controlled scenario artifacts (meaningful change, no change, unavailable/uncertain) are under [docs/verification/scenarios/](docs/verification/scenarios/README.md), generated via `npm run scenarios` and `npm run scenarios:artifacts`.
+
+**Unattended scheduled run record:** [docs/verification/unattended-run-2025-12-15.json](docs/verification/unattended-run-2025-12-15.json) (demo slot, `trigger: scheduled`, PPTX path in Docker volume).
+
+## Quickstart (live product — Docker Compose)
 
 ```bash
 docker compose up --build -d
 npm run verify:docker
 ```
 
-Open **http://127.0.0.1:3010** (override port: `BRIEFLOOP_HOST_PORT=3020 docker compose up --build -d`).
+Open **http://127.0.0.1:3010** (override port: `BRIEFLOOP_HOST_PORT=3020 docker compose up --build -d`). Sign in with workspace password **`mondaybrief`** (see `data/workspace-password.hash.example`; copy the example hash to `data/workspace-password.hash` for local Node dev).
+
+**Maya’s task in the app:** open **Briefings** → run or open the latest **weekly/manual briefing** → review the seven-slide deck and evidence panel → download **PPTX** for leadership. Competitors and schedule: **Settings**.
 
 Shell scripts use LF line endings (`.gitattributes`); the image runs `dos2unix` on entrypoints for Windows clones.
 
-The **scheduler** uses the workspace’s weekly time (default Monday 07:00 Asia/Jerusalem) out of the box. Optional `BRIEFLOOP_SCHEDULE_DEMO_MINUTES=<positive integer>` on the scheduler service fires a one-off demo slot after container boot (unset, empty, or `0` = normal weekly only).
-
-### Authentication
-
-Default workspace password: **`mondaybrief`** (see `data/workspace-password.hash.example`). For local Node dev, copy the example hash to `data/workspace-password.hash`. Rotate before any public deployment.
-
-## Reviewer CLI (assignment contract)
-
-Same engine as the product; outputs use `evidence_mode: "supplied"` (not live-verified web evidence).
-
-```bash
-npm run run -- --input fixtures/controlled/assignment-sample-cases.json --output result.json
-```
+The **scheduler** uses the workspace’s weekly time (default Monday 07:00 Asia/Jerusalem). Optional `BRIEFLOOP_SCHEDULE_DEMO_MINUTES=<positive integer>` on the scheduler service fires a one-off demo slot after container boot (`0` or unset = weekly only).
 
 Audit regression fixtures: `fixtures/reviewer/independent-reviewer-audit-v2.json`, `v3.json`.
-
-**Windows:** include `--input` and `--output`. Fallback: `npx tsx src/cli/run.ts --input cases.json --output result.json`.
-
-## Offline proof (no API keys)
-
-```bash
-npm run proof
-```
-
-Recorded inputs live under `fixtures/`; outputs under `fixtures/proof-output/`.
 
 ## Tests
 
@@ -67,8 +80,9 @@ docker build -f Dockerfile.ci-verify .
 
 - Windows host `npm ci` can hit file-lock issues; prefer Docker for reproducible CI.
 - Replit and other sites may block automation — runs can be **Partial** when capture succeeds but pricing is unverified.
+- **Production (Railway) vs local:** datacenter IPs see more bot/challenge blocking than local Docker; collection is often smoother on your machine. We deferred paid third-party fetch until client feedback on scope and budget — see [DECISIONS.md §5](DECISIONS.md#production-hosting-vs-local-capture-accepted-for-submit-fix-deferred).
 - Supplied CLI text is deterministic parsing, not a guarantee of live market prices.
-- Hosted deployment (Railway) is documented in [DEPLOYMENT.md](DEPLOYMENT.md); local Compose in [docs/engineering/DEPLOY.md](docs/engineering/DEPLOY.md). Live URL not verified until you deploy.
+- Hosted deployment: [DEPLOYMENT.md](DEPLOYMENT.md); production URL above. Local Compose: [docs/engineering/DEPLOY.md](docs/engineering/DEPLOY.md).
 
 ## Documentation
 

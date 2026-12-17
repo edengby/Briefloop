@@ -16,7 +16,7 @@
 | 10 | Exact-once ID accounting | Assert in decide | **Verified** — `tests/decide.test.ts`, `tests/decide-spotted.test.ts`, `tests/reviewer-cli.test.ts` |
 | 11 | Shared engine + zero-key proof | Replay + independent CLI | **Verified** — `tests/scenario-pipeline-shared.test.ts`, `Dockerfile.ci-verify`, `proof:fresh-clone` |
 | 12 | Unattended vs controlled evidence | Label modes; persist scheduled run | **Verified** — `docs/verification/unattended-run-2025-12-15.json`, scenario artifacts labelled controlled |
-| 13 | Email 5 min video vs brief 10; CLI required | 5 min target; CLI + proof | **Verified** — `package.json` scripts |
+| 13 | Video length vs brief | Brief allows **up to 10 min** screen recording; tight **5–7 min** walkthrough is fine; CLI + proof required | **Verified** — `docs/product/ASSIGNMENT_BRIEF.md`, `package.json` scripts |
 | 14 | `pr-401` illustrative pricing | Supplied evidence only in decide | **Verified** — `decide.test.ts`, scenario A (controlled) |
 | 15 | Fictional interviews | Labelled simulated | **Verified** — `DECISIONS.md` |
 | 16 | No employer material | Provenance check | **Verified** — original Briefloop assignment codebase; feasibility not shipped as product |

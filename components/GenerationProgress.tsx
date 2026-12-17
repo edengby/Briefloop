@@ -15,6 +15,7 @@ function StepDot({ step }: { step: ReturnType<typeof generationStepLabel> }) {
         step === "Verified" && "bg-success",
         step === "Collected" && "bg-muted-foreground/40",
         step === "Collecting" && "bg-accent animate-pulse",
+        step === "Verifying" && "bg-accent animate-pulse",
         step === "Waiting" && "bg-border",
       )}
       aria-hidden

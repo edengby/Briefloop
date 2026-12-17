@@ -25,4 +25,11 @@ briefloop-submission-readiness.zip
 briefloop-continuous-monitoring-qa.zip
 briefloop-final-submission-evidence.zip
 briefloop-submission-final-signoff.zip
+loop.zip
+briefloop-pricing-ui-review.zip
 tmp-extraction-lovable/
+# Local QA scratch (trap-audit kits, decks, one-off outputs)
+tmp-*/
+tmp-*.zip
+tmp-*.pptx
+tmp-out-*.json

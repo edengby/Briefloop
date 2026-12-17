@@ -18,6 +18,25 @@ function leaseUntilSqlFromNow(now: Date): string {
 }
 
 /** Re-queue jobs whose worker died or lease format predates SQL datetime storage. */
+/** After container restart, re-queue jobs still claimed by a previous worker pid. */
+export function releaseForeignJobClaims(currentWorkerId: string): number {
+  const db = getDb();
+  const result = db
+    .prepare(
+      `UPDATE job_queue
+       SET status = 'queued',
+           lease_owner = NULL,
+           lease_until = NULL,
+           attempts = attempts + 1,
+           updated_at = datetime('now')
+       WHERE status = 'claimed'
+         AND lease_owner IS NOT NULL
+         AND lease_owner != ?`,
+    )
+    .run(currentWorkerId);
+  return result.changes;
+}
+
 export function releaseStaleJobLeases(now = new Date()): number {
   const db = getDb();
   const isoCutoff = now.toISOString();
