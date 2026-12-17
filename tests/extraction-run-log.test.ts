@@ -10,6 +10,7 @@ describe("buildPricingExtractionRunDetail", () => {
       verifiedPromotions: [],
       billingToggleState: "ambiguous",
       coverageLimitations: ["toggle unclear"],
+      attestationMethods: {},
       rejected: [
         {
           row: {

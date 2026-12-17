@@ -16,6 +16,7 @@ export type ValidatedExtraction = {
   rejected: { row: PricingExtractionRow; reason: string }[];
   coverageLimitations: string[];
   billingToggleState: BillingToggleState;
+  attestationMethods: Record<string, number>;
 };
 
 function mergeRowEvidence(blockText: string, rowText: string | null | undefined): string {
@@ -43,6 +44,7 @@ export function validateExtractionCandidates(opts: {
   const limitations = [...(opts.response.coverageLimitations ?? [])];
   const rejected: ValidatedExtraction["rejected"] = [];
   const verifiedPlans: PricingPlanRow[] = [];
+  const attestationMethods: Record<string, number> = {};
   const captureBlob = `${opts.renderedText}\n${opts.html}`;
   const billingToggleState = detectBillingToggleState(opts.renderedText, opts.html);
 
@@ -53,6 +55,7 @@ export function validateExtractionCandidates(opts: {
       rejected,
       coverageLimitations: limitations,
       billingToggleState,
+      attestationMethods,
     };
   }
 
@@ -134,6 +137,7 @@ export function validateExtractionCandidates(opts: {
       rejected.push({ row, reason: attested.reason });
       continue;
     }
+    attestationMethods[attested.method] = (attestationMethods[attested.method] ?? 0) + 1;
 
     const compareAtHints = [...evidence.matchAll(/compare-at:\$?(\d[\d,]*(?:\.\d+)?)/gi)].map((m) =>
       Number(m[1]!.replace(/,/g, "")),
@@ -200,5 +204,6 @@ export function validateExtractionCandidates(opts: {
     rejected,
     coverageLimitations: limitations,
     billingToggleState,
+    attestationMethods,
   };
 }

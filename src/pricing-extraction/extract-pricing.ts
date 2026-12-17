@@ -43,6 +43,7 @@ function domFallback(
     verifiedPromotions: [],
     rejected: [],
     billingToggleState,
+    attestationMethods: {},
     coverageLimitations: reconcileCoverageLimitations({
       limitations:
         verifiedPlans.length === 0 ? ["DOM fallback found no verified rows."] : [],
@@ -95,6 +96,7 @@ export async function extractVerifiedPricing(opts: {
       verifiedPlans: [],
       verifiedPromotions: promoValidatedEarly.verified,
       rejected: [],
+      attestationMethods: {},
       billingToggleState: detectBillingToggleState(opts.renderedText, html),
       coverageLimitations: reconcileCoverageLimitations({
         limitations: response.coverageLimitations ?? [meta.error ?? "extraction failed"],

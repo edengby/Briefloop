@@ -29,6 +29,7 @@ export type PricingExtractionRunDetail = {
     outputTokens?: number;
   };
   rawRowCount?: number;
+  attestationMethods?: Record<string, number>;
 };
 
 export function buildPricingExtractionRunDetail(
@@ -68,6 +69,10 @@ export function buildPricingExtractionRunDetail(
         }
       : undefined,
     rawRowCount: extraction.rawResponse?.rows?.length,
+    attestationMethods: (() => {
+      const m = extraction.attestationMethods ?? {};
+      return Object.keys(m).length > 0 ? m : undefined;
+    })(),
   };
 }
 
@@ -105,6 +110,14 @@ export function logPricingExtractionForRun(opts: {
   );
   if (reasonSummary) {
     console.log(`[briefloop:worker] run=${opts.runId.slice(0, 8)} ${opts.competitorId} rejections: ${reasonSummary}`);
+  }
+  if (detail.attestationMethods && Object.keys(detail.attestationMethods).length > 0) {
+    const attestationSummary = Object.entries(detail.attestationMethods)
+      .map(([method, count]) => `${method}(${count})`)
+      .join(", ");
+    console.log(
+      `[briefloop:worker] run=${opts.runId.slice(0, 8)} ${opts.competitorId} attestation: ${attestationSummary}`,
+    );
   }
   if (detail.coverageLimitations.length > 0) {
     console.log(
