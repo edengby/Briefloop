@@ -58,9 +58,29 @@ export async function writePptx(model: SlideModel, outPath: string): Promise<voi
         fontSize: 9,
         color: MUTED,
       });
+      const summaryBodyY = slide.pricingComparisonSummary?.length ? 2.05 : 1.55;
+      if (slide.pricingComparisonSummary && slide.pricingComparisonSummary.length > 0) {
+        s.addText("Pricing vs history", {
+          x: 0.55,
+          y: 1.38,
+          w: 8.8,
+          fontSize: 9,
+          bold: true,
+          color: MUTED,
+        });
+        s.addText(slide.pricingComparisonSummary.join("\n"), {
+          x: 0.55,
+          y: 1.55,
+          w: 8.8,
+          h: 0.55,
+          fontSize: 10,
+          color: CHARCOAL,
+          valign: "top",
+        });
+      }
       s.addText("Pricing changes", {
         x: 0.55,
-        y: 1.55,
+        y: summaryBodyY,
         w: 4.2,
         fontSize: 9,
         bold: true,
@@ -96,10 +116,10 @@ export async function writePptx(model: SlideModel, outPath: string): Promise<voi
         .filter(Boolean) as { text: string; url: string }[];
       s.addText(changeBody, {
         x: 0.55,
-        y: 1.78,
+        y: summaryBodyY + 0.23,
         w: 4.35,
         fontSize: 12,
-        h: 2.6,
+        h: 2.35,
         color: CHARCOAL,
         valign: "top",
       });
@@ -115,7 +135,7 @@ export async function writePptx(model: SlideModel, outPath: string): Promise<voi
       });
       s.addText("Coverage & limitations", {
         x: 5.05,
-        y: 1.55,
+        y: summaryBodyY,
         w: 4.2,
         fontSize: 9,
         bold: true,
@@ -136,10 +156,10 @@ export async function writePptx(model: SlideModel, outPath: string): Promise<voi
         .join("\n");
       s.addText(limitLines, {
         x: 5.05,
-        y: 1.78,
+        y: summaryBodyY + 0.23,
         w: 4.35,
         fontSize: 11,
-        h: 2.6,
+        h: 2.35,
         color: MUTED,
         valign: "top",
       });

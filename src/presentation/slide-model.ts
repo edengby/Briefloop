@@ -30,6 +30,8 @@ export type SlideDefinition =
       partialWarning?: string;
       coverageGaps?: string[];
       marketActivityThisWeek?: MarketActivitySlideItem[];
+      /** Rollup of comparison rows + baseline findings + monitoring events (slide 1). */
+      pricingComparisonSummary?: string[];
     }
   | {
       type: "competitor";

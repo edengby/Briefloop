@@ -33,7 +33,11 @@ import { logRunEvent, setRunProgress } from "@/src/storage/run-log";
 import { listMarketEventsForPresentation } from "@/src/monitoring/market-events";
 import { buildPricingComparisonRows } from "@/src/core/pricing-comparison-build";
 import type { MarketActivitySlideItem } from "@/src/monitoring/market-event-types";
-import { formatExecutiveCoverageGaps } from "@/src/presentation/executive-summary";
+import {
+  formatExecutiveCoverageGaps,
+  formatExecutivePricingSummary,
+  rollupPricingComparisons,
+} from "@/src/presentation/executive-summary";
 
 type CompetitorRow = {
   id: string;
@@ -415,6 +419,13 @@ export async function processRun(runId: string): Promise<void> {
     };
   });
 
+  const pricingRollup = rollupPricingComparisons(slideCompetitors);
+  const pricingComparisonSummary = formatExecutivePricingSummary(pricingRollup, {
+    totalCompetitors: competitors.length,
+    findingsCount: findings.length,
+    marketEventsCount: marketActivityThisWeek.length,
+  });
+
   const summarySlide: SlideDefinition = {
     type: "summary",
     title: `${BRIEFLOOP_CONFIG.productName} — weekly summary`,
@@ -428,6 +439,7 @@ export async function processRun(runId: string): Promise<void> {
     noVerifiedChanges:
       findings.length === 0 && marketActivityThisWeek.length === 0 && Boolean(baselineRunId),
     partialWarning,
+    pricingComparisonSummary,
     coverageGaps:
       coverageGaps.length > 0 || partialWarning || competitorCoverage.length > 0
         ? formatExecutiveCoverageGaps(coverageGaps, {

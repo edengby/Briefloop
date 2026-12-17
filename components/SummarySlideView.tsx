@@ -22,6 +22,19 @@ export function SummarySlideView({
         </p>
       </div>
 
+      {slide.pricingComparisonSummary && slide.pricingComparisonSummary.length > 0 ? (
+        <section className="mt-6 rounded-lg border border-border bg-surface-hover/30 px-4 py-3">
+          <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+            Pricing vs history
+          </h3>
+          <ul className="mt-2 space-y-1.5 text-sm leading-relaxed text-foreground">
+            {slide.pricingComparisonSummary.map((line) => (
+              <li key={line}>{line}</li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
       {slide.marketActivityThisWeek && slide.marketActivityThisWeek.length > 0 ? (
         <section className="mt-8">
           <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
