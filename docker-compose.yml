@@ -1,5 +1,5 @@
 # web, worker, and scheduler share briefloop-app image — one `docker compose build` updates all three.
-name: briefloop
+# Project name: directory default (`loop`) or set COMPOSE_PROJECT_NAME in scripts/docker-rebuild.ps1.
 
 services:
   firecrawl:
