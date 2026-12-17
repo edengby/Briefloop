@@ -42,6 +42,19 @@ describe("job queue integration", () => {
     expect(reclaimed?.id).toBe(jobId);
   });
 
+  it("recovers expired ISO lease_until (legacy worker storage)", () => {
+    ({ cleanup } = useTempDb());
+    const runId = seedRun();
+    const jobId = enqueueRun(runId);
+    const db = getDb();
+    const expiredIso = new Date(Date.now() - 60_000).toISOString();
+    db.prepare(
+      `UPDATE job_queue SET status = 'claimed', lease_owner = 'worker-dead', lease_until = ? WHERE id = ?`,
+    ).run(expiredIso, jobId);
+    const reclaimed = claimNextJob("worker-b");
+    expect(reclaimed?.id).toBe(jobId);
+  });
+
   it("completes job and preserves partial run status", () => {
     ({ cleanup } = useTempDb());
     const runId = seedRun();

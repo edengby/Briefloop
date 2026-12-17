@@ -1,10 +1,14 @@
 import { runMigrations } from "@/src/storage/migrate";
 import { closeDb, getDb } from "@/src/storage/db";
-import { claimNextJob, completeJob } from "@/src/worker/queue";
+import { claimNextJob, completeJob, releaseStaleJobLeases } from "@/src/worker/queue";
 import { processRun } from "@/src/worker/process-run";
 import { processMonitoringRun } from "@/src/worker/process-monitoring-run";
 
 runMigrations();
+const released = releaseStaleJobLeases();
+if (released > 0) {
+  console.log(`[briefloop:worker] released ${released} stale job lease(s)`);
+}
 console.log("[briefloop:worker] ready");
 
 const workerId = `worker-${process.pid}`;
