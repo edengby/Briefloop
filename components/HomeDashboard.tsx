@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { BRIEFLOOP_CONFIG } from "@/src/config";
 import { formatBriefingHistoryLine } from "@/lib/time-display";
+import { applyPresentationsFetchResult } from "@/lib/refresh-presentations-list";
 import { useDisplayTimeZone } from "@/lib/use-display-timezone";
 
 type PresentationRow = {
@@ -26,19 +27,18 @@ export function HomeDashboard() {
 
   const refresh = useCallback(async () => {
     const res = await fetch("/api/presentations");
-    if (!res.ok) return;
-    const data = (await res.json()) as {
-      presentations: (PresentationRow & { progressJson?: string })[];
-    };
-    setItems(
-      data.presentations.map((p) => ({
-        ...p,
-        progress: p.progressJson
-          ? (JSON.parse(p.progressJson) as { stage?: string; status?: string })
-          : null,
-      })),
-    );
-    const inFlight = data.presentations.find(
+    const data = res.ok
+      ? ((await res.json()) as {
+          presentations: (PresentationRow & { progressJson?: string })[];
+        })
+      : null;
+    setItems((prev) => applyPresentationsFetchResult(res, data, prev).items);
+    if (!res.ok) {
+      setError("Could not refresh briefing history — showing last loaded list");
+      return;
+    }
+    setError(null);
+    const inFlight = data?.presentations.find(
       (p) => p.status === "queued" || p.status === "running",
     );
     setActiveRunId(inFlight?.runId ?? null);

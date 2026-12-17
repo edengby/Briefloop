@@ -17,6 +17,7 @@ import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/dialog";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { GenerationProgress } from "@/components/GenerationProgress";
+import { applyPresentationsFetchResult } from "@/lib/refresh-presentations-list";
 import { usePendingBriefingNavigation } from "@/lib/use-pending-briefing-navigation";
 
 export type PresentationRow = {
@@ -53,20 +54,17 @@ export function BriefingSidebar({ activeId }: { activeId?: string }) {
 
   const refresh = useCallback(async () => {
     const res = await fetch("/api/presentations");
-    if (!res.ok) return;
-    const data = (await res.json()) as {
-      presentations: (PresentationRow & { progressJson?: string })[];
-    };
-    tryNavigateToCompletedBriefing(data.presentations);
-    setItems(
-      data.presentations.map((p) => ({
-        ...p,
-        progress: p.progressJson
-          ? (JSON.parse(p.progressJson) as PresentationRow["progress"])
-          : null,
-      })),
-    );
-    const inFlight = data.presentations.find(
+    const data = res.ok
+      ? ((await res.json()) as {
+          presentations: (PresentationRow & { progressJson?: string })[];
+        })
+      : null;
+    if (data?.presentations) {
+      tryNavigateToCompletedBriefing(data.presentations);
+    }
+    setItems((prev) => applyPresentationsFetchResult(res, data, prev).items);
+    setError(res.ok ? null : applyPresentationsFetchResult(res, null, []).error);
+    const inFlight = data?.presentations.find(
       (p) => p.status === "queued" || p.status === "running",
     );
     setActiveRunId(inFlight?.runId ?? null);

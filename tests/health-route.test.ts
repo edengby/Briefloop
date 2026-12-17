@@ -9,9 +9,15 @@ describe("GET /api/health", () => {
     const res = await GET();
     cleanup();
     expect(res.status).toBe(200);
-    const body = (await res.json()) as { ok: boolean; service: string; database: boolean };
+    const body = (await res.json()) as {
+      ok: boolean;
+      service: string;
+      database: boolean;
+      persistentStorage: boolean;
+    };
     expect(body.ok).toBe(true);
     expect(body.service).toBe("briefloop");
     expect(body.database).toBe(true);
+    expect(body.persistentStorage).toBe(true);
   });
 });

@@ -29,5 +29,6 @@ describe("runtime health", () => {
     process.env.NODE_ENV = "production";
     process.env.BRIEFLOOP_RUNTIME_HEALTH = "0";
     expect(evaluateRuntimeHealth().ok).toBe(true);
+    expect(evaluateRuntimeHealth().persistentStorage).toBe(true);
   });
 });
