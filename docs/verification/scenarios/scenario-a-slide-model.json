@@ -1,13 +1,13 @@
 {
-  "runId": "scenario-a-a2329e01",
+  "runId": "scenario-a-41e62ae6",
   "title": "Scenario A — controlled price change",
-  "createdAt": "2026-12-17T04:02:55.461Z",
+  "createdAt": "2026-12-17T10:32:50.791Z",
   "evidenceMode": "controlled",
   "slides": [
     {
       "type": "summary",
       "title": "Scenario A — controlled price change",
-      "generatedAt": "2026-12-17T04:02:55.461Z",
+      "generatedAt": "2026-12-17T10:32:50.791Z",
       "comparisonPeriod": "Controlled synthetic week-over-week (not a live market event)",
       "baselineRunId": "controlled-baseline",
       "baselineStatus": "available",

@@ -11,6 +11,8 @@ import {
   validateExtractionCandidates,
   type ValidatedExtraction,
 } from "@/src/pricing-extraction/validate-candidates";
+import { detectBillingToggleState } from "@/src/pricing-extraction/billing-toggle-state";
+import { reconcileCoverageLimitations } from "@/src/pricing-extraction/coverage-limitations";
 import {
   validatePromotionCandidates,
   type ValidatedPromotion,
@@ -24,19 +26,30 @@ export type PricingExtractionResult = ValidatedExtraction & {
   verifiedPromotions: ValidatedPromotion[];
 };
 
-function domFallback(html: string, siteHook: SiteHook): PricingExtractionResult {
+function domFallback(
+  html: string,
+  siteHook: SiteHook,
+  renderedText = "",
+): PricingExtractionResult {
   const rows = extractPricingFromDom(html, siteHook);
   const verifiedPlans = rows.filter((p) => {
     const n = normalizePlanRow(p);
     return n.verified && n.price.kind === "known";
   });
+  const billingToggleState = detectBillingToggleState(renderedText, html);
   return {
     provider: "dom",
     verifiedPlans,
     verifiedPromotions: [],
     rejected: [],
-    coverageLimitations:
-      verifiedPlans.length === 0 ? ["DOM fallback found no verified rows."] : [],
+    billingToggleState,
+    coverageLimitations: reconcileCoverageLimitations({
+      limitations:
+        verifiedPlans.length === 0 ? ["DOM fallback found no verified rows."] : [],
+      verifiedPlanCount: verifiedPlans.length,
+      toggleState: billingToggleState,
+      rejectedReasons: [],
+    }),
   };
 }
 
@@ -59,7 +72,7 @@ export async function extractVerifiedPricing(opts: {
   );
 
   if (pricingExtractionProvider() === "dom" || process.env.BRIEFLOOP_OFFLINE === "1") {
-    return domFallback(html, opts.siteHook);
+    return domFallback(html, opts.siteHook, opts.renderedText);
   }
 
   const { response, meta } = await extractPricingViaOpenAi({
@@ -77,17 +90,19 @@ export async function extractVerifiedPricing(opts: {
   });
 
   if (response.extractionStatus === "failed" || response.extractionStatus === "unavailable") {
-    const fallback = domFallback(html, opts.siteHook);
+    const fallback = domFallback(html, opts.siteHook, opts.renderedText);
     if (fallback.verifiedPlans.length > 0) {
       return {
         ...fallback,
         provider: "dom_after_openai_failure",
         openAi: meta,
         rawResponse: response,
-        coverageLimitations: [
-          ...(response.coverageLimitations ?? []),
-          ...(fallback.coverageLimitations ?? []),
-        ],
+        coverageLimitations: reconcileCoverageLimitations({
+          limitations: response.coverageLimitations ?? [],
+          verifiedPlanCount: fallback.verifiedPlans.length,
+          toggleState: fallback.billingToggleState,
+          rejectedReasons: [],
+        }),
         verifiedPromotions: promoValidatedEarly.verified,
       };
     }
@@ -96,6 +111,7 @@ export async function extractVerifiedPricing(opts: {
       verifiedPlans: [],
       verifiedPromotions: promoValidatedEarly.verified,
       rejected: [],
+      billingToggleState: detectBillingToggleState(opts.renderedText, html),
       coverageLimitations: response.coverageLimitations ?? [meta.error ?? "extraction failed"],
       openAi: meta,
       rawResponse: response,
@@ -121,10 +137,16 @@ export async function extractVerifiedPricing(opts: {
     openAi: meta,
     rawResponse: response,
     verifiedPromotions: promoValidated.verified,
+    coverageLimitations: reconcileCoverageLimitations({
+      limitations: base.coverageLimitations,
+      verifiedPlanCount: base.verifiedPlans.length,
+      toggleState: base.billingToggleState,
+      rejectedReasons: base.rejected.map((r) => r.reason),
+    }),
   });
 
   if (validated.verifiedPlans.length === 0) {
-    const fallback = domFallback(html, opts.siteHook);
+    const fallback = domFallback(html, opts.siteHook, opts.renderedText);
     if (fallback.verifiedPlans.length > 0) {
       return {
         ...fallback,
@@ -135,7 +157,12 @@ export async function extractVerifiedPricing(opts: {
           row: r.row,
           reason: r.reason,
         })) as ValidatedExtraction["rejected"],
-        coverageLimitations: validated.coverageLimitations,
+        coverageLimitations: reconcileCoverageLimitations({
+          limitations: validated.coverageLimitations,
+          verifiedPlanCount: fallback.verifiedPlans.length,
+          toggleState: validated.billingToggleState,
+          rejectedReasons: validated.rejected.map((r) => r.reason),
+        }),
         verifiedPromotions: promoValidated.verified,
       };
     }

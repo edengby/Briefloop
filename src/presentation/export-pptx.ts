@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import pptxgen from "pptxgenjs";
+import { comparisonRowCurrentEvidenceUrl } from "@/lib/comparison-evidence-url";
 import { presentationSourceUrl } from "@/lib/source-url";
 import { normalizePriceDisplayString } from "@/src/core/format-display-price";
 import { getComparisonRowsForSlide } from "@/src/core/pricing-comparison";
@@ -230,24 +231,46 @@ export async function writePptx(model: SlideModel, outPath: string): Promise<voi
           const base = r.changeLabel;
           return r.changeAmountLabel ? `${base} (${r.changeAmountLabel})` : base;
         };
-        const tableRow = (cells: string[]) =>
-          cells.map((text) => ({ text, options: { fontSize: 9, color: CHARCOAL } }));
+        type TableCell =
+          | string
+          | {
+              text: string;
+              options: {
+                fontSize: number;
+                color: string;
+                hyperlink?: { url: string };
+              };
+            };
+        const tableRow = (cells: TableCell[]) =>
+          cells.map((cell) =>
+            typeof cell === "string"
+              ? { text: cell, options: { fontSize: 9, color: CHARCOAL } }
+              : cell,
+          );
         const maxTableH = 2.55;
         const maxBody = Math.max(1, Math.floor((maxTableH - 0.34) / rowH));
         const visible = rows.slice(0, maxBody);
         const tableRows = [
           tableRow(["Plan", "Current price", "Previous price", "Change", "Evidence"]),
-          ...visible.map((r) =>
-            tableRow([
+          ...visible.map((r) => {
+            const evidenceUrl = comparisonRowCurrentEvidenceUrl(r, slide.requestedUrl);
+            return tableRow([
               r.planName,
               normalizePriceDisplayString(r.currentPriceText),
               r.previousPriceText
                 ? normalizePriceDisplayString(r.previousPriceText)
                 : "—",
               changeCell(r),
-              "View",
-            ]),
-          ),
+              {
+                text: "View",
+                options: {
+                  fontSize: 9,
+                  color: LINK,
+                  hyperlink: { url: evidenceUrl },
+                },
+              },
+            ]);
+          }),
         ];
         const tableH = 0.34 + visible.length * rowH;
         s.addTable(tableRows, {

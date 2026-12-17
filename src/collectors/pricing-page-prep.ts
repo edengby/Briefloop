@@ -65,7 +65,7 @@ export async function preparePricingCapturePage(page: Page): Promise<void> {
     for (const h of headings) {
       if (/^pricing$/i.test((h.textContent ?? "").trim())) {
         h.scrollIntoView({ block: "start", behavior: "instant" as ScrollBehavior });
-        window.scrollBy(0, -24);
+        window.scrollBy(0, -56);
         return;
       }
     }

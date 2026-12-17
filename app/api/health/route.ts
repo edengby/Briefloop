@@ -10,6 +10,7 @@ export async function GET() {
       ok: report.ok,
       service: "briefloop",
       database: report.database,
+      persistentStorage: report.persistentStorage,
       processes: report.processes,
       runtimeHealthRequired: runtimeHealthRequired(),
       ts: new Date().toISOString(),

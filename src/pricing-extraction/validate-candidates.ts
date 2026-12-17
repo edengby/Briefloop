@@ -4,11 +4,17 @@ import { normalizePlanRow } from "@/src/core/pricing-normalize";
 import { classifyCapturedPageContent, isVerifiedCompetitorContent } from "@/src/core/capture-content";
 import type { PricingExtractionResponse, PricingExtractionRow } from "@/src/pricing-extraction/schema";
 import { normalizeDisplayedAmountText } from "@/src/pricing-extraction/normalize-display-price";
+import {
+  applyToggleToExtractionIntervals,
+  detectBillingToggleState,
+  type BillingToggleState,
+} from "@/src/pricing-extraction/billing-toggle-state";
 
 export type ValidatedExtraction = {
   verifiedPlans: PricingPlanRow[];
   rejected: { row: PricingExtractionRow; reason: string }[];
   coverageLimitations: string[];
+  billingToggleState: BillingToggleState;
 };
 
 function priceInEvidence(price: number, evidence: string): boolean {
@@ -49,20 +55,53 @@ export function validateExtractionCandidates(opts: {
   const rejected: ValidatedExtraction["rejected"] = [];
   const verifiedPlans: PricingPlanRow[] = [];
 
+  const billingToggleState = detectBillingToggleState(opts.renderedText, opts.html);
+
   if (!isVerifiedCompetitorContent(contentClass)) {
     limitations.push("Capture is not verified competitor content — pricing rows rejected.");
-    return { verifiedPlans: [], rejected, coverageLimitations: limitations };
+    return {
+      verifiedPlans: [],
+      rejected,
+      coverageLimitations: limitations,
+      billingToggleState,
+    };
   }
 
   const blocks = extractEvidenceBlocks(opts.html);
 
   for (const row of opts.response.rows) {
-    if (!row.planName || row.price === null || row.price === undefined) {
-      rejected.push({ row, reason: "missing plan or price" });
+    if (!row.planName) {
+      rejected.push({ row, reason: "missing plan name" });
       continue;
     }
-    if (row.priceType === "contact") {
-      rejected.push({ row, reason: "contact-sales pricing" });
+    if (row.priceType === "contact" || row.price === null) {
+      const blockEvidence =
+        row.evidenceBlockId && blocks.has(row.evidenceBlockId)
+          ? blocks.get(row.evidenceBlockId)!
+          : "";
+      const evidence = mergeRowEvidence(blockEvidence, row.evidenceText);
+      if (!evidence || !planInEvidence(row.planName, evidence)) {
+        rejected.push({ row, reason: "contact plan missing evidence" });
+        continue;
+      }
+      const evidenceSource: PricingPlanRow["evidenceSource"] = blockEvidence
+        ? "evidence_block"
+        : row.evidenceText
+          ? "row_text"
+          : "capture_text";
+      verifiedPlans.push({
+        planKey: row.planName.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+        planName: row.planName,
+        amountText: row.displayedPriceText?.trim() || "Contact sales",
+        currency: row.currency ?? "USD",
+        interval: "unknown",
+        evidenceSnippet: evidence.slice(0, 240),
+        evidenceSource,
+      });
+      continue;
+    }
+    if (row.price === undefined) {
+      rejected.push({ row, reason: "missing plan or price" });
       continue;
     }
     if (row.price === 0 && row.priceType !== "free") {
@@ -103,6 +142,11 @@ export function validateExtractionCandidates(opts: {
       continue;
     }
 
+    const evidenceLower = evidence.toLowerCase();
+    const monthlyDisplayed =
+      /\/mo\b|\/month|per month|monthly/i.test(evidenceLower) ||
+      /\$\d[\d,.]*\s*\/\s*mo/i.test(evidenceLower);
+
     const basisMap: Record<string, string> = {
       flat: "flat_monthly",
       per_seat: "per_seat",
@@ -110,14 +154,28 @@ export function validateExtractionCandidates(opts: {
       custom: "unknown",
       unknown: "unknown",
     };
-    const displayInterval = row.displayInterval ?? row.billingInterval ?? "unknown";
-    const billingCommitment =
-      row.billingCommitment ?? row.billingInterval ?? displayInterval;
-    const interval = displayInterval;
-    const evidenceLower = evidence.toLowerCase();
-  const monthlyDisplayed =
-      /\/mo\b|\/month|per month|monthly/i.test(evidenceLower) ||
-      /\$\d[\d,.]*\s*\/\s*mo/i.test(evidenceLower);
+    const toggled = applyToggleToExtractionIntervals(
+      billingToggleState,
+      row.displayInterval,
+      row.billingInterval,
+    );
+    let displayInterval = toggled.displayInterval;
+    let billingCommitment = toggled.billingCommitment;
+    if (billingToggleState === "monthly" && row.billingInterval === "annual" && !monthlyDisplayed) {
+      displayInterval = "unknown";
+      billingCommitment = "unknown";
+    }
+    const interval =
+      displayInterval !== "unknown"
+        ? displayInterval
+        : monthlyDisplayed
+          ? "monthly"
+          : "unknown";
+    const evidenceSource: PricingPlanRow["evidenceSource"] = blockEvidence
+      ? "evidence_block"
+      : row.evidenceText
+        ? "row_text"
+        : "capture_text";
     if (
       interval === "monthly" &&
       /billed annually|annual billing|per year|\/yr\b|yearly/i.test(evidenceLower) &&
@@ -146,6 +204,7 @@ export function validateExtractionCandidates(opts: {
       billingCommitment:
         billingCommitment === "unknown" ? undefined : String(billingCommitment),
       displayInterval: displayInterval === "unknown" ? undefined : String(displayInterval),
+      evidenceSource,
     };
     const norm = normalizePlanRow(planRow);
     if (!norm.verified || norm.price.kind !== "known") {
@@ -159,5 +218,6 @@ export function validateExtractionCandidates(opts: {
     verifiedPlans,
     rejected,
     coverageLimitations: limitations,
+    billingToggleState,
   };
 }

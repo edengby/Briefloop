@@ -1,3 +1,4 @@
+import { evaluatePersistentStorage } from "@/src/runtime/persistent-storage";
 import { getDb } from "@/src/storage/db";
 import type { RuntimeProcessName } from "@/src/runtime/process-heartbeat";
 
@@ -12,6 +13,7 @@ export type ProcessHealth = {
 export type RuntimeHealthReport = {
   ok: boolean;
   database: boolean;
+  persistentStorage: boolean;
   processes: Record<RuntimeProcessName, ProcessHealth>;
 };
 
@@ -59,9 +61,12 @@ export function evaluateRuntimeHealth(now = Date.now()): RuntimeHealthReport {
     ? processes.worker.ok && processes.scheduler.ok
     : true;
 
+  const persistentStorage = evaluatePersistentStorage().ok;
+
   return {
-    ok: database && processesOk,
+    ok: database && processesOk && persistentStorage,
     database,
+    persistentStorage,
     processes,
   };
 }

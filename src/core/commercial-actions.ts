@@ -75,7 +75,7 @@ export function assignmentItemFromCommercialOffer(
           const subject =
             plan.toLowerCase() === "plan" ? name : `${name} ${plan}`;
           action = `${subject}'s temporary promotion ended on ${when}. The regular price remains ${reg}. The promotional price could not be verified.`;
-          why = `${provenance.sourceLabel} (${provenance.evidenceMode}) records a ended promotion for ${plan} without a captured promotional amount. Regular list pricing remains ${reg}; no permanent price change is inferred.`;
+          why = `${provenance.sourceLabel} (${provenance.evidenceMode}) records an ended promotion for ${plan} without a captured promotional amount. Regular list pricing remains ${reg}; no permanent price change is inferred.`;
         } else if (promo != null) {
           action = `Note ${name} ${plan}: the ${promo} promotion ended on ${when}; regular list price remains ${reg}. Treat as a past offer in leadership summaries; external copy should reflect that the deal has ended.`;
           why = `${provenance.sourceLabel} (${provenance.evidenceMode}) records an ended time-bound promotion for ${plan} (${promo} vs ${reg}${offer.discountPercentExact != null ? `, ${offer.discountPercentExact}% off` : ""}). Regular list pricing is unchanged; this is not a permanent price change.`;

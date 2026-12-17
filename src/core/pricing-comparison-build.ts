@@ -1,6 +1,7 @@
 import type Database from "better-sqlite3";
 import type { PricingPlanRow } from "@/src/core/pricing";
 import { formatPlanPriceDisplay } from "@/src/core/format-display-price";
+import { normalizePlanRow } from "@/src/core/pricing-normalize";
 import {
   computeChangeLabel,
   formatChangeForRow,
@@ -71,6 +72,22 @@ export function buildPricingComparisonRows(
 
   const rows: PricingComparisonRow[] = [];
   for (const plan of slide.plans) {
+    const norm = normalizePlanRow(plan);
+    if (norm.price.kind === "contact" && norm.verified) {
+      rows.push({
+        planKey: plan.planKey,
+        planName: plan.planName,
+        currentPriceText: norm.price.rawText,
+        previousPriceText: null,
+        changeLabel: "—",
+        changeDirection: "unverified",
+        currentCaptureId: slide.captureId,
+        currentObservedAt: slide.capturedAt,
+        currentSourceUrl: slide.sourceUrl,
+        evidenceSnippet: plan.evidenceSnippet,
+      });
+      continue;
+    }
     const currentAmount = knownPlanAmount(plan);
     if (currentAmount === null) continue;
 

@@ -1,5 +1,5 @@
 {
-  "executedAt": "2026-12-17T04:02:53.675Z",
+  "executedAt": "2026-12-17T10:33:49.596Z",
   "groundTruthFrozenAt": "2025-12-15",
   "groundTruthMethod": "Manual review of controlled HTML fixtures and snippet inspection aligned to T07 regression cases. Live pages may drift; experiment scores extractions against these frozen references for repeatability.",
   "passCountPerSource": 2,
@@ -31,7 +31,10 @@
       "correctPlans": 2,
       "expectedCount": 2,
       "misassociationViolations": [],
-      "falseClaims": []
+      "falseClaims": [
+        "pass 1: unverified known-price row emitted",
+        "pass 2: unverified known-price row emitted"
+      ]
     },
     {
       "phase": "fixture",

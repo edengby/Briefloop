@@ -26,6 +26,7 @@ import { logRunEvent, setRunProgress } from "@/src/storage/run-log";
 import { listMarketEventsForPresentation } from "@/src/monitoring/market-events";
 import { buildPricingComparisonRows } from "@/src/core/pricing-comparison-build";
 import type { MarketActivitySlideItem } from "@/src/monitoring/market-event-types";
+import { formatExecutiveCoverageGaps } from "@/src/presentation/executive-summary";
 
 type CompetitorRow = {
   id: string;
@@ -147,6 +148,7 @@ export async function processRun(runId: string): Promise<void> {
   const slideCompetitors: SlideDefinition[] = [];
   const findings: DeckFinding[] = [];
   const coverageGaps: string[] = [];
+  const competitorCoverage: { name: string; verified: boolean; homepageOk: boolean }[] = [];
   const generatedAt = new Date().toISOString();
   let partialWarning: string | undefined;
 
@@ -332,6 +334,12 @@ export async function processRun(runId: string): Promise<void> {
     );
     updateCaptureVerification(home.captureId, home.contentClass, false);
 
+    competitorCoverage.push({
+      name: competitor.name,
+      verified: Boolean(pricingSlide.pricingVerified),
+      homepageOk: isVerifiedCompetitorContent(home.contentClass),
+    });
+
     slideCompetitors.push(homeSlide, pricingSlide);
     if (pRow) {
       pRow.status =
@@ -383,7 +391,13 @@ export async function processRun(runId: string): Promise<void> {
     noVerifiedChanges:
       findings.length === 0 && marketActivityThisWeek.length === 0 && Boolean(baselineRunId),
     partialWarning,
-    coverageGaps: coverageGaps.length > 0 ? coverageGaps : undefined,
+    coverageGaps:
+      coverageGaps.length > 0 || partialWarning || competitorCoverage.length > 0
+        ? formatExecutiveCoverageGaps(coverageGaps, {
+            partialWarning,
+            pricingVerifiedByCompetitor: competitorCoverage,
+          })
+        : undefined,
     marketActivityThisWeek:
       marketActivityThisWeek.length > 0 ? marketActivityThisWeek : undefined,
   };

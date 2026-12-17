@@ -11,4 +11,6 @@ export type PricingPlanRow = {
   billingCommitment?: string;
   /** Unit shown in the UI (may differ from commitment for annual prepay shown as $/mo). */
   displayInterval?: string;
+  /** How this row was tied to capture evidence after validation. */
+  evidenceSource?: "evidence_block" | "row_text" | "capture_text";
 };

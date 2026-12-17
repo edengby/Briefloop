@@ -1,7 +1,7 @@
 {
   "scenario": "a",
   "command": "npm run scenarios:artifacts",
-  "started_at": "2026-12-17T04:02:55.461Z",
+  "started_at": "2026-12-17T10:32:50.791Z",
   "evidenceMode": "controlled",
   "comparisonPeriod": "Controlled synthetic week-over-week (not a live market event)",
   "baselineStatus": "available",
@@ -67,7 +67,7 @@
     ],
     "skipped": [],
     "run": {
-      "started_at": "2026-12-17T04:02:55.462Z",
+      "started_at": "2026-12-17T10:32:50.793Z",
       "cost_usd": 0,
       "errors": []
     }

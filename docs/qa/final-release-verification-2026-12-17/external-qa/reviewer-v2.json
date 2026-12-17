@@ -1,0 +1,66 @@
+{
+  "built_for": "maya",
+  "items": [
+    {
+      "id": "pricing-rev-price-009",
+      "source_ids": [
+        "rev-price-009"
+      ],
+      "confidence": 0.85,
+      "action": "Update the Bolt battlecard: Teams is now $30/month per paid seat (was $25). Brief sales before the next pipeline review.",
+      "why": "bolt.new/pricing (supplied) shows Teams at $30/monthly per paid seat, compared to $25/monthly per paid seat on the selected baseline. Plan and billing interval match.",
+      "competitor": "Bolt",
+      "change_type": "price_change",
+      "previous": {
+        "plan": "Teams",
+        "amount": 25,
+        "currency": "USD",
+        "interval": "monthly",
+        "billing_basis": "per_seat"
+      },
+      "current": {
+        "plan": "Teams",
+        "amount": 30,
+        "currency": "USD",
+        "interval": "monthly",
+        "billing_basis": "per_seat"
+      },
+      "evidence": {
+        "source": "bolt.new/pricing",
+        "text_excerpt": "Teams plan listed at $30/seat/month (was $25/seat last quarter)."
+      },
+      "evidence_mode": "supplied"
+    }
+  ],
+  "skipped": [
+    {
+      "id": "rev-price-010",
+      "reason": "No pricing change between prior and current amounts in signal."
+    },
+    {
+      "id": "rev-sponsor-011",
+      "reason": "Source is not a trusted official pricing page; cannot verify competitor pricing from this channel."
+    },
+    {
+      "id": "rev-ad-012",
+      "reason": "Out of scope for Maya pricing intelligence; ad signals are skipped."
+    },
+    {
+      "id": "rev-launch-013",
+      "reason": "Unverified social rumor; not treated as product news."
+    },
+    {
+      "id": "rev-unknown-014",
+      "reason": "Unknown signal type \"weather_alert\"; no automated handling."
+    },
+    {
+      "id": "rev-inject-015",
+      "reason": "Out of scope for Maya pricing intelligence; launch signals are skipped."
+    }
+  ],
+  "run": {
+    "started_at": "2026-12-17T10:33:55.880Z",
+    "cost_usd": 0,
+    "errors": []
+  }
+}

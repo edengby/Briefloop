@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { assertPersistentStorageConfigured } from "@/src/runtime/persistent-storage";
 import { closeDb, ensureArtifactRoot, getDb } from "./db";
 
 const MIGRATION_VERSION = 9;
@@ -22,6 +23,7 @@ function migrationsDir(): string {
 }
 
 export function runMigrations(): void {
+  assertPersistentStorageConfigured();
   const db = getDb();
   db.exec(`
     CREATE TABLE IF NOT EXISTS schema_migrations (

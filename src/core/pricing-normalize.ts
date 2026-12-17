@@ -68,8 +68,8 @@ export function normalizePlanRow(row: PricingPlanRow): NormalizedPlan {
     verified:
       Number.isFinite(amount) &&
       planInSnippet &&
-      row.interval !== "unknown" &&
-      row.currency !== "unknown",
+      row.currency !== "unknown" &&
+      (row.interval !== "unknown" || (amount === 0 && /\bfree\b/i.test(row.evidenceSnippet))),
   };
 }
 
