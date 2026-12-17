@@ -18,6 +18,7 @@ import { ConfirmDialog } from "@/components/ui/dialog";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { GenerationProgress } from "@/components/GenerationProgress";
 import { applyPresentationsFetchResult } from "@/lib/refresh-presentations-list";
+import { cancelBriefingRun } from "@/lib/run-cancel-client";
 import { usePendingBriefingNavigation } from "@/lib/use-pending-briefing-navigation";
 
 export type PresentationRow = {
@@ -78,20 +79,21 @@ export function BriefingSidebar({ activeId }: { activeId?: string }) {
 
   const generating = items.some((p) => p.status === "queued" || p.status === "running");
 
+  const inFlight = items.find((p) => p.status === "queued" || p.status === "running");
+  const stopRunId = inFlight?.runId ?? activeRunId;
+
   async function stopGeneration() {
-    if (!activeRunId || stopping) return;
+    if (!stopRunId || stopping) return;
     setStopping(true);
     setError(null);
     try {
-      const res = await fetch(`/api/runs/${activeRunId}/cancel`, {
-        method: "POST",
-        headers: { Origin: window.location.origin },
-      });
-      if (!res.ok) {
-        const body = (await res.json().catch(() => ({}))) as { error?: string };
-        setError(body.error ?? "Could not stop generation");
+      const result = await cancelBriefingRun(stopRunId);
+      if (!result.ok) {
+        setError(result.error);
+        return;
       }
       clearPendingNavigation();
+      setActiveRunId(null);
       await refresh();
     } finally {
       setStopping(false);
@@ -139,7 +141,6 @@ export function BriefingSidebar({ activeId }: { activeId?: string }) {
     }
   }
 
-  const inFlight = items.find((p) => p.runId === activeRunId && (p.status === "queued" || p.status === "running"));
   const settingsActive = pathname === "/settings";
   const marketActive = pathname === "/market-activity";
 
@@ -165,7 +166,7 @@ export function BriefingSidebar({ activeId }: { activeId?: string }) {
           <GenerationProgress
             runId={activeRunId}
             competitors={inFlight?.progress?.competitors ?? null}
-            onStop={activeRunId ? stopGeneration : undefined}
+            onStop={stopRunId ? stopGeneration : undefined}
             stopping={stopping}
           />
         </div>

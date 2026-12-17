@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { GenerationProgress } from "@/components/GenerationProgress";
 import { usePendingBriefingNavigation } from "@/lib/use-pending-briefing-navigation";
+import { cancelBriefingRun } from "@/lib/run-cancel-client";
 
 type Competitor = { id: string; name: string; homepageUrl: string; pricingUrl: string };
 type Settings = {
@@ -18,6 +19,7 @@ export function EmptyWorkspace() {
   const [generating, setGenerating] = useState(false);
   const [progress, setProgress] = useState<{ runId: string; competitors?: { id: string; name: string; status: string }[] } | null>(null);
   const [stopping, setStopping] = useState(false);
+  const [stopError, setStopError] = useState<string | null>(null);
   const { markPendingNavigation, tryNavigateToCompletedBriefing } =
     usePendingBriefingNavigation();
 
@@ -64,11 +66,15 @@ export function EmptyWorkspace() {
   async function stopGeneration() {
     if (!progress?.runId || stopping) return;
     setStopping(true);
+    setStopError(null);
     try {
-      await fetch(`/api/runs/${progress.runId}/cancel`, {
-        method: "POST",
-        headers: { Origin: window.location.origin },
-      });
+      const result = await cancelBriefingRun(progress.runId);
+      if (!result.ok) {
+        setStopError(result.error);
+        return;
+      }
+      setGenerating(false);
+      setProgress(null);
       await refresh();
     } finally {
       setStopping(false);
@@ -110,6 +116,7 @@ export function EmptyWorkspace() {
             Generate first briefing
           </Button>
         )}
+        {stopError ? <p className="mt-3 text-sm text-error">{stopError}</p> : null}
         {competitors.length > 0 ? (
           <div className="mt-8 rounded-lg border border-border bg-surface p-4 text-left text-sm">
             <p className="text-xs font-medium uppercase tracking-wide text-muted">Competitors</p>

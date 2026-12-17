@@ -168,12 +168,14 @@ export async function processRun(runId: string): Promise<void> {
     const pRow = progressCompetitors.find((c) => c.id === competitor.id);
     if (pRow) pRow.status = "collecting";
     pushProgress();
-    const home = await collectPageWithTimeout(() =>
-      collectPage(runId, competitor.id, "home", competitor.homepage_url),
+    const home = await collectPageWithTimeout(
+      () => collectPage(runId, competitor.id, "home", competitor.homepage_url),
+      { runId },
     );
     assertRunActive(runId);
-    const pricing = await collectPageWithTimeout(() =>
-      collectPage(runId, competitor.id, "pricing", competitor.pricing_url),
+    const pricing = await collectPageWithTimeout(
+      () => collectPage(runId, competitor.id, "pricing", competitor.pricing_url),
+      { runId },
     );
     persistCapture(runId, competitor.id, home);
     persistCapture(runId, competitor.id, pricing);
@@ -201,6 +203,7 @@ export async function processRun(runId: string): Promise<void> {
       pricing.htmlPath &&
       isVerifiedCompetitorContent(pricing.contentClass)
     ) {
+      assertRunActive(runId);
       const pricingHtml = fs.readFileSync(pricing.htmlPath, "utf8");
       const citationSource = parseCaptureCitationSource(pricingHtml);
       const extraction = await extractVerifiedPricing({

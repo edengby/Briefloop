@@ -60,17 +60,30 @@ export function assertRunActive(runId: string): void {
 
 export async function collectPageWithTimeout<T>(
   collect: () => Promise<T>,
-  timeoutMs = collectPageTimeoutMs(),
+  opts?: { timeoutMs?: number; runId?: string },
 ): Promise<T> {
+  const timeoutMs = opts?.timeoutMs ?? collectPageTimeoutMs();
+  const runId = opts?.runId;
   let timer: NodeJS.Timeout | undefined;
+  let cancelPoll: NodeJS.Timeout | undefined;
+  const cancelWatcher =
+    runId &&
+    new Promise<never>((_, reject) => {
+      cancelPoll = setInterval(() => {
+        if (isRunCancelled(runId)) reject(new RunCancelledError());
+      }, 400);
+    });
   try {
-    return await Promise.race([
-      collect(),
+    const racers: Promise<T>[] = [collect()];
+    racers.push(
       new Promise<never>((_, reject) => {
         timer = setTimeout(() => reject(new Error("collect_page_timeout")), timeoutMs);
-      }),
-    ]);
+      }) as Promise<T>,
+    );
+    if (cancelWatcher) racers.push(cancelWatcher as Promise<T>);
+    return await Promise.race(racers);
   } finally {
     if (timer) clearTimeout(timer);
+    if (cancelPoll) clearInterval(cancelPoll);
   }
 }
