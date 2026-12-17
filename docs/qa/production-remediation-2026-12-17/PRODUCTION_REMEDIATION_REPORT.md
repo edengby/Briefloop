@@ -17,21 +17,34 @@
 
 ## Verification status
 
+**Remediation commit:** `71d73540d19b7aa2f76167b69fbd533b74ceffb2` on `origin/main`.
+
 | Gate | Where verified | Result |
 |------|----------------|--------|
-| `npm test` + integration | Local | Run in CI commit |
-| Production build | Local `npm run build` | Run in CI commit |
-| Railway `/api/health` | Remote | Manual curl after deploy |
-| New manual briefing + PPTX | Railway | **Pending** post-deploy manual run |
-| Scheduler autonomous run | Railway | **Pending** operator window + restore schedule |
-| Persistence across restart | Railway | **Pending** operator |
+| `npm run build` | Local | **PASS** (2026-12-17) |
+| `npm test` | Local | **PASS** — 270/270 |
+| `npm run test:integration` | Local | **PASS** — 20/20 |
+| Railway `/api/health` | Remote | **PASS** — DB, worker, scheduler heartbeats OK (checked before/after push; redeploy may lag commit) |
+| New manual briefing + PPTX hyperlinks | Railway | **Pending** — requires login; run after deploy catches `71d7354` |
+| Scheduler autonomous run | Railway | **Pending** |
+| Persistence across restart | Railway | **Pending** |
+
+## Before / after (manual review items)
+
+| Item | Before | After (expected) |
+|------|--------|------------------|
+| Replit summary vs toggle | Summary claimed yearly; screenshot monthly | Toggle from DOM/HTML drives intervals; contradictory limitations reconciled |
+| Bolt evidence-block warning | Warning while prices shown verified | Warnings dropped when verified plan count > 0; `evidenceSource` on rows |
+| PPTX Evidence column | Plain “View” text | OOXML external hyperlinks (`pptx-hyperlinks.ts` inspector) |
+| Free / Enterprise rows | Lovable omitted Free; Bolt included Free | Shared policy: verified $0 free + contact/custom rows without fabricated amounts |
+| Executive summary | Raw model limitations on slide | `formatExecutiveCoverageGaps` — coverage-oriented copy |
 
 ## Recommendation
 
 **CONDITIONAL GO** for submission after:
 
-1. Redeploy from `main` with this remediation commit.
+1. Confirm Railway deployment is on `71d7354` (or later).
 2. Manual production briefing + PPTX hyperlink spot-check on Railway URL.
-3. One scheduled-run verification and persistence check documented in this folder.
+3. One scheduled-run verification and persistence check recorded in this folder.
 
 Do not claim full P0 complete until those three operator steps are recorded.
