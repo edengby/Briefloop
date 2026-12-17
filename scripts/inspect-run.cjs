@@ -15,4 +15,9 @@ const ev = db
     "SELECT level, message, detail_json FROM run_events WHERE run_id = ? ORDER BY rowid",
   )
   .all(runId);
-console.log(JSON.stringify({ run, caps, events: ev }, null, 2));
+const pricing = ev.filter(
+  (e) =>
+    String(e.message).includes("Pricing extraction:") ||
+    String(e.message).includes("No verified pricing"),
+);
+console.log(JSON.stringify({ run, caps, pricingEvents: pricing, events: ev }, null, 2));
