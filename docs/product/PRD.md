@@ -117,6 +117,7 @@ For each verified change display: previous/current normalized values, plan and c
 | AC11 | Fresh clone proof runs on recorded real external responses with zero keys; replay and missing recordings are explicitly labeled. Controlled no-change/failure cases are visibly labeled. |
 | AC12 | A first-time reviewer can log in, navigate slides, inspect evidence, download, generate a deck, and identify uncertainty without assistance. |
 | AC13 | Pricing extraction from live captures uses the approved OpenAI structured path when configured; only evidence-validated rows affect comparisons. Unverified or missing extraction never implies a price change. Pricing slides use targeted pricing-region screenshots (full-page evidence retained separately). Offline/replay tests run without an API key. |
+| AC14 | Twice-daily pricing monitoring (workspace timezone, default 07:00 and 19:00) collects pricing pages only, stores immutable verified snapshots and market events (promotions + structural price changes), does not generate PPTX per monitoring run, and surfaces verified activity in Market activity and the weekly executive summary. Temporary promotions do not overwrite regular-price baselines. No link, no number. |
 
 ## 8. Definition of done and source notes
 
