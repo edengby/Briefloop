@@ -95,26 +95,25 @@ export function SummarySlideView({
         </section>
 
         <section>
-          <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-            Coverage &amp; limitations
-          </h3>
-          <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
-            {slide.partialWarning ? (
-              <li className="rounded-md border border-warning/40 bg-warning/5 px-3 py-2 text-warning">
-                {slide.partialWarning}
-              </li>
-            ) : (
-              <li>All configured competitors were included in this run.</li>
-            )}
-            {slide.baselineStatus === "first_run" && slide.findings.length === 0 ? (
-              <li>Baseline comparison not available for this briefing.</li>
-            ) : null}
-            {slide.coverageGaps?.map((gap) => (
-              <li key={gap} className="rounded-md border border-border px-3 py-2 text-xs leading-relaxed">
-                {gap}
-              </li>
-            ))}
-          </ul>
+          {(slide.partialWarning || (slide.coverageGaps && slide.coverageGaps.length > 0)) ? (
+            <>
+              <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                Coverage &amp; limitations
+              </h3>
+              <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
+                {slide.partialWarning ? (
+                  <li className="rounded-md border border-warning/40 bg-warning/5 px-3 py-2 text-warning">
+                    {slide.partialWarning}
+                  </li>
+                ) : null}
+                {slide.coverageGaps?.map((gap) => (
+                  <li key={gap} className="rounded-md border border-border px-3 py-2 text-xs leading-relaxed">
+                    {gap}
+                  </li>
+                ))}
+              </ul>
+            </>
+          ) : null}
           {slide.findings.length > 0 ? (
             <Button
               className="mt-4"
