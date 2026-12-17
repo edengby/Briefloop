@@ -13,6 +13,7 @@ import {
 import { loadMonitoringSettings } from "@/src/storage/monitoring-store";
 import { renewSchedulerLeadership } from "@/src/worker/scheduler-leadership";
 import { touchProcessHeartbeat } from "@/src/runtime/process-heartbeat";
+import { reconcileInFlightRuns } from "@/src/worker/reconcile-runs";
 
 type DbSettings = {
   timezone: string;
@@ -124,6 +125,11 @@ export async function schedulerLoop(): Promise<void> {
   for (;;) {
     const now = new Date();
     touchProcessHeartbeat("scheduler");
+    try {
+      reconcileInFlightRuns(now.getTime());
+    } catch {
+      /* ignore reconcile errors — worker also reconciles */
+    }
     if (renewSchedulerLeadership(now)) {
       maybeEnqueueMonitoringRun(now);
       maybeEnqueueScheduledRun(now);

@@ -2,7 +2,11 @@ import fs from "node:fs";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
 import { collectPage } from "@/src/collectors/collect-page";
-import { assertRunActive, collectPageWithTimeout } from "@/src/worker/run-control";
+import {
+  assertRunActive,
+  collectPageWithTimeout,
+  runWithRunWatchdog,
+} from "@/src/worker/run-control";
 import { extractVerifiedPricing } from "@/src/pricing-extraction/extract-pricing";
 import { logPricingExtractionForRun } from "@/src/pricing-extraction/extraction-run-log";
 import {
@@ -219,19 +223,25 @@ export async function processRun(runId: string): Promise<void> {
       isVerifiedCompetitorContent(pricing.contentClass)
     ) {
       assertRunActive(runId);
+      if (pRow) pRow.status = "extracting";
+      pushProgress();
       const pricingHtml = fs.readFileSync(pricing.htmlPath, "utf8");
       const citationSource = parseCaptureCitationSource(pricingHtml);
-      const extraction = await extractVerifiedPricing({
+      const extraction = await runWithRunWatchdog(
+        () =>
+          extractVerifiedPricing({
+            runId,
+            competitorId: competitor.id,
+            competitorName: competitor.name,
+            sourceUrl: pricing.finalUrl,
+            capturedAt: pricing.collectedAt,
+            htmlPath: pricing.htmlPath,
+            siteHook: SITE_HOOK_GENERIC,
+            renderedText: citationSource.renderedText || (pricing.renderedTextSample ?? ""),
+            markdown: citationSource.renderedText || undefined,
+          }),
         runId,
-        competitorId: competitor.id,
-        competitorName: competitor.name,
-        sourceUrl: pricing.finalUrl,
-        capturedAt: pricing.collectedAt,
-        htmlPath: pricing.htmlPath,
-        siteHook: SITE_HOOK_GENERIC,
-        renderedText: citationSource.renderedText || (pricing.renderedTextSample ?? ""),
-        markdown: citationSource.renderedText || undefined,
-      });
+      );
       if (extraction.coverageLimitations.length > 0) {
         for (const lim of extraction.coverageLimitations) {
           coverageGaps.push(`${competitor.name} pricing extraction: ${lim}`);

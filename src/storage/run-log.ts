@@ -15,8 +15,12 @@ export function logRunEvent(
 
 export function setRunProgress(runId: string, progress: Record<string, unknown>): void {
   const db = getDb();
+  const payload = {
+    ...progress,
+    progressUpdatedAt: new Date().toISOString(),
+  };
   db.prepare(`UPDATE runs SET progress_json = ? WHERE id = ?`).run(
-    JSON.stringify(progress),
+    JSON.stringify(payload),
     runId,
   );
 }

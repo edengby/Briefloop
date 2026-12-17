@@ -8,6 +8,23 @@ export function collectPageTimeoutMs(): number {
   return Number(process.env.BRIEFLOOP_COLLECT_PAGE_TIMEOUT_MS ?? 120_000);
 }
 
+/** Fail when run progress (or queue time) has not advanced for this long. */
+export function runStallTimeoutMs(): number {
+  return Number(process.env.BRIEFLOOP_RUN_STALL_TIMEOUT_MS ?? 600_000);
+}
+
+export function runProgressStallMs(progressJson: string | null): number | null {
+  if (!progressJson) return null;
+  try {
+    const parsed = JSON.parse(progressJson) as { progressUpdatedAt?: string };
+    if (!parsed.progressUpdatedAt) return null;
+    const t = Date.parse(parsed.progressUpdatedAt);
+    return Number.isNaN(t) ? null : t;
+  } catch {
+    return null;
+  }
+}
+
 export function isRunCancelled(runId: string): boolean {
   const row = getDb()
     .prepare(`SELECT cancel_requested AS cancelRequested FROM runs WHERE id = ?`)
@@ -39,6 +56,36 @@ export function isRunTimedOut(runId: string): boolean {
   return elapsed > runTimeoutMs();
 }
 
+export function isRunStalled(runId: string, now = Date.now()): boolean {
+  const row = getDb()
+    .prepare(`SELECT status, progress_json, started_at, queued_at FROM runs WHERE id = ?`)
+    .get(runId) as
+    | {
+        status: string;
+        progress_json: string | null;
+        started_at: string | null;
+        queued_at: string;
+      }
+    | undefined;
+  if (!row || (row.status !== "running" && row.status !== "queued")) return false;
+  const stallMs = runStallTimeoutMs();
+  let last: number | null = null;
+  if (row.status === "running") {
+    last = runProgressStallMs(row.progress_json) ?? parseStartedAt(row.started_at);
+  } else {
+    last = parseStartedAt(row.queued_at);
+  }
+  if (last === null) return false;
+  return now - last > stallMs;
+}
+
+function parseStartedAt(value: string | null): number | null {
+  if (!value) return null;
+  const normalized = value.includes("T") ? value : `${value.replace(" ", "T")}Z`;
+  const t = Date.parse(normalized);
+  return Number.isNaN(t) ? null : t;
+}
+
 export class RunCancelledError extends Error {
   constructor() {
     super("run_cancelled");
@@ -53,9 +100,39 @@ export class RunTimedOutError extends Error {
   }
 }
 
+export class RunStalledError extends Error {
+  constructor() {
+    super("run_stalled");
+    this.name = "RunStalledError";
+  }
+}
+
 export function assertRunActive(runId: string): void {
   if (isRunCancelled(runId)) throw new RunCancelledError();
   if (isRunTimedOut(runId)) throw new RunTimedOutError();
+  if (isRunStalled(runId)) throw new RunStalledError();
+}
+
+/** Poll cancel / timeout / stall while awaiting work that does not check on its own (e.g. OpenAI). */
+export async function runWithRunWatchdog<T>(
+  work: () => Promise<T>,
+  runId: string,
+): Promise<T> {
+  let poll: NodeJS.Timeout | undefined;
+  const watcher = new Promise<never>((_, reject) => {
+    poll = setInterval(() => {
+      try {
+        assertRunActive(runId);
+      } catch (err) {
+        reject(err);
+      }
+    }, 400);
+  });
+  try {
+    return await Promise.race([work(), watcher]);
+  } finally {
+    if (poll) clearInterval(poll);
+  }
 }
 
 export async function collectPageWithTimeout<T>(
@@ -70,7 +147,11 @@ export async function collectPageWithTimeout<T>(
     runId &&
     new Promise<never>((_, reject) => {
       cancelPoll = setInterval(() => {
-        if (isRunCancelled(runId)) reject(new RunCancelledError());
+        try {
+          assertRunActive(runId);
+        } catch (err) {
+          reject(err);
+        }
       }, 400);
     });
   try {
