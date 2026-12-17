@@ -4,6 +4,7 @@ import { randomUUID } from "node:crypto";
 import { collectPage } from "@/src/collectors/collect-page";
 import { assertRunActive, collectPageWithTimeout } from "@/src/worker/run-control";
 import { extractVerifiedPricing } from "@/src/pricing-extraction/extract-pricing";
+import { logPricingExtractionForRun } from "@/src/pricing-extraction/extraction-run-log";
 import {
   captureFreshnessLabelForContent,
   isVerifiedCompetitorContent,
@@ -168,6 +169,11 @@ export async function processRun(runId: string): Promise<void> {
     const pRow = progressCompetitors.find((c) => c.id === competitor.id);
     if (pRow) pRow.status = "collecting";
     pushProgress();
+    logRunEvent(runId, "info", `Collecting ${competitor.name}`, {
+      competitorId: competitor.id,
+      homepageUrl: competitor.homepage_url,
+      pricingUrl: competitor.pricing_url,
+    });
     const home = await collectPageWithTimeout(
       () => collectPage(runId, competitor.id, "home", competitor.homepage_url),
       { runId },
@@ -179,6 +185,15 @@ export async function processRun(runId: string): Promise<void> {
     );
     persistCapture(runId, competitor.id, home);
     persistCapture(runId, competitor.id, pricing);
+    logRunEvent(runId, "info", `Capture finished: ${competitor.name}`, {
+      competitorId: competitor.id,
+      home: { status: home.status, contentClass: home.contentClass, engine: home.collectionEngine },
+      pricing: {
+        status: pricing.status,
+        contentClass: pricing.contentClass,
+        engine: pricing.collectionEngine,
+      },
+    });
 
     const homeSlide = buildCaptureSlide(competitor, "home", home);
     const pricingSlide = buildCaptureSlide(competitor, "pricing", pricing);
@@ -222,16 +237,13 @@ export async function processRun(runId: string): Promise<void> {
           coverageGaps.push(`${competitor.name} pricing extraction: ${lim}`);
         }
       }
-      if (extraction.openAi) {
-        logRunEvent(runId, "info", "OpenAI extraction", {
-          competitorId: competitor.id,
-          model: extraction.openAi.model,
-          durationMs: extraction.openAi.durationMs,
-          inputTokens: extraction.openAi.inputTokens,
-          outputTokens: extraction.openAi.outputTokens,
-          provider: extraction.provider,
-        });
-      }
+      logPricingExtractionForRun({
+        runId,
+        competitorId: competitor.id,
+        competitorName: competitor.name,
+        htmlPath: pricing.htmlPath,
+        extraction,
+      });
       const verifiedPlans = extraction.verifiedPlans;
       pricingSlide.plans = verifiedPlans;
       const { verified } = validateExtractedInventory(verifiedPlans);
@@ -245,6 +257,13 @@ export async function processRun(runId: string): Promise<void> {
         coverageGaps.push(
           `${competitor.name} pricing: no plan prices passed validation (e.g. plan-boundary or billing context).`,
         );
+        logRunEvent(runId, "warn", `No verified pricing rows: ${competitor.name}`, {
+          competitorId: competitor.id,
+          rejectedSample: extraction.rejected.slice(0, 8).map((r) => ({
+            planName: r.row.planName,
+            reason: r.reason,
+          })),
+        });
         partialWarning =
           partialWarning ??
           `Pricing extraction unverified for ${competitor.name} (capture succeeded, no validated plan rows).`;

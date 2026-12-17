@@ -86,6 +86,8 @@ Local **Docker Compose** still uses split services for development; production p
 | `OPENAI_MODEL` | e.g. `gpt-6-luna` |
 | `BRIEFLOOP_PUBLIC_APP_URL` | Public HTTPS origin (no trailing slash) so PPTX “View” links open anchored Firecrawl citations in the briefing viewer |
 
+**Debugging a run:** Worker logs print `rejections: <reason>(count)` per competitor. Structured details are in SQLite `run_events` (message `Pricing extraction: <name>`) and `ARTIFACT_ROOT/<runId>/<competitor>/extraction/<id>/validation-summary.json`. On the server: `node scripts/inspect-run.cjs <runId>` or `node scripts/railway-prod-query.mjs` via `railway run` when `DATABASE_PATH` points at `/data`.
+
 `PORT` and `HOSTNAME` are set by Railway / image; Next.js binds `0.0.0.0` and reads `PORT`.
 
 5. **Networking:** generate **public domain** for HTTPS login.
