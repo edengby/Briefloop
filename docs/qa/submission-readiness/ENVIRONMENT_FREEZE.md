@@ -2,7 +2,8 @@
 
 | Field | Value |
 |-------|--------|
-| **Release commit** | `391dc548655cbd7fb1401aae281c0a7785b3ff78` |
+| **Release commit (code RC)** | `391dc548655cbd7fb1401aae281c0a7785b3ff78` |
+| **Evidence package commit** | `eced979fc0d0edf1c7d76a7799fa20696fb9728b` |
 | **Branch** | `feature/firecrawl-openai-pipeline` |
 | **Frozen at (UTC)** | 2026-12-17 |
 | **Node** | 22.x (host dev) |
