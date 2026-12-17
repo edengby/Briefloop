@@ -39,7 +39,9 @@ describe("playwright collect launch config", () => {
   it("BRIEFLOOP_PLAYWRIGHT_HEADED=1 disables headless", () => {
     stash();
     process.env.BRIEFLOOP_PLAYWRIGHT_HEADED = "1";
-    expect(playwrightHeaded()).toBe(true);
-    expect(collectBrowserLaunchOptions().headless).toBe(false);
+    const linuxNoDisplay =
+      process.platform === "linux" && !process.env.DISPLAY?.trim();
+    expect(playwrightHeaded()).toBe(!linuxNoDisplay);
+    expect(collectBrowserLaunchOptions().headless).toBe(linuxNoDisplay);
   });
 });

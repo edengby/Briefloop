@@ -117,6 +117,15 @@ describe("cases input schema", () => {
     const sg303 = sanitized.signals.find((s) => s.id === "sg-303");
     expect(sg303?.text).not.toMatch(/<!--/);
   });
+
+  it("preserves signals with undefined text in sanitized log", () => {
+    const input = loadCasesFile(samplePath);
+    input.signals.push({ id: "no-text-1", type: "pricing" });
+    const sanitized = sanitizeCasesForLog(input);
+    const noText = sanitized.signals.find((s) => s.id === "no-text-1");
+    expect(noText).toBeDefined();
+    expect(noText!.text).toBeUndefined();
+  });
 });
 
 describe("assignment output wrapper", () => {
