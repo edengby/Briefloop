@@ -1,0 +1,62 @@
+{
+  "extractionStatus": "ok",
+  "coverageLimitations": [
+    "Only monthly pricing is displayed in the captured pricing cards; yearly billing is mentioned, but no yearly prices are shown."
+  ],
+  "rejectedRows": [],
+  "ambiguityReasons": [],
+  "rows": [
+    {
+      "planName": "Free",
+      "price": 0,
+      "currency": "USD",
+      "displayedPriceText": "$0 /month",
+      "displayInterval": "monthly",
+      "billingInterval": null,
+      "billingCommitment": "Free forever",
+      "billingBasis": "flat",
+      "priceType": "free",
+      "evidenceBlockId": "evidence-block-1",
+      "evidenceText": "Free $0 /month Free forever, no card required"
+    },
+    {
+      "planName": "Pro",
+      "price": 25,
+      "currency": "USD",
+      "displayedPriceText": "$25 /month; Billed monthly",
+      "displayInterval": "monthly",
+      "billingInterval": "monthly",
+      "billingCommitment": "Billed monthly",
+      "billingBasis": "flat",
+      "priceType": "regular",
+      "evidenceBlockId": "evidence-block-1",
+      "evidenceText": "Pro $25 /month Billed monthly"
+    },
+    {
+      "planName": "Teams",
+      "price": 30,
+      "currency": "USD",
+      "displayedPriceText": "$30 /month; Per paid seat, billed monthly",
+      "displayInterval": "monthly",
+      "billingInterval": "monthly",
+      "billingCommitment": "Per paid seat, billed monthly",
+      "billingBasis": "per_seat",
+      "priceType": "regular",
+      "evidenceBlockId": "evidence-block-1",
+      "evidenceText": "Teams $30 /month Per paid seat, billed monthly"
+    },
+    {
+      "planName": "Enterprise",
+      "price": null,
+      "currency": null,
+      "displayedPriceText": "Custom",
+      "displayInterval": null,
+      "billingInterval": null,
+      "billingCommitment": null,
+      "billingBasis": "custom",
+      "priceType": "contact",
+      "evidenceBlockId": "evidence-block-1",
+      "evidenceText": "Enterprise Custom Everything in Teams, built for scale, security, and compliance. Get advanced security, compliance, and 24/7 support. Customized to your team's exact needs."
+    }
+  ]
+}

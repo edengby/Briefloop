@@ -1,0 +1,69 @@
+{
+  "extractionStatus": "partial",
+  "coverageLimitations": [
+    "The page shows Monthly and Yearly billing options and says “2 months free,” but the captured pricing does not provide distinct yearly prices.",
+    "Enterprise pricing is described as volume based, without a numeric price."
+  ],
+  "rejectedRows": [
+    "Lovable for students: the page advertises up to 50% off Lovable Pro but does not show a separate plan price.",
+    "Lovable for campus: contact sales is shown for billing and administrative controls, but no priced plan is specified.",
+    "Lovable for kids: no price is shown."
+  ],
+  "ambiguityReasons": [
+    "Enterprise shows “Platform fee” and “Volume based pricing,” but the amount and exact pricing basis are not specified."
+  ],
+  "rows": [
+    {
+      "planName": "Free",
+      "price": 0,
+      "currency": "USD",
+      "displayedPriceText": "$0",
+      "displayInterval": null,
+      "billingInterval": null,
+      "billingCommitment": null,
+      "billingBasis": "unknown",
+      "priceType": "free",
+      "evidenceBlockId": "evidence-block-1",
+      "evidenceText": "Free Discover what Lovable can do for you $0 Get started No credit card needed"
+    },
+    {
+      "planName": "Pro",
+      "price": 25,
+      "currency": "USD",
+      "displayedPriceText": "$25/ month",
+      "displayInterval": "per month",
+      "billingInterval": "monthly",
+      "billingCommitment": null,
+      "billingBasis": "unknown",
+      "priceType": "regular",
+      "evidenceBlockId": "evidence-block-1",
+      "evidenceText": "Pro Designed for fast-moving teams building together in real time. $25/ month 100 monthly credits"
+    },
+    {
+      "planName": "Business",
+      "price": 50,
+      "currency": "USD",
+      "displayedPriceText": "$50/ month",
+      "displayInterval": "per month",
+      "billingInterval": "monthly",
+      "billingCommitment": null,
+      "billingBasis": "unknown",
+      "priceType": "regular",
+      "evidenceBlockId": "evidence-block-1",
+      "evidenceText": "Business Advanced controls and power features for growing departments $50/ month 100 monthly credits"
+    },
+    {
+      "planName": "Enterprise",
+      "price": null,
+      "currency": null,
+      "displayedPriceText": "Platform fee; Volume based pricing",
+      "displayInterval": null,
+      "billingInterval": null,
+      "billingCommitment": null,
+      "billingBasis": "custom",
+      "priceType": "contact",
+      "evidenceBlockId": "evidence-block-1",
+      "evidenceText": "Enterprise Built for large orgs needing flexibility, scale, and governance. Platform fee Book a demo Volume based pricing"
+    }
+  ]
+}
