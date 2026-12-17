@@ -1,7 +1,7 @@
 {
   "scenario": "c",
   "command": "npm run scenarios:artifacts",
-  "started_at": "2026-12-15T21:08:56.266Z",
+  "started_at": "2026-12-17T04:02:55.461Z",
   "evidenceMode": "controlled",
   "comparisonPeriod": "No scheduled baseline",
   "baselineStatus": "unavailable",

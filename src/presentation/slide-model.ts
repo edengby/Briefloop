@@ -46,6 +46,10 @@ export type SlideDefinition =
       status: CaptureStatus;
       freshnessLabel?: string;
       pricingVerified?: boolean;
+      /** Timestamp of the current collection attempt when displaying stale/historical media */
+      currentAttemptAt?: string;
+      staleFromCaptureId?: string;
+      staleFromCapturedAt?: string;
     };
 
 export type SlideModel = {

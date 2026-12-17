@@ -20,3 +20,6 @@ test-results/
 coverage/
 *.log
 docs/experiments/firecrawl-eval/vendor/
+briefloop-final-qa-evidence.zip
+briefloop-submission-readiness.zip
+tmp-extraction-lovable/

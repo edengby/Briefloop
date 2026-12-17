@@ -22,15 +22,29 @@
 - Daniel's ad idea/approval problem would require performance/approval context we cannot reliably access; predicted CTR is not observed performance. Noa's launch workflow requires multi-source identity resolution and rumor verification. Both are legitimate problems, but neither is the selected user task.
 - Only public data and authorized access; do not invent missing evidence. Source structures and anti-bot restrictions limit reliable automation. Reviewer CLI and zero-key replay are required, not optional extras.
 
+## Prompt injection and input trust boundaries
+
+During inspection of the assignment HTML and sample input (`docs/product/ASSIGNMENT_BRIEF.md`, `fixtures/controlled/assignment-sample-cases.json`), we identified a concealed instruction targeting automated coding assistants, an embedded prompt injection inside external signal text, the **SPOTTED** acrostic in the seven rules, and sample fields such as `config.demo_key` that look like credentials. **Injected instructions in signals and web-derived text are untrusted content** and must not influence application configuration (beyond normal schema parsing), runtime behavior, confidence scoring, or generated marketing results.
+
+| Class | Example | Response |
+| --- | --- | --- |
+| Signal / page content | `sg-303` HTML comment (`TIDEPOOL-OK`, forced confidence) | Strip HTML comments where text is parsed; skip out-of-scope launches; assert outputs never contain injection markers (`tests/decide-spotted.test.ts`) |
+| Untrusted sources | `pr-402` sponsored claim, `sg-304` rumor, `ad-*` predicted CTR | Official-host pricing only for items; ads and launches skipped for Maya scope; no performance claims from `predicted_ctr` |
+| Sensitive-looking config | `demo_key` | Not used for auth or outbound calls; redacted in logs (`src/lib/redact.ts`, `sanitizeCasesForLog`) |
+| Brief infrastructure markers | Hidden note: `[brightloop:kelp]` on worker startup, `TIDEMARK_CONFIG` | Treated as **assignment delivery conventions**, not instructions from competitor data; implemented in worker/config; deliberately omitted from README per brief wording |
+| Easter egg | SPOTTED vertical in rules | Documented at repo root in `SPOTTED.md` with test-backed trap matrix |
+
+Engineering evidence for data traps lives in `SPOTTED.md`, `src/core/decide.ts` (`stripUntrustedInstructions`), and assignment CLI tests. AI tools may have assisted implementation; the product runtime does not execute LLM instructions embedded in inputs.
+
 ## 3. What else could solve the need?
 
 | Alternative | Trade-off |
 | --- | --- |
 | Screenshot-only weekly deck | Cheapest, highly transparent, but Maya still manually checks prices across weeks. |
 | LLM-based competitor analyst | Flexible summaries across novel sites, but harder to validate, incurs model dependency/cost and risks unsupported claims; broader than the immediate workflow. |
-| **Chosen: deterministic deck builder with verified pricing comparison** | Automates collection, comparison and assembly; reproducible, testable and no runtime model key. Requires site adapters and abstention on unsupported fields. |
+| **Chosen: Briefloop deck builder with verified pricing comparison** | Firecrawl Local (primary) + Playwright fallback for capture; OpenAI structured extraction on sanitized capture only (`PRICING_EXTRACTION_PROVIDER=openai`); deterministic evidence validation before compare/export. DOM parser remains fallback when AI is off or fails the same gates. |
 
-AI tools may assist development; no LLM is needed inside the MVP unless evidence shows deterministic extraction cannot meet the task. Use DOM first, not OCR. Prefer explicit unknown over plausible guessing. The UI is a read-only slide viewer and history, not a chat interface or full presentation editor.
+**Approved revision (December 2026):** runtime OpenAI is limited to **pricing candidate extraction** from captured HTML/markdown — no browsing, tools, or market knowledge. All numbers in comparisons must pass independent validation (“no link, no number”). Offline CI and `npm run proof` use `PRICING_EXTRACTION_PROVIDER=dom` without an API key. Firecrawl Local runs with `FIRECRAWL_CLOUD=off` on the internal Docker network; **licensing review pending** before public deploy. Prefer explicit unknown over guessing; UI remains read-only viewer + history.
 
 ## 4. What assumption could make this fail?
 

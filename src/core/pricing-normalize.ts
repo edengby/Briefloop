@@ -54,12 +54,16 @@ export function normalizePlanRow(row: PricingPlanRow): NormalizedPlan {
       kind: "known",
       amount,
       currency: row.currency === "unknown" ? "USD" : row.currency,
-      interval: row.interval === "unknown" ? "monthly" : row.interval,
+      interval: row.interval,
       rawText,
     },
     billingBasis,
     evidenceSnippet: row.evidenceSnippet,
-    verified: Number.isFinite(amount) && planInSnippet,
+    verified:
+      Number.isFinite(amount) &&
+      planInSnippet &&
+      row.interval !== "unknown" &&
+      row.currency !== "unknown",
   };
 }
 

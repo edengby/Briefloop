@@ -86,12 +86,29 @@ export function validateExtractionCandidates(opts: {
     };
     const interval =
       row.billingInterval ?? row.displayInterval ?? "unknown";
+    const evidenceLower = evidence.toLowerCase();
+    if (
+      interval === "monthly" &&
+      /billed annually|annual billing|per year|\/yr\b|yearly/i.test(evidenceLower) &&
+      !/per month|\/mo\b|monthly/i.test(evidenceLower)
+    ) {
+      rejected.push({ row, reason: "monthly billing not supported by annual evidence" });
+      continue;
+    }
+    if (
+      interval === "annual" &&
+      /per month|\/mo\b|monthly(?! credits)/i.test(evidenceLower) &&
+      !/annual|yearly|per year/i.test(evidenceLower)
+    ) {
+      rejected.push({ row, reason: "annual billing not supported by monthly evidence" });
+      continue;
+    }
     const planRow: PricingPlanRow = {
       planKey: row.planName.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
       planName: row.planName,
       amountText: row.displayedPriceText ?? `$${row.price}`,
       currency: row.currency ?? "USD",
-      interval: interval === "unknown" ? "monthly" : interval,
+      interval: interval === "unknown" ? "unknown" : interval,
       evidenceSnippet: evidence.slice(0, 240),
       billingBasis: basisMap[row.billingBasis ?? "unknown"] ?? "unknown",
     };

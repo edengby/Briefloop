@@ -95,26 +95,43 @@ export async function collectPageViaPlaywright(
     if (kind === "pricing") {
       screenshotFullPath = path.join(runDir, `${kind}-full.png`);
       await page.screenshot({ path: screenshotFullPath, fullPage: true });
-      const selectorCandidates = [
-        "#pricing",
-        '[class*="pricing"]',
-        '[data-testid*="pricing"]',
-      ];
-      let cropped = false;
-      for (const sel of selectorCandidates) {
-        const loc = page.locator(sel).first();
-        if (await loc.count().catch(() => 0)) {
-          try {
-            await loc.scrollIntoViewIfNeeded({ timeout: 5000 });
-            await loc.screenshot({ path: screenshotPath, timeout: 15_000 });
-            cropped = true;
-            break;
-          } catch {
-            /* try next */
-          }
+      const clip = await page.evaluate(() => {
+        const els: Element[] = [];
+        for (const sel of [
+          '[class*="plan"]',
+          '[class*="pricing"]',
+          '[class*="tier"]',
+          '[data-testid*="plan"]',
+          '[data-testid*="pricing"]',
+          "#pricing",
+        ]) {
+          document.querySelectorAll(sel).forEach((el) => els.push(el));
         }
-      }
-      if (!cropped) {
+        const cards = els.filter((el) => {
+          const t = (el.textContent ?? "").replace(/\s+/g, " ");
+          return (
+            t.length >= 12 &&
+            t.length <= 4_000 &&
+            /\$\d/.test(t) &&
+            /free|pro|business|teams|enterprise|core|month|annual|seat/i.test(t)
+          );
+        });
+        if (cards.length === 0) return null;
+        const rects = cards.map((el) => el.getBoundingClientRect());
+        const top = Math.min(...rects.map((r) => r.top + window.scrollY));
+        const bottom = Math.max(...rects.map((r) => r.bottom + window.scrollY));
+        const pad = 48;
+        const width = Math.min(1280, document.documentElement.clientWidth || 1280);
+        const y = Math.max(0, top - pad);
+        const height = Math.min(
+          document.body.scrollHeight - y,
+          Math.max(420, bottom - top + pad * 2),
+        );
+        return { x: 0, y, width, height };
+      });
+      if (clip) {
+        await page.screenshot({ path: screenshotPath, clip });
+      } else {
         await cropPricingPresentationScreenshot({
           fullScreenshotPath: screenshotFullPath,
           displayOutPath: screenshotPath,

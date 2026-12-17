@@ -25,14 +25,17 @@ export async function scrapeViaFirecrawlApi(
   targetUrl: string,
   formats: FirecrawlScrapeFormats,
   timeoutMs = 90_000,
+  bearerToken?: string,
 ): Promise<FirecrawlScrapeResult> {
   const started = Date.now();
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs + 5_000);
   try {
+    const headers: Record<string, string> = { "Content-Type": "application/json" };
+    if (bearerToken?.trim()) headers.Authorization = `Bearer ${bearerToken.trim()}`;
     const res = await fetch(`${baseUrl.replace(/\/$/, "")}/v2/scrape`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers,
       body: JSON.stringify({ url: targetUrl, formats, timeout: timeoutMs }),
       signal: controller.signal,
     });

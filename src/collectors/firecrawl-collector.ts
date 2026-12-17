@@ -2,7 +2,11 @@ import fs from "node:fs";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
 import { classifyCapturedPageContent } from "@/src/core/capture-content";
-import { firecrawlApiUrl, firecrawlScrapeTimeoutMs } from "@/src/config/pipeline";
+import {
+  firecrawlApiToken,
+  firecrawlApiUrl,
+  firecrawlScrapeTimeoutMs,
+} from "@/src/config/pipeline";
 import { validateUrl } from "@/src/core/url-safety";
 import { getArtifactRoot } from "@/src/storage/db";
 import {
@@ -56,6 +60,7 @@ export async function collectPageViaFirecrawl(
       url,
       formats,
       firecrawlScrapeTimeoutMs(),
+      firecrawlApiToken(),
     );
 
     if (!scrape.success || !scrape.data) {

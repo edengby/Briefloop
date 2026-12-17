@@ -48,8 +48,6 @@ export async function extractVerifiedPricing(opts: {
   const html = fs.readFileSync(opts.htmlPath, "utf8");
   const artifactDir = path.join(
     path.dirname(opts.htmlPath),
-    "..",
-    "..",
     "extraction",
     opts.competitorId,
   );

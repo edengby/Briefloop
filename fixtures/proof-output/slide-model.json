@@ -1,13 +1,13 @@
 {
-  "runId": "proof-4a55ba46",
+  "runId": "proof-f28ebf39",
   "title": "Briefloop proof replay",
-  "createdAt": "2026-12-16T18:21:15.353Z",
+  "createdAt": "2026-12-17T04:03:29.208Z",
   "evidenceMode": "recorded",
   "slides": [
     {
       "type": "summary",
       "title": "Briefloop proof replay",
-      "generatedAt": "2026-12-16T18:21:15.354Z",
+      "generatedAt": "2026-12-17T04:03:29.208Z",
       "comparisonPeriod": "Recorded fixtures — zero-key replay",
       "baselineRunId": null,
       "baselineStatus": "first_run",
@@ -21,7 +21,7 @@
       "captureKind": "pricing",
       "imagePath": "",
       "captureId": "rec-lovable",
-      "capturedAt": "2026-12-16T18:21:15.351Z",
+      "capturedAt": "2026-12-17T04:03:29.206Z",
       "plans": [
         {
           "planKey": "pro",
@@ -29,7 +29,8 @@
           "amountText": "$25",
           "currency": "USD",
           "interval": "monthly",
-          "evidenceSnippet": "Pro$25 /month billed monthly"
+          "evidenceSnippet": "Pro$25 /month billed monthly",
+          "billingBasis": "flat_monthly"
         },
         {
           "planKey": "business",
@@ -37,7 +38,8 @@
           "amountText": "$50",
           "currency": "USD",
           "interval": "monthly",
-          "evidenceSnippet": "Business$50 /month"
+          "evidenceSnippet": "Business$50 /month",
+          "billingBasis": "flat_monthly"
         }
       ],
       "sourceUrl": "recorded://lovable-pricing-snippet.html",
@@ -53,7 +55,7 @@
       "captureKind": "home",
       "imagePath": "",
       "captureId": "rec-lovable-home",
-      "capturedAt": "2026-12-16T18:21:15.351Z",
+      "capturedAt": "2026-12-17T04:03:29.206Z",
       "plans": [],
       "sourceUrl": "recorded://lovable-pricing-snippet.html",
       "requestedUrl": "recorded://lovable-pricing-snippet.html",
@@ -67,7 +69,7 @@
       "captureKind": "pricing",
       "imagePath": "",
       "captureId": "rec-bolt",
-      "capturedAt": "2026-12-16T18:21:15.352Z",
+      "capturedAt": "2026-12-17T04:03:29.207Z",
       "plans": [
         {
           "planKey": "pro",
@@ -75,7 +77,8 @@
           "amountText": "$25",
           "currency": "USD",
           "interval": "monthly",
-          "evidenceSnippet": "Pro$25 /month"
+          "evidenceSnippet": "Pro$25 /month",
+          "billingBasis": "flat_monthly"
         },
         {
           "planKey": "business",
@@ -83,7 +86,8 @@
           "amountText": "$50",
           "currency": "USD",
           "interval": "monthly",
-          "evidenceSnippet": "Business$50 /month"
+          "evidenceSnippet": "Business$50 /month",
+          "billingBasis": "flat_monthly"
         }
       ],
       "sourceUrl": "recorded://bolt-pricing-snippet.html",
@@ -99,7 +103,7 @@
       "captureKind": "home",
       "imagePath": "",
       "captureId": "rec-bolt-home",
-      "capturedAt": "2026-12-16T18:21:15.352Z",
+      "capturedAt": "2026-12-17T04:03:29.207Z",
       "plans": [],
       "sourceUrl": "recorded://bolt-pricing-snippet.html",
       "requestedUrl": "recorded://bolt-pricing-snippet.html",

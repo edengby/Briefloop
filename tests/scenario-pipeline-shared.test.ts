@@ -11,7 +11,7 @@ describe("shared product pipeline (A/B/C + proof)", () => {
     const input = parseCasesJson({
       signals: [
         {
-          id: "sc-a-ctrl-1",
+          id: "sc-a-1",
           type: "pricing",
           competitor: "Lovable",
           source: "lovable.dev/pricing",

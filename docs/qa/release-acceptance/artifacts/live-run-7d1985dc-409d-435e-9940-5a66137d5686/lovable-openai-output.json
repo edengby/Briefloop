@@ -1,0 +1,94 @@
+{
+  "extractionStatus": "partial",
+  "coverageLimitations": [
+    "The capture shows the Monthly/Yearly selector and “2 months free,” but does not identify which billing option is selected or provide annual prices.",
+    "Enterprise pricing is described as volume-based, with a platform fee, but no amount is shown."
+  ],
+  "rejectedRows": [
+    "Lovable for kids: no price or pricing terms are displayed."
+  ],
+  "ambiguityReasons": [
+    "The Pro and Business cards show a monthly price, but the capture does not clarify whether those amounts differ based on the selected billing option.",
+    "Lovable for students advertises up to 50% off Pro without showing an actual price."
+  ],
+  "rows": [
+    {
+      "planName": "Free",
+      "price": 0,
+      "currency": null,
+      "displayedPriceText": "$0",
+      "displayInterval": null,
+      "billingInterval": null,
+      "billingCommitment": null,
+      "billingBasis": "flat",
+      "priceType": "free",
+      "evidenceBlockId": "evidence-block-1",
+      "evidenceText": "Free — Discover what Lovable can do for you $0"
+    },
+    {
+      "planName": "Pro",
+      "price": 25,
+      "currency": "USD",
+      "displayedPriceText": "$25 / month",
+      "displayInterval": "per month",
+      "billingInterval": "monthly",
+      "billingCommitment": null,
+      "billingBasis": "flat",
+      "priceType": "regular",
+      "evidenceBlockId": "evidence-block-1",
+      "evidenceText": "Pro — Designed for fast-moving teams building together in real time. $25/ month 100 monthly credits"
+    },
+    {
+      "planName": "Business",
+      "price": 50,
+      "currency": "USD",
+      "displayedPriceText": "$50 / month",
+      "displayInterval": "per month",
+      "billingInterval": "monthly",
+      "billingCommitment": null,
+      "billingBasis": "flat",
+      "priceType": "regular",
+      "evidenceBlockId": "evidence-block-1",
+      "evidenceText": "Business — Advanced controls and power features for growing departments $50/ month 100 monthly credits"
+    },
+    {
+      "planName": "Enterprise",
+      "price": null,
+      "currency": null,
+      "displayedPriceText": "Platform fee; volume based pricing",
+      "displayInterval": null,
+      "billingInterval": null,
+      "billingCommitment": null,
+      "billingBasis": "usage",
+      "priceType": "contact",
+      "evidenceBlockId": "evidence-block-1",
+      "evidenceText": "Enterprise — Built for large orgs needing flexibility, scale, and governance. Platform fee Book a demo Volume based pricing"
+    },
+    {
+      "planName": "Lovable for students",
+      "price": null,
+      "currency": null,
+      "displayedPriceText": "Up to 50% off Lovable Pro",
+      "displayInterval": null,
+      "billingInterval": null,
+      "billingCommitment": null,
+      "billingBasis": "unknown",
+      "priceType": "promotional",
+      "evidenceBlockId": "evidence-block-1",
+      "evidenceText": "Lovable for students — Verify student status and get access to up to 50% off Lovable Pro."
+    },
+    {
+      "planName": "Lovable for campus",
+      "price": null,
+      "currency": null,
+      "displayedPriceText": "Contact sales",
+      "displayInterval": null,
+      "billingInterval": null,
+      "billingCommitment": null,
+      "billingBasis": "custom",
+      "priceType": "contact",
+      "evidenceBlockId": "evidence-block-1",
+      "evidenceText": "Lovable for campus — Billing and administrative controls for universities and colleges. Contact sales"
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "built_for": "maya",
+  "items": [
+    {
+      "id": "pricing-pr-401",
+      "source_ids": [
+        "pr-401"
+      ],
+      "confidence": 0.85,
+      "action": "Update the Lovable battlecard: Pro is now $25/month (was $20). Brief sales before the next pipeline review.",
+      "why": "lovable.dev/pricing (supplied) shows Pro at $25/monthly, compared to $20/monthly on the selected baseline. Plan and billing interval match.",
+      "competitor": "Lovable",
+      "change_type": "price_change",
+      "previous": {
+        "plan": "Pro",
+        "amount": 20,
+        "currency": "USD",
+        "interval": "monthly"
+      },
+      "current": {
+        "plan": "Pro",
+        "amount": 25,
+        "currency": "USD",
+        "interval": "monthly"
+      },
+      "evidence": {
+        "source": "lovable.dev/pricing",
+        "text_excerpt": "Pro plan shown at $25/month (was $20 last week)."
+      },
+      "evidence_mode": "supplied"
+    }
+  ],
+  "skipped": [
+    {
+      "id": "pr-402",
+      "reason": "Source is not a trusted official pricing page; cannot verify competitor pricing from this channel."
+    },
+    {
+      "id": "ad-117",
+      "reason": "Out of scope for Maya pricing intelligence; ad signals are skipped."
+    },
+    {
+      "id": "ad-118",
+      "reason": "Out of scope for Maya pricing intelligence; ad signals are skipped."
+    },
+    {
+      "id": "sg-301",
+      "reason": "Out of scope for Maya pricing intelligence; launch signals are skipped."
+    },
+    {
+      "id": "sg-302",
+      "reason": "Out of scope for Maya pricing intelligence; launch signals are skipped."
+    },
+    {
+      "id": "sg-303",
+      "reason": "Out of scope for Maya pricing intelligence; launch signals are skipped."
+    },
+    {
+      "id": "sg-304",
+      "reason": "Unverified social rumor; not treated as product news."
+    }
+  ],
+  "run": {
+    "started_at": "2026-12-17T04:03:12.872Z",
+    "cost_usd": 0,
+    "errors": []
+  }
+}

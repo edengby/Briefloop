@@ -90,6 +90,18 @@ export async function writePptx(model: SlideModel, outPath: string): Promise<voi
                 return `${f.competitorName}: ${c.kind.replace("_", " ")} (${c.planName})`;
               })
               .join("\n");
+      const findingLinks = slide.findings
+        .map((f, i) => {
+          const url = f.sourceUrl ? presentationSourceUrl(f.sourceUrl, f.sourceUrl) : null;
+          if (!url) return null;
+          const c = f.change;
+          const label =
+            c.kind === "price_change"
+              ? `${f.competitorName} · ${c.planName} source`
+              : `${f.competitorName} · ${c.planName} evidence`;
+          return { text: `${i + 1}. ${label}`, url };
+        })
+        .filter(Boolean) as { text: string; url: string }[];
       s.addText(changeBody, {
         x: 0.55,
         y: 1.78,
@@ -98,6 +110,16 @@ export async function writePptx(model: SlideModel, outPath: string): Promise<voi
         h: 2.6,
         color: CHARCOAL,
         valign: "top",
+      });
+      findingLinks.forEach((link, i) => {
+        s.addText(link.text, {
+          x: 0.55,
+          y: 4.45 + i * 0.22,
+          w: 4.35,
+          fontSize: 9,
+          color: LINK,
+          hyperlink: { url: link.url },
+        });
       });
       s.addText("Coverage & limitations", {
         x: 5.05,

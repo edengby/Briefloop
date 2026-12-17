@@ -1,4 +1,5 @@
 import * as cheerio from "cheerio";
+import type { Element } from "domhandler";
 import fs from "node:fs";
 import sharp from "sharp";
 
@@ -14,7 +15,7 @@ export type PricingRegionMeta = {
 const SITE_PRICING_SELECTORS: Record<string, string[]> = {
   lovable: ['[class*="pricing"]', "#pricing"],
   replit: ['[data-testid*="pricing"]', '[class*="Pricing"]', "#pricing"],
-  bolt: ['[class*="pricing"]', "#pricing-plans", '[class*="plan"]'],
+  bolt: ['[class*="pricing"]', "#pricing-plans", '[class*="Pricing"]'],
 };
 
 const GENERIC_SELECTORS = [
@@ -22,7 +23,6 @@ const GENERIC_SELECTORS = [
   '[id*="pricing" i]',
   '[class*="pricing-plan" i]',
   '[class*="price-table" i]',
-  "main",
 ];
 
 export function detectPricingRegionSelector(html: string, competitorId: string): string | null {
@@ -38,46 +38,89 @@ export function detectPricingRegionSelector(html: string, competitorId: string):
       /* invalid selector for cheerio */
     }
   }
-  const bodyText = $("body").text();
-  if (/\$\d|€\d|\/month|per seat/i.test(bodyText)) {
-    return '[class*="pricing"], [class*="plan"], main';
-  }
   return null;
 }
 
-/** Estimate vertical band from DOM order (generic fallback when no layout box). */
+type CheerioEl = Element;
+
+const PLAN_CARD_NAME_SIGNAL = /\b(Free|Pro|Business|Enterprise|Teams|Core|Starter|Hobby)\b/i;
+
+/** Collect DOM indices of nodes that plausibly belong to pricing cards (union for crop band). */
+export function collectPricingCardNodeIndices(html: string): number[] {
+  const $ = cheerio.load(html);
+  const nodes = $("body *").toArray();
+  const indexOf = new Map<CheerioEl, number>();
+  nodes.forEach((el, i) => indexOf.set(el, i));
+
+  const hits: number[] = [];
+
+  const consider = (el: CheerioEl) => {
+    const text = $(el).text().replace(/\s+/g, " ").trim();
+    if (text.length < 12 || text.length > 4_000) return;
+    const hasPrice = /(?:US\$|\$|€|£)\s*\d/.test(text);
+    const hasPlan =
+      PLAN_CARD_NAME_SIGNAL.test(text) ||
+      /\/month|per seat|annual|yearly|monthly/i.test(text);
+    if (!hasPrice || !hasPlan) return;
+    const idx = indexOf.get(el);
+    if (idx !== undefined) hits.push(idx);
+    const parent = $(el).parent()[0];
+    if (parent) {
+      const pIdx = indexOf.get(parent);
+      if (pIdx !== undefined) hits.push(pIdx);
+    }
+  };
+
+  $('section, article, [class*="plan" i], [class*="pricing" i], [class*="tier" i], [data-testid*="plan" i], [data-testid*="pricing" i]').each(
+    (_, el) => consider(el),
+  );
+
+  if (hits.length === 0) {
+    nodes.forEach((el, i) => {
+      const text = $(el).text();
+      if (text.length > 30 && text.length < 800 && /\$\d/.test(text) && PLAN_CARD_NAME_SIGNAL.test(text)) {
+        hits.push(i);
+      }
+    });
+  }
+
+  return [...new Set(hits)];
+}
+
+/** Vertical band spanning all detected pricing cards (not a single card). */
 export function estimatePricingVerticalBand(html: string): PricingRegionMeta {
   const $ = cheerio.load(html);
   const nodes = $("body *").toArray();
-  let pricingIdx = -1;
+  const hits = collectPricingCardNodeIndices(html);
+
+  let pricingHeadingIdx = -1;
   nodes.forEach((el, i) => {
-    const tag = el.tagName?.toLowerCase();
-    const cls = $(el).attr("class") ?? "";
-    const id = $(el).attr("id") ?? "";
-    const text = $(el).text().trim();
-    if (text.length > 80) return;
-    if (/pricing|plans?|tiers?/i.test(`${id} ${cls} ${text}`) && /h[1-3]|heading|strong/i.test(tag ?? "")) {
-      pricingIdx = i;
-    }
+    const t = $(el).text().trim();
+    if (t.length < 80 && /^pricing$/i.test(t)) pricingHeadingIdx = i;
   });
-  if (pricingIdx < 0) {
-    for (let i = 0; i < nodes.length; i++) {
-      const t = $(nodes[i]!).text();
-      if (/\b(Pro|Business|Free|Enterprise)\b/.test(t) && /\$\d/.test(t)) {
-        pricingIdx = i;
-        break;
-      }
-    }
-  }
-  if (pricingIdx < 0) {
+
+  if (hits.length === 0 && pricingHeadingIdx < 0) {
     return {
       method: "unavailable",
       limitation: "Could not locate a pricing section in captured HTML for targeted crop.",
     };
   }
-  const frac = pricingIdx / Math.max(1, nodes.length);
-  const yStart = Math.max(0, frac - 0.08);
-  const yEnd = Math.min(1, frac + 0.42);
+
+  const indices = [...hits, ...(pricingHeadingIdx >= 0 ? [pricingHeadingIdx] : [])];
+  const minIdx = Math.min(...indices);
+  const maxIdx = Math.max(...indices);
+  const n = Math.max(1, nodes.length);
+
+  let yStart = Math.max(0, minIdx / n - 0.06);
+  let yEnd = Math.min(1, maxIdx / n + 0.14);
+
+  const minSpan = hits.length > 1 ? 0.28 : 0.22;
+  if (yEnd - yStart < minSpan) {
+    const mid = (yStart + yEnd) / 2;
+    yStart = Math.max(0, mid - minSpan / 2);
+    yEnd = Math.min(1, mid + minSpan / 2);
+  }
+
   return { method: "dom_fraction", yStart, yEnd };
 }
 
@@ -98,10 +141,10 @@ export async function cropPricingPresentationScreenshot(opts: {
   const meta = await sharp(opts.fullScreenshotPath).metadata();
   const width = meta.width ?? 1280;
   const height = meta.height ?? 720;
-  const pad = opts.paddingPx ?? 24;
+  const pad = opts.paddingPx ?? 32;
   const top = Math.max(0, Math.floor(band.yStart * height) - pad);
   const bottom = Math.min(height, Math.ceil(band.yEnd * height) + pad);
-  const cropH = Math.max(200, bottom - top);
+  const cropH = Math.max(280, bottom - top);
   await sharp(opts.fullScreenshotPath)
     .extract({ left: 0, top, width, height: Math.min(cropH, height - top) })
     .toFile(opts.displayOutPath);

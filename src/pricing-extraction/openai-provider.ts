@@ -67,7 +67,7 @@ export async function extractPricingViaOpenAi(opts: {
   }
 
   try {
-    const completion = await client.chat.completions.create({
+    const request: OpenAI.Chat.ChatCompletionCreateParams = {
       model,
       messages: [
         {
@@ -81,8 +81,12 @@ export async function extractPricingViaOpenAi(opts: {
         type: "json_schema",
         json_schema: PRICING_EXTRACTION_JSON_SCHEMA,
       },
-      max_tokens: openAiMaxOutputTokens(),
-    });
+      max_completion_tokens: openAiMaxOutputTokens(),
+    };
+  (request as OpenAI.Chat.ChatCompletionCreateParams & { reasoning_effort?: string }).reasoning_effort =
+      "low";
+
+    const completion = await client.chat.completions.create(request);
 
     const text = completion.choices[0]?.message?.content ?? "{}";
     if (opts.artifactDir) {

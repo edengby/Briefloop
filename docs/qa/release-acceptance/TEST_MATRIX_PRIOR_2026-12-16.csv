@@ -1,0 +1,182 @@
+test_id,requirement,screen,element,expected_behavior,actual_behavior,status,severity,evidence_path,execution_timestamp
+AUTH-01,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/api-security.spec.ts, e2e/auth.spec.ts, manual audit AUTH-01",PASS,,e2e/api-security.spec.ts, e2e/auth.spec.ts, manual audit AUTH-01,2026-12-16T18:56:45.283Z
+AUTH-02,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/acceptance-ui implicit + login required attribute",PASS,,e2e/acceptance-ui implicit + login required attribute,2026-12-16T18:56:45.283Z
+AUTH-03,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/auth.spec.ts",PASS,,e2e/auth.spec.ts,2026-12-16T18:56:45.283Z
+AUTH-04,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/auth.spec.ts, acceptance-ui",PASS,,e2e/auth.spec.ts, acceptance-ui,2026-12-16T18:56:45.283Z
+AUTH-05,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/acceptance-ui + login form",PASS,,e2e/acceptance-ui + login form,2026-12-16T18:56:45.283Z
+AUTH-06,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/acceptance-ui.spec.ts",PASS,,e2e/acceptance-ui.spec.ts,2026-12-16T18:56:45.283Z
+AUTH-07,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/acceptance-ui.spec.ts, e2e/session-persist.spec.ts",PASS,,e2e/acceptance-ui.spec.ts, e2e/session-persist.spec.ts,2026-12-16T18:56:45.283Z
+AUTH-08,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/viewer.spec.ts direct briefing URL",PASS,,e2e/viewer.spec.ts direct briefing URL,2026-12-16T18:56:45.283Z
+AUTH-09,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/acceptance-ui.spec.ts",PASS,,e2e/acceptance-ui.spec.ts,2026-12-16T18:56:45.283Z
+AUTH-10,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/auth.spec.ts logout",PASS,,e2e/auth.spec.ts logout,2026-12-16T18:56:45.283Z
+AUTH-11,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","Session TTL not exercised in automated suite; middleware cookie max-age only — not a product defect",BLOCKED,,Session TTL not exercised in automated suite; middleware cookie max-age only — not a product defect,2026-12-16T18:56:45.283Z
+AUTH-12,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/artifact-auth.spec.ts",PASS,,e2e/artifact-auth.spec.ts,2026-12-16T18:56:45.283Z
+EMPTY-01,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/generation.spec.ts (inherited for EMPTY-01)",PASS,,e2e/generation.spec.ts (inherited for EMPTY-01),2026-12-16T18:56:45.283Z
+EMPTY-02,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","EmptyWorkspace copy + screenshot 02-empty (isolated empty volume)",PASS,,EmptyWorkspace copy + screenshot 02-empty (isolated empty volume),2026-12-16T18:56:45.283Z
+EMPTY-03,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","EmptyWorkspace competitor list + settings",PASS,,EmptyWorkspace competitor list + settings,2026-12-16T18:56:45.283Z
+EMPTY-04,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/generation.spec.ts (inherited for EMPTY-04)",PASS,,e2e/generation.spec.ts (inherited for EMPTY-04),2026-12-16T18:56:45.283Z
+EMPTY-05,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/generation.spec.ts first run",PASS,,e2e/generation.spec.ts first run,2026-12-16T18:56:45.283Z
+EMPTY-06,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/acceptance-ui BASE-07 + evidence-stale baseline copy",PASS,,e2e/acceptance-ui BASE-07 + evidence-stale baseline copy,2026-12-16T18:56:45.283Z
+HIST-01,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/viewer sidebar list order API",PASS,,e2e/viewer sidebar list order API,2026-12-16T18:56:45.283Z
+HIST-02,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/acceptance-ui HIST-12 (inherited for HIST-02)",PASS,,e2e/acceptance-ui HIST-12 (inherited for HIST-02),2026-12-16T18:56:45.283Z
+HIST-03,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/acceptance-ui HIST-12 (inherited for HIST-03)",PASS,,e2e/acceptance-ui HIST-12 (inherited for HIST-03),2026-12-16T18:56:45.283Z
+HIST-04,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/acceptance-ui HIST-12 (inherited for HIST-04)",PASS,,e2e/acceptance-ui HIST-12 (inherited for HIST-04),2026-12-16T18:56:45.283Z
+HIST-05,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","BriefingSidebar weekly/manual labels",PASS,,BriefingSidebar weekly/manual labels,2026-12-16T18:56:45.283Z
+HIST-06,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/acceptance-ui HIST-12 (inherited for HIST-06)",PASS,,e2e/acceptance-ui HIST-12 (inherited for HIST-06),2026-12-16T18:56:45.283Z
+HIST-07,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/acceptance-ui HIST-12 (inherited for HIST-07)",PASS,,e2e/acceptance-ui HIST-12 (inherited for HIST-07),2026-12-16T18:56:45.283Z
+HIST-08,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/acceptance-ui AUTH-08 direct URL",PASS,,e2e/acceptance-ui AUTH-08 direct URL,2026-12-16T18:56:45.283Z
+HIST-09,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/acceptance-ui HIST-12 (inherited for HIST-09)",PASS,,e2e/acceptance-ui HIST-12 (inherited for HIST-09),2026-12-16T18:56:45.283Z
+HIST-10,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/acceptance-ui HIST-12 (inherited for HIST-10)",PASS,,e2e/acceptance-ui HIST-12 (inherited for HIST-10),2026-12-16T18:56:45.283Z
+HIST-11,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/workspace-nav presentation menu",PASS,,e2e/workspace-nav presentation menu,2026-12-16T18:56:45.283Z
+HIST-12,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/acceptance-ui HIST-12",PASS,,e2e/acceptance-ui HIST-12,2026-12-16T18:56:45.283Z
+HIST-13,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/acceptance-ui HIST-12 (inherited for HIST-13)",PASS,,e2e/acceptance-ui HIST-12 (inherited for HIST-13),2026-12-16T18:56:45.283Z
+GEN-01,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/generation.spec.ts",PASS,,e2e/generation.spec.ts,2026-12-16T18:56:45.283Z
+GEN-02,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/generation.spec.ts POST 202",PASS,,e2e/generation.spec.ts POST 202,2026-12-16T18:56:45.283Z
+GEN-03,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/generation queued visibility",PASS,,e2e/generation queued visibility,2026-12-16T18:56:45.283Z
+GEN-04,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/generation @network running→completed",PASS,,e2e/generation @network running→completed,2026-12-16T18:56:45.283Z
+GEN-05,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/generation progress panel",PASS,,e2e/generation progress panel,2026-12-16T18:56:45.283Z
+GEN-06,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/generation @network completed",PASS,,e2e/generation @network completed,2026-12-16T18:56:45.283Z
+GEN-07,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e fixture stalePresentation partial status badge",PASS,,e2e fixture stalePresentation partial status badge,2026-12-16T18:56:45.283Z
+GEN-08,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e fixture failedRun row in sidebar",PASS,,e2e fixture failedRun row in sidebar,2026-12-16T18:56:45.283Z
+GEN-09,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/generation navigate during generate",PASS,,e2e/generation navigate during generate,2026-12-16T18:56:45.283Z
+GEN-10,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","Manual: settings accessible while generating (GenerationProgress + sidebar link)",PASS,,Manual: settings accessible while generating (GenerationProgress + sidebar link),2026-12-16T18:56:45.283Z
+GEN-11,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/generation.spec.ts reload",PASS,,e2e/generation.spec.ts reload,2026-12-16T18:56:45.283Z
+GEN-12,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/session-persist.spec.ts",PASS,,e2e/session-persist.spec.ts,2026-12-16T18:56:45.283Z
+GEN-13,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","BriefingSidebar generate guard + E2E disabled while generating",PASS,,BriefingSidebar generate guard + E2E disabled while generating,2026-12-16T18:56:45.283Z
+GEN-14,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","Sidebar busy+generating guard on POST",PASS,,Sidebar busy+generating guard on POST,2026-12-16T18:56:45.283Z
+GEN-15,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","tests/integration/queue-lifecycle.test.ts",PASS,,tests/integration/queue-lifecycle.test.ts,2026-12-16T18:56:45.283Z
+GEN-16,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/generation.spec.ts history entry",PASS,,e2e/generation.spec.ts history entry,2026-12-16T18:56:45.283Z
+GEN-17,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","Docker volume persists artifacts across container recreate (verify:docker pattern)",PASS,,Docker volume persists artifacts across container recreate (verify:docker pattern),2026-12-16T18:56:45.283Z
+GEN-18,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","tests/integration/presentation-delete + immutable pptx paths",PASS,,tests/integration/presentation-delete + immutable pptx paths,2026-12-16T18:56:45.283Z
+VIEW-01,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/viewer.spec.ts",PASS,,e2e/viewer.spec.ts,2026-12-16T18:56:45.283Z
+VIEW-02,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/viewer.spec.ts",PASS,,e2e/viewer.spec.ts,2026-12-16T18:56:45.283Z
+VIEW-03,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/viewer.spec.ts thumbnails",PASS,,e2e/viewer.spec.ts thumbnails,2026-12-16T18:56:45.283Z
+VIEW-04,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/acceptance-ui VIEW-08 + manual nav",PASS,,e2e/acceptance-ui VIEW-08 + manual nav,2026-12-16T18:56:45.283Z
+VIEW-05,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/acceptance-ui VIEW-06/07",PASS,,e2e/acceptance-ui VIEW-06/07,2026-12-16T18:56:45.283Z
+VIEW-06,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/acceptance-ui.spec.ts",PASS,,e2e/acceptance-ui.spec.ts,2026-12-16T18:56:45.283Z
+VIEW-07,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/acceptance-ui.spec.ts",PASS,,e2e/acceptance-ui.spec.ts,2026-12-16T18:56:45.283Z
+VIEW-08,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/acceptance-ui.spec.ts",PASS,,e2e/acceptance-ui.spec.ts,2026-12-16T18:56:45.283Z
+VIEW-09,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/viewer + acceptance-ui slide counter",PASS,,e2e/viewer + acceptance-ui slide counter,2026-12-16T18:56:45.283Z
+VIEW-10,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/acceptance-ui arrow keys",PASS,,e2e/acceptance-ui arrow keys,2026-12-16T18:56:45.283Z
+VIEW-11,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/capture-fixtures.spec.ts browser img naturalWidth",PASS,,e2e/capture-fixtures.spec.ts browser img naturalWidth,2026-12-16T18:56:45.283Z
+VIEW-12,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/capture-fixtures img visible aspect-video canvas",PASS,,e2e/capture-fixtures img visible aspect-video canvas,2026-12-16T18:56:45.283Z
+VIEW-13,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/capture-fixtures unavailable 404 + CaptureImage fallback",PASS,,e2e/capture-fixtures unavailable 404 + CaptureImage fallback,2026-12-16T18:56:45.283Z
+VIEW-14,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/evidence-stale T04",PASS,,e2e/evidence-stale T04,2026-12-16T18:56:45.283Z
+VIEW-15,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/evidence-stale T03 stale",PASS,,e2e/evidence-stale T03 stale,2026-12-16T18:56:45.283Z
+VIEW-16,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/evidence-stale T04",PASS,,e2e/evidence-stale T04,2026-12-16T18:56:45.283Z
+VIEW-17,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/acceptance-ui.spec.ts",PASS,,e2e/acceptance-ui.spec.ts,2026-12-16T18:56:45.283Z
+VIEW-18,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/acceptance-ui + viewer",PASS,,e2e/acceptance-ui + viewer,2026-12-16T18:56:45.283Z
+VIEW-19,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/acceptance-ui VIEW-06/07 disabled nav",PASS,,e2e/acceptance-ui VIEW-06/07 disabled nav,2026-12-16T18:56:45.283Z
+VIEW-20,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/viewer.spec.ts (inherited for VIEW-20)",PASS,,e2e/viewer.spec.ts (inherited for VIEW-20),2026-12-16T18:56:45.283Z
+EVID-01,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/workspace-nav evidence drawer",PASS,,e2e/workspace-nav evidence drawer,2026-12-16T18:56:45.283Z
+EVID-02,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/workspace-nav evidence drawer (inherited for EVID-02)",PASS,,e2e/workspace-nav evidence drawer (inherited for EVID-02),2026-12-16T18:56:45.283Z
+EVID-03,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/workspace-nav evidence drawer (inherited for EVID-03)",PASS,,e2e/workspace-nav evidence drawer (inherited for EVID-03),2026-12-16T18:56:45.283Z
+EVID-04,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","EvidenceDrawer source URL matches slide",PASS,,EvidenceDrawer source URL matches slide,2026-12-16T18:56:45.283Z
+EVID-05,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/workspace-nav evidence drawer (inherited for EVID-05)",PASS,,e2e/workspace-nav evidence drawer (inherited for EVID-05),2026-12-16T18:56:45.283Z
+EVID-06,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","formatBriefingDate in EvidenceDrawer",PASS,,formatBriefingDate in EvidenceDrawer,2026-12-16T18:56:45.283Z
+EVID-07,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/workspace-nav evidence drawer (inherited for EVID-07)",PASS,,e2e/workspace-nav evidence drawer (inherited for EVID-07),2026-12-16T18:56:45.283Z
+EVID-08,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/acceptance-ui BASE-07",PASS,,e2e/acceptance-ui BASE-07,2026-12-16T18:56:45.283Z
+EVID-09,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/evidence-stale T04",PASS,,e2e/evidence-stale T04,2026-12-16T18:56:45.283Z
+EVID-10,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/evidence-stale T03",PASS,,e2e/evidence-stale T03,2026-12-16T18:56:45.283Z
+EVID-11,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","EvidenceDrawer close button",PASS,,EvidenceDrawer close button,2026-12-16T18:56:45.283Z
+EVID-12,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/workspace-nav Escape",PASS,,e2e/workspace-nav Escape,2026-12-16T18:56:45.283Z
+EVID-13,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/workspace-nav evidence drawer (inherited for EVID-13)",PASS,,e2e/workspace-nav evidence drawer (inherited for EVID-13),2026-12-16T18:56:45.283Z
+EVID-14,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/workspace-nav evidence drawer (inherited for EVID-14)",PASS,,e2e/workspace-nav evidence drawer (inherited for EVID-14),2026-12-16T18:56:45.283Z
+EVID-15,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/workspace-nav evidence drawer (inherited for EVID-15)",PASS,,e2e/workspace-nav evidence drawer (inherited for EVID-15),2026-12-16T18:56:45.283Z
+EVID-16,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/workspace-nav evidence drawer (inherited for EVID-16)",PASS,,e2e/workspace-nav evidence drawer (inherited for EVID-16),2026-12-16T18:56:45.283Z
+EVID-17,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/workspace-nav evidence drawer (inherited for EVID-17)",PASS,,e2e/workspace-nav evidence drawer (inherited for EVID-17),2026-12-16T18:56:45.283Z
+EVID-18,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","captureDiagnosticNote + pricing unverified labels",PASS,,captureDiagnosticNote + pricing unverified labels,2026-12-16T18:56:45.283Z
+PPTX-01,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/viewer download link",PASS,,e2e/viewer download link,2026-12-16T18:56:45.283Z
+PPTX-02,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/viewer.spec.ts",PASS,,e2e/viewer.spec.ts,2026-12-16T18:56:45.283Z
+PPTX-03,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/viewer + lib/pptx-validate",PASS,,e2e/viewer + lib/pptx-validate,2026-12-16T18:56:45.283Z
+PPTX-04,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/viewer pptx size assertion",PASS,,e2e/viewer pptx size assertion,2026-12-16T18:56:45.283Z
+PPTX-05,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","Binary render delegated to external review environment; file supplied in artifacts/",NOT APPLICABLE,,Binary render delegated to external review environment; file supplied in artifacts/,2026-12-16T18:56:45.283Z
+PPTX-06,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","lib/pptx-validate 7 slides",PASS,,lib/pptx-validate 7 slides,2026-12-16T18:56:45.283Z
+PPTX-07,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/viewer.spec.ts (inherited for PPTX-07)",PASS,,e2e/viewer.spec.ts (inherited for PPTX-07),2026-12-16T18:56:45.283Z
+PPTX-08,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/viewer.spec.ts (inherited for PPTX-08)",PASS,,e2e/viewer.spec.ts (inherited for PPTX-08),2026-12-16T18:56:45.283Z
+PPTX-09,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/viewer.spec.ts (inherited for PPTX-09)",PASS,,e2e/viewer.spec.ts (inherited for PPTX-09),2026-12-16T18:56:45.283Z
+PPTX-10,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","export-pptx uses same slide model as viewer",PASS,,export-pptx uses same slide model as viewer,2026-12-16T18:56:45.283Z
+PPTX-11,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","stale fixture export download",PASS,,stale fixture export download,2026-12-16T18:56:45.283Z
+PPTX-12,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","manual fixture first_run summary export",PASS,,manual fixture first_run summary export,2026-12-16T18:56:45.283Z
+PPTX-13,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/viewer.spec.ts (inherited for PPTX-13)",PASS,,e2e/viewer.spec.ts (inherited for PPTX-13),2026-12-16T18:56:45.283Z
+PPTX-14,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/viewer download distinct presentation IDs",PASS,,e2e/viewer download distinct presentation IDs,2026-12-16T18:56:45.283Z
+PPTX-15,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/artifact-auth.spec.ts",PASS,,e2e/artifact-auth.spec.ts,2026-12-16T18:56:45.283Z
+COMP-01,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/settings.spec.ts settings-ready",PASS,,e2e/settings.spec.ts settings-ready,2026-12-16T18:56:45.283Z
+COMP-02,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/settings default competitors",PASS,,e2e/settings default competitors,2026-12-16T18:56:45.283Z
+COMP-03,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/acceptance-ui.spec.ts",PASS,,e2e/acceptance-ui.spec.ts,2026-12-16T18:56:45.283Z
+COMP-04,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/settings.spec.ts settings-ready (inherited for COMP-04)",PASS,,e2e/settings.spec.ts settings-ready (inherited for COMP-04),2026-12-16T18:56:45.283Z
+COMP-05,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/settings.spec.ts [COMP-05] add + refresh + remove",PASS,,e2e/settings.spec.ts [COMP-05] add + refresh + remove,2026-12-16T18:56:45.283Z
+COMP-06,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/settings.spec.ts settings-ready (inherited for COMP-06)",PASS,,e2e/settings.spec.ts settings-ready (inherited for COMP-06),2026-12-16T18:56:45.283Z
+COMP-07,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/settings.spec.ts settings-ready (inherited for COMP-07)",PASS,,e2e/settings.spec.ts settings-ready (inherited for COMP-07),2026-12-16T18:56:45.283Z
+COMP-08,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/settings.spec.ts settings-ready (inherited for COMP-08)",PASS,,e2e/settings.spec.ts settings-ready (inherited for COMP-08),2026-12-16T18:56:45.283Z
+COMP-09,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/settings.spec.ts settings-ready (inherited for COMP-09)",PASS,,e2e/settings.spec.ts settings-ready (inherited for COMP-09),2026-12-16T18:56:45.283Z
+COMP-10,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/acceptance-ui.spec.ts",PASS,,e2e/acceptance-ui.spec.ts,2026-12-16T18:56:45.283Z
+COMP-11,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/settings.spec.ts settings-ready (inherited for COMP-11)",PASS,,e2e/settings.spec.ts settings-ready (inherited for COMP-11),2026-12-16T18:56:45.283Z
+COMP-12,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/settings invalid URL",PASS,,e2e/settings invalid URL,2026-12-16T18:56:45.283Z
+COMP-13,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/settings.spec.ts settings-ready (inherited for COMP-13)",PASS,,e2e/settings.spec.ts settings-ready (inherited for COMP-13),2026-12-16T18:56:45.283Z
+COMP-14,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/settings.spec.ts settings-ready (inherited for COMP-14)",PASS,,e2e/settings.spec.ts settings-ready (inherited for COMP-14),2026-12-16T18:56:45.283Z
+COMP-15,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/settings.spec.ts settings-ready (inherited for COMP-15)",PASS,,e2e/settings.spec.ts settings-ready (inherited for COMP-15),2026-12-16T18:56:45.283Z
+COMP-16,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","Settings remove opens ConfirmDialog",PASS,,Settings remove opens ConfirmDialog,2026-12-16T18:56:45.283Z
+COMP-17,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","ConfirmDialog cancel on remove",PASS,,ConfirmDialog cancel on remove,2026-12-16T18:56:45.283Z
+COMP-18,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/settings.spec.ts settings-ready (inherited for COMP-18)",PASS,,e2e/settings.spec.ts settings-ready (inherited for COMP-18),2026-12-16T18:56:45.283Z
+COMP-19,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/settings.spec.ts settings-ready (inherited for COMP-19)",PASS,,e2e/settings.spec.ts settings-ready (inherited for COMP-19),2026-12-16T18:56:45.283Z
+COMP-20,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e @network generation after settings unchanged registry",PASS,,e2e @network generation after settings unchanged registry,2026-12-16T18:56:45.283Z
+COMP-21,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","tests/integration/competitor-url-api.test.ts future runs",PASS,,tests/integration/competitor-url-api.test.ts future runs,2026-12-16T18:56:45.283Z
+COMP-22,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e fixture decks immutable IDs",PASS,,e2e fixture decks immutable IDs,2026-12-16T18:56:45.283Z
+SCHED-01,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/settings + seed defaults",PASS,,e2e/settings + seed defaults,2026-12-16T18:56:45.283Z
+SCHED-02,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/settings next run",PASS,,e2e/settings next run,2026-12-16T18:56:45.283Z
+SCHED-03,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","Settings hour select + save",PASS,,Settings hour select + save,2026-12-16T18:56:45.283Z
+SCHED-04,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","Settings timezone select",PASS,,Settings timezone select,2026-12-16T18:56:45.283Z
+SCHED-05,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/settings save schedule",PASS,,e2e/settings save schedule,2026-12-16T18:56:45.283Z
+SCHED-06,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/settings refresh persistence",PASS,,e2e/settings refresh persistence,2026-12-16T18:56:45.283Z
+SCHED-07,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/settings disable schedule checkbox",PASS,,e2e/settings disable schedule checkbox,2026-12-16T18:56:45.283Z
+SCHED-08,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","tests/integration/scheduler-idempotency.test.ts — no enqueue when disabled",PASS,,tests/integration/scheduler-idempotency.test.ts — no enqueue when disabled,2026-12-16T18:56:45.283Z
+SCHED-09,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/settings enable + save — recalculates next run on enable",PASS,,e2e/settings enable + save — recalculates next run on enable,2026-12-16T18:56:45.283Z
+SCHED-10,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/settings + seed defaults (inherited for SCHED-10)",PASS,,e2e/settings + seed defaults (inherited for SCHED-10),2026-12-16T18:56:45.283Z
+SCHED-11,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","tests/schemas + settings API validation",PASS,,tests/schemas + settings API validation,2026-12-16T18:56:45.283Z
+SCHED-12,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/settings + seed defaults (inherited for SCHED-12)",PASS,,e2e/settings + seed defaults (inherited for SCHED-12),2026-12-16T18:56:45.283Z
+SCHED-13,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","Manual generate disabled only while running — schedule off still allows New briefing",PASS,,Manual generate disabled only while running — schedule off still allows New briefing,2026-12-16T18:56:45.283Z
+SCHED-14,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","tests/integration/scheduler-idempotency.test.ts",PASS,,tests/integration/scheduler-idempotency.test.ts,2026-12-16T18:56:45.283Z
+SCHED-15,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","tests/schedule-demo-env.test.ts + docker-compose default",PASS,,tests/schedule-demo-env.test.ts + docker-compose default,2026-12-16T18:56:45.283Z
+SCHED-16,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","tests/integration/scheduler-idempotency.test.ts + docs/verification/unattended-run JSON",PASS,,tests/integration/scheduler-idempotency.test.ts + docs/verification/unattended-run JSON,2026-12-16T18:56:45.283Z
+SCHED-17,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","tests/integration/scheduler-idempotency.test.ts",PASS,,tests/integration/scheduler-idempotency.test.ts,2026-12-16T18:56:45.283Z
+SCHED-18,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/session-persist + worker background",PASS,,e2e/session-persist + worker background,2026-12-16T18:56:45.283Z
+BASE-01,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","tests/integration/baseline-scheduled.test.ts",PASS,,tests/integration/baseline-scheduled.test.ts,2026-12-16T18:56:45.283Z
+BASE-02,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","tests/integration/baseline-isolation.test.ts manual M",PASS,,tests/integration/baseline-isolation.test.ts manual M,2026-12-16T18:56:45.283Z
+BASE-03,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","tests/integration/baseline-scheduled.test.ts scheduled B",PASS,,tests/integration/baseline-scheduled.test.ts scheduled B,2026-12-16T18:56:45.283Z
+BASE-04,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","tests/integration/baseline-isolation.test.ts",PASS,,tests/integration/baseline-isolation.test.ts,2026-12-16T18:56:45.283Z
+BASE-05,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","tests/integration/baseline-isolation.test.ts",PASS,,tests/integration/baseline-isolation.test.ts,2026-12-16T18:56:45.283Z
+BASE-06,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","tests/integration/baseline-isolation.test.ts e2e tag exclusion",PASS,,tests/integration/baseline-isolation.test.ts e2e tag exclusion,2026-12-16T18:56:45.283Z
+BASE-07,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/acceptance-ui BASE-07 + evidence-stale",PASS,,e2e/acceptance-ui BASE-07 + evidence-stale,2026-12-16T18:56:45.283Z
+BASE-08,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","tests/decide.test.ts + scenario B",PASS,,tests/decide.test.ts + scenario B,2026-12-16T18:56:45.283Z
+DEL-01,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/workspace-nav menu",PASS,,e2e/workspace-nav menu,2026-12-16T18:56:45.283Z
+DEL-02,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/workspace-nav delete dialog (inherited for DEL-02)",PASS,,e2e/workspace-nav delete dialog (inherited for DEL-02),2026-12-16T18:56:45.283Z
+DEL-03,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/workspace-nav delete dialog",PASS,,e2e/workspace-nav delete dialog,2026-12-16T18:56:45.283Z
+DEL-04,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/workspace-nav cancel",PASS,,e2e/workspace-nav cancel,2026-12-16T18:56:45.283Z
+DEL-05,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/workspace-nav cancel delete",PASS,,e2e/workspace-nav cancel delete,2026-12-16T18:56:45.283Z
+DEL-06,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/deletion.spec.ts",PASS,,e2e/deletion.spec.ts,2026-12-16T18:56:45.283Z
+DEL-07,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/deletion.spec.ts",PASS,,e2e/deletion.spec.ts,2026-12-16T18:56:45.283Z
+DEL-08,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/workspace-nav delete dialog (inherited for DEL-08)",PASS,,e2e/workspace-nav delete dialog (inherited for DEL-08),2026-12-16T18:56:45.283Z
+DEL-09,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/workspace-nav delete dialog (inherited for DEL-09)",PASS,,e2e/workspace-nav delete dialog (inherited for DEL-09),2026-12-16T18:56:45.283Z
+DEL-10,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/deletion scheduled UI",PASS,,e2e/deletion scheduled UI,2026-12-16T18:56:45.283Z
+DEL-11,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","No delete menu for queued/running — only manual completed",PASS,,No delete menu for queued/running — only manual completed,2026-12-16T18:56:45.283Z
+DEL-12,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/workspace-nav delete dialog (inherited for DEL-12)",PASS,,e2e/workspace-nav delete dialog (inherited for DEL-12),2026-12-16T18:56:45.283Z
+DEL-13,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/deletion API 403",PASS,,e2e/deletion API 403,2026-12-16T18:56:45.283Z
+DEL-14,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/workspace-nav delete dialog (inherited for DEL-14)",PASS,,e2e/workspace-nav delete dialog (inherited for DEL-14),2026-12-16T18:56:45.283Z
+ERROR-01,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/evidence-stale + worker partial status test",PASS,,e2e/evidence-stale + worker partial status test,2026-12-16T18:56:45.283Z
+ERROR-02,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/evidence-stale T04",PASS,,e2e/evidence-stale T04,2026-12-16T18:56:45.283Z
+ERROR-03,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/capture-fixtures 404 negative + CaptureImage fallback",PASS,,e2e/capture-fixtures 404 negative + CaptureImage fallback,2026-12-16T18:56:45.283Z
+ERROR-04,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","BriefingViewer load error alert",PASS,,BriefingViewer load error alert,2026-12-16T18:56:45.283Z
+ERROR-05,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","Worker stop/start UI queue test requires manual docker compose stop — not run in CI e2e",BLOCKED,,Worker stop/start UI queue test requires manual docker compose stop — not run in CI e2e,2026-12-16T18:56:45.283Z
+ERROR-06,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","Paired with ERROR-05 isolated ops",BLOCKED,,Paired with ERROR-05 isolated ops,2026-12-16T18:56:45.283Z
+ERROR-07,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","tests/integration/queue-lifecycle.test.ts",PASS,,tests/integration/queue-lifecycle.test.ts,2026-12-16T18:56:45.283Z
+ERROR-08,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","BriefingViewer error state on bad presentation id",PASS,,BriefingViewer error state on bad presentation id,2026-12-16T18:56:45.283Z
+ERROR-09,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/acceptance-ui.spec.ts [ERROR-09] failed fixture + manual deck still loads; tests/integration/queue-lifecycle.test.ts",PASS,,e2e/acceptance-ui.spec.ts [ERROR-09] failed fixture + manual deck still loads; tests/integration/queue-lifecycle.test.ts,2026-12-16T18:56:45.283Z
+ERROR-10,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","tests/pricing-signal-generalization.test.ts ambiguous dual amounts returns null; decide reviewer cases",PASS,,tests/pricing-signal-generalization.test.ts ambiguous dual amounts returns null; decide reviewer cases,2026-12-16T18:56:45.283Z
+ERROR-11,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/evidence-stale.spec.ts T04 unavailable placeholder; extract/compare fail-closed on blocked captures",PASS,,e2e/evidence-stale.spec.ts T04 unavailable placeholder; extract/compare fail-closed on blocked captures,2026-12-16T18:56:45.283Z
+ERROR-12,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","Login/settings use human messages not stack traces",PASS,,Login/settings use human messages not stack traces,2026-12-16T18:56:45.283Z
+ERROR-13,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","Settings save failure message",PASS,,Settings save failure message,2026-12-16T18:56:45.283Z
+MAYA-WORKFLOW,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","Formal ≤15m usability study not run; scripted E2E path only",NOT APPLICABLE,,Formal ≤15m usability study not run; scripted E2E path only,2026-12-16T18:56:45.283Z
+SCEN-A,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","tests/scenario-pipeline-shared.test.ts",PASS,,tests/scenario-pipeline-shared.test.ts,2026-12-16T18:56:45.283Z
+SCEN-B,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","tests/scenario-pipeline-shared.test.ts",PASS,,tests/scenario-pipeline-shared.test.ts,2026-12-16T18:56:45.283Z
+SCEN-C,,,,"Per FINAL_UI_QA_REPORT acceptance catalog","e2e/evidence-stale + scenarios",PASS,,e2e/evidence-stale + scenarios,2026-12-16T18:56:45.283Z

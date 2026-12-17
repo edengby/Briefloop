@@ -1,0 +1,34 @@
+{
+  "auditId": "release-acceptance-2026-12-17",
+  "commit": "6a43cc9c4e1e1d489ac7fe3bf8d5365876c1746f",
+  "branch": "feature/firecrawl-openai-pipeline",
+  "workingTreeDirty": true,
+  "liveRunId": "7d1985dc-409d-435e-9940-5a66137d5686",
+  "counts": {
+    "testMatrixRowsThisAudit": 23,
+    "testMatrixRowsPriorReference": 182,
+    "unitTests": { "passed": 166, "failed": 0 },
+    "playwright": { "passed": 41, "failed": 0, "skipped": 1 },
+    "unsupportedVerifiedNumerics": 0,
+    "liveCollectionVerifiedPricingPages": 1,
+    "defects": { "P0": 1, "P1": 2, "P2": 6, "P3": 2 }
+  },
+  "verdicts": {
+    "functional": "CONDITIONAL_GO",
+    "visualUx": "CONDITIONAL_GO",
+    "pricingEvidence": "CONDITIONAL_GO",
+    "aiCollection": "NO_GO",
+    "scheduling": "CONDITIONAL_GO",
+    "assignment": "CONDITIONAL_GO",
+    "localRelease": "CONDITIONAL_GO",
+    "hostedSubmission": "NO_GO"
+  },
+  "regressionGates": {
+    "npmTest": 0,
+    "npmBuild": 0,
+    "npmIntegration": 0,
+    "npmProof": 0,
+    "npmScenarios": 0,
+    "verifyDocker": 0
+  }
+}

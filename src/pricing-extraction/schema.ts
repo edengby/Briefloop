@@ -79,6 +79,12 @@ export const PRICING_EXTRACTION_JSON_SCHEMA = {
         },
       },
     },
-    required: ["extractionStatus", "rows"],
+    required: [
+      "extractionStatus",
+      "coverageLimitations",
+      "rejectedRows",
+      "ambiguityReasons",
+      "rows",
+    ],
   },
 } as const;

@@ -42,8 +42,8 @@ function persistCapture(
 ): void {
   const db = getDb();
   db.prepare(
-    `INSERT INTO captures (id, run_id, competitor_id, kind, requested_url, final_url, status, screenshot_path, html_path, failure_code, collected_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    `INSERT INTO captures (id, run_id, competitor_id, kind, requested_url, final_url, status, screenshot_path, html_path, failure_code, collected_at, content_class, pricing_verified)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
   ).run(
     cap.captureId,
     runId,
@@ -56,7 +56,19 @@ function persistCapture(
     cap.htmlPath,
     cap.failureCode ?? null,
     cap.collectedAt,
+    cap.contentClass,
+    0,
   );
+}
+
+function updateCaptureVerification(
+  captureId: string,
+  contentClass: string,
+  pricingVerified: boolean,
+): void {
+  getDb()
+    .prepare(`UPDATE captures SET content_class = ?, pricing_verified = ? WHERE id = ?`)
+    .run(contentClass, pricingVerified ? 1 : 0, captureId);
 }
 
 function loadBaselinePlans(
@@ -77,15 +89,24 @@ function loadBaselinePlans(
   return slide.plans;
 }
 
-function latestStaleCapture(competitorId: string, kind: "home" | "pricing") {
+function latestVerifiedStaleCapture(
+  excludeRunId: string,
+  competitorId: string,
+  kind: "home" | "pricing",
+) {
   const db = getDb();
+  const pricingClause =
+    kind === "pricing"
+      ? ` AND pricing_verified = 1`
+      : ` AND content_class = 'competitor_content'`;
   return db
     .prepare(
       `SELECT id, screenshot_path, collected_at, final_url, requested_url FROM captures
-       WHERE competitor_id = ? AND kind = ? AND status = 'ok'
+       WHERE competitor_id = ? AND kind = ? AND status = 'ok' AND run_id != ?
+         AND content_class = 'competitor_content'${pricingClause}
        ORDER BY collected_at DESC LIMIT 1`,
     )
-    .get(competitorId, kind) as
+    .get(competitorId, kind, excludeRunId) as
     | {
         id: string;
         screenshot_path: string;
@@ -264,21 +285,35 @@ export async function processRun(runId: string): Promise<void> {
           partialWarning = partialWarning ?? cmp.reason;
         }
       }
-    } else {
-      const stale = latestStaleCapture(competitor.id, "pricing");
+    } else if (pricing.status !== "ok") {
+      const stale = latestVerifiedStaleCapture(runId, competitor.id, "pricing");
+      pricingSlide.currentAttemptAt = pricing.collectedAt;
       if (stale) {
         pricingSlide.status = "stale";
         pricingSlide.imagePath = stale.screenshot_path;
+        pricingSlide.staleFromCaptureId = stale.id;
+        pricingSlide.staleFromCapturedAt = stale.collected_at;
         pricingSlide.captureId = stale.id;
         pricingSlide.capturedAt = stale.collected_at;
-        pricingSlide.freshnessLabel = `Stale fallback from ${stale.collected_at}`;
+        pricingSlide.freshnessLabel = `Historical verified capture from ${stale.collected_at} (current collection failed)`;
         pricingSlide.sourceUrl = stale.final_url;
+        pricingSlide.presentationSourceUrl = presentationSourceUrl(
+          stale.requested_url,
+          stale.final_url,
+        );
       } else {
         pricingSlide.status = "unavailable";
-        pricingSlide.freshnessLabel = "Source unavailable — no verified fallback";
+        pricingSlide.freshnessLabel = "Source unavailable — no verified historical capture";
       }
       partialWarning = partialWarning ?? `Pricing capture failed for ${competitor.name}`;
     }
+
+    updateCaptureVerification(
+      pricing.captureId,
+      pricing.contentClass,
+      Boolean(pricingSlide.pricingVerified),
+    );
+    updateCaptureVerification(home.captureId, home.contentClass, false);
 
     slideCompetitors.push(homeSlide, pricingSlide);
     if (pRow) {

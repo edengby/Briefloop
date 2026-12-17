@@ -30,3 +30,9 @@ export function openAiMaxOutputTokens(): number {
 export function firecrawlScrapeTimeoutMs(): number {
   return Number(process.env.FIRECRAWL_SCRAPE_TIMEOUT_MS ?? 90_000);
 }
+
+/** Bearer token for Firecrawl Local when not bound to loopback (Docker internal network). */
+export function firecrawlApiToken(): string | undefined {
+  const t = process.env.FIRECRAWL_LOCAL_TOKEN ?? process.env.FIRECRAWL_API_TOKEN;
+  return t?.trim() || undefined;
+}
