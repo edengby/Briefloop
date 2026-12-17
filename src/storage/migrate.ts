@@ -3,7 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { closeDb, ensureArtifactRoot, getDb } from "./db";
 
-const MIGRATION_VERSION = 5;
+const MIGRATION_VERSION = 6;
 
 const MIGRATION_FILES: Record<number, string> = {
   1: "001_initial.sql",
@@ -11,6 +11,7 @@ const MIGRATION_FILES: Record<number, string> = {
   3: "003_competitors_m3.sql",
   4: "004_release.sql",
   5: "005_capture_verification.sql",
+  6: "006_continuous_monitoring.sql",
 };
 
 function migrationsDir(): string {

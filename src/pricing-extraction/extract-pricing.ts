@@ -11,12 +11,17 @@ import {
   validateExtractionCandidates,
   type ValidatedExtraction,
 } from "@/src/pricing-extraction/validate-candidates";
+import {
+  validatePromotionCandidates,
+  type ValidatedPromotion,
+} from "@/src/pricing-extraction/validate-promotions";
 import type { PricingExtractionResponse } from "@/src/pricing-extraction/schema";
 
 export type PricingExtractionResult = ValidatedExtraction & {
   provider: string;
   openAi?: OpenAiExtractionMeta;
   rawResponse?: PricingExtractionResponse;
+  verifiedPromotions: ValidatedPromotion[];
 };
 
 function domFallback(html: string, siteHook: SiteHook): PricingExtractionResult {
@@ -28,6 +33,7 @@ function domFallback(html: string, siteHook: SiteHook): PricingExtractionResult 
   return {
     provider: "dom",
     verifiedPlans,
+    verifiedPromotions: [],
     rejected: [],
     coverageLimitations:
       verifiedPlans.length === 0 ? ["DOM fallback found no verified rows."] : [],
@@ -65,6 +71,11 @@ export async function extractVerifiedPricing(opts: {
     artifactDir,
   });
 
+  const promoValidatedEarly = validatePromotionCandidates({
+    html,
+    promotions: response.promotions ?? [],
+  });
+
   if (response.extractionStatus === "failed" || response.extractionStatus === "unavailable") {
     const fallback = domFallback(html, opts.siteHook);
     if (fallback.verifiedPlans.length > 0) {
@@ -77,11 +88,13 @@ export async function extractVerifiedPricing(opts: {
           ...(response.coverageLimitations ?? []),
           ...(fallback.coverageLimitations ?? []),
         ],
+        verifiedPromotions: promoValidatedEarly.verified,
       };
     }
     return {
       provider: "openai",
       verifiedPlans: [],
+      verifiedPromotions: promoValidatedEarly.verified,
       rejected: [],
       coverageLimitations: response.coverageLimitations ?? [meta.error ?? "extraction failed"],
       openAi: meta,
@@ -93,6 +106,21 @@ export async function extractVerifiedPricing(opts: {
     html,
     renderedText: opts.renderedText,
     response,
+  });
+  const promoValidated = validatePromotionCandidates({
+    html,
+    promotions: response.promotions ?? [],
+  });
+
+  const mergeResult = (
+    base: ValidatedExtraction,
+    provider: string,
+  ): PricingExtractionResult => ({
+    ...base,
+    provider,
+    openAi: meta,
+    rawResponse: response,
+    verifiedPromotions: promoValidated.verified,
   });
 
   if (validated.verifiedPlans.length === 0) {
@@ -108,14 +136,10 @@ export async function extractVerifiedPricing(opts: {
           reason: r.reason,
         })) as ValidatedExtraction["rejected"],
         coverageLimitations: validated.coverageLimitations,
+        verifiedPromotions: promoValidated.verified,
       };
     }
   }
 
-  return {
-    ...validated,
-    provider: "openai",
-    openAi: meta,
-    rawResponse: response,
-  };
+  return mergeResult(validated, "openai");
 }

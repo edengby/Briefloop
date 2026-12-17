@@ -151,6 +151,39 @@ export async function writePptx(model: SlideModel, outPath: string): Promise<voi
         color: MUTED,
         valign: "top",
       });
+      if (slide.marketActivityThisWeek && slide.marketActivityThisWeek.length > 0) {
+        const lines = slide.marketActivityThisWeek
+          .slice(0, 6)
+          .map((e) => `${e.competitorName}: ${e.description}`);
+        s.addText("Market activity this week", {
+          x: 0.55,
+          y: 4.25,
+          w: 8.8,
+          fontSize: 9,
+          bold: true,
+          color: MUTED,
+        });
+        s.addText(lines.join("\n"), {
+          x: 0.55,
+          y: 4.45,
+          w: 8.8,
+          h: 0.75,
+          fontSize: 10,
+          color: CHARCOAL,
+          valign: "top",
+        });
+        slide.marketActivityThisWeek.forEach((ev, i) => {
+          if (!ev.sourceUrl) return;
+          s.addText(`${i + 1}. ${ev.competitorName} source`, {
+            x: 0.55,
+            y: 5.05 + i * 0.18,
+            w: 4,
+            fontSize: 8,
+            color: LINK,
+            hyperlink: { url: ev.sourceUrl },
+          });
+        });
+      }
       continue;
     }
 

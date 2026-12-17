@@ -20,6 +20,33 @@ export function SummarySlideView({
         </p>
       </div>
 
+      {slide.marketActivityThisWeek && slide.marketActivityThisWeek.length > 0 ? (
+        <section className="mt-8">
+          <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+            Market activity this week
+          </h3>
+          <ul className="mt-3 space-y-2 text-sm">
+            {slide.marketActivityThisWeek.slice(0, 8).map((ev, i) => (
+              <li key={i} className="rounded-md border border-border bg-surface-hover/40 px-3 py-2">
+                <span className="font-medium">{ev.competitorName}</span>
+                <span className="text-muted-foreground"> · {ev.eventType.replace(/_/g, " ")}</span>
+                <p className="mt-1 text-xs text-muted-foreground leading-relaxed">{ev.description}</p>
+                {ev.sourceUrl ? (
+                  <a
+                    className="mt-1 inline-block text-xs text-accent hover:underline"
+                    href={ev.sourceUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    Source
+                  </a>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
       <div className="mt-8 grid gap-6 md:grid-cols-2">
         <section>
           <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">

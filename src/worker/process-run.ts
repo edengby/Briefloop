@@ -22,6 +22,8 @@ import { latestScheduledBaselineRunId } from "@/src/core/baseline";
 import { TIDEMARK_CONFIG } from "@/src/config";
 import { getArtifactRoot, getDb } from "@/src/storage/db";
 import { logRunEvent, setRunProgress } from "@/src/storage/run-log";
+import { listMarketEventsForPresentation } from "@/src/monitoring/market-events";
+import type { MarketActivitySlideItem } from "@/src/monitoring/market-event-types";
 
 type CompetitorRow = {
   id: string;
@@ -323,6 +325,36 @@ export async function processRun(runId: string): Promise<void> {
     pushProgress();
   }
 
+  let periodStart = generatedAt;
+  if (baselineRunId) {
+    const baselineRow = db
+      .prepare(`SELECT queued_at FROM runs WHERE id = ?`)
+      .get(baselineRunId) as { queued_at: string } | undefined;
+    if (baselineRow?.queued_at) periodStart = baselineRow.queued_at;
+  } else {
+    periodStart = new Date(Date.parse(generatedAt) - 7 * 24 * 60 * 60 * 1000).toISOString();
+  }
+
+  const marketEvents = listMarketEventsForPresentation(db, periodStart, generatedAt);
+  const marketActivityThisWeek: MarketActivitySlideItem[] = marketEvents.map((ev) => {
+    const comp = competitors.find((c) => c.id === ev.competitorId);
+    return {
+      competitorId: ev.competitorId,
+      competitorName: comp?.name ?? ev.competitorId,
+      eventType: ev.eventType,
+      description: ev.description ?? ev.promotionTitle ?? ev.eventType,
+      originalPriceText: ev.originalPriceText,
+      currentPriceText: ev.currentPriceText,
+      conditions: ev.eligibilityRestrictions,
+      observationPeriod: `${periodStart.slice(0, 10)} → ${generatedAt.slice(0, 10)}`,
+      sourceUrl: ev.sourceUrl,
+      captureId: ev.latestCaptureId,
+      status: ev.status,
+      firstObservedAt: ev.firstObservedAt,
+      explicitExpirationDate: ev.explicitExpirationDate,
+    };
+  });
+
   const summarySlide: SlideDefinition = {
     type: "summary",
     title: `${TIDEMARK_CONFIG.productName} — weekly summary`,
@@ -333,9 +365,12 @@ export async function processRun(runId: string): Promise<void> {
     baselineRunId,
     baselineStatus: baselineRunId ? "available" : "first_run",
     findings,
-    noVerifiedChanges: findings.length === 0 && Boolean(baselineRunId),
+    noVerifiedChanges:
+      findings.length === 0 && marketActivityThisWeek.length === 0 && Boolean(baselineRunId),
     partialWarning,
     coverageGaps: coverageGaps.length > 0 ? coverageGaps : undefined,
+    marketActivityThisWeek:
+      marketActivityThisWeek.length > 0 ? marketActivityThisWeek : undefined,
   };
 
   const model: SlideModel = {

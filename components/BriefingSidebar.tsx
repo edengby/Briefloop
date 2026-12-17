@@ -122,6 +122,7 @@ export function BriefingSidebar({ activeId }: { activeId?: string }) {
 
   const inFlight = items.find((p) => p.runId === activeRunId && (p.status === "queued" || p.status === "running"));
   const settingsActive = pathname === "/settings";
+  const marketActive = pathname === "/market-activity";
 
   return (
     <aside className="flex h-full w-[260px] shrink-0 flex-col border-r border-border bg-sidebar">
@@ -201,6 +202,17 @@ export function BriefingSidebar({ activeId }: { activeId?: string }) {
         </ul>
       </div>
       <div className="border-t border-border p-3 space-y-1">
+        <Link
+          href="/market-activity"
+          className={cn(
+            "flex items-center gap-2 rounded-md px-2 py-2 text-sm",
+            marketActive
+              ? "border-l-2 border-accent bg-surface-selected font-medium"
+              : "text-muted hover:bg-surface-hover hover:text-foreground",
+          )}
+        >
+          Market activity
+        </Link>
         <Link
           href="/settings"
           className={cn(

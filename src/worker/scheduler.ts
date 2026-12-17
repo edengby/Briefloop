@@ -5,6 +5,12 @@ import { logRunEvent } from "@/src/storage/run-log";
 import { isScheduleDue, zonedParts } from "@/src/core/schedule-calc";
 import type { Settings } from "@/src/core/settings-types";
 import { isDemoSchedulingActive, readScheduleDemoMode } from "@/src/worker/schedule-demo-env";
+import {
+  isMonitoringSlotDue,
+  monitoringSlotKey,
+  type MonitoringSlotIndex,
+} from "@/src/core/monitoring-schedule-calc";
+import { loadMonitoringSettings } from "@/src/storage/monitoring-store";
 
 type DbSettings = {
   timezone: string;
@@ -39,6 +45,37 @@ export function isDueNow(now: Date, settings: Settings): boolean {
     return now.getTime() >= target && now.getTime() < target + 60_000;
   }
   return isScheduleDue(now, settings);
+}
+
+export function maybeEnqueueMonitoringRun(now = new Date()): string | null {
+  const db = getDb();
+  const monitoring = loadMonitoringSettings(db);
+  if (!monitoring.monitoringEnabled) return null;
+
+  for (const slot of [1, 2] as MonitoringSlotIndex[]) {
+    if (!isMonitoringSlotDue(now, monitoring, slot)) continue;
+
+    const slotKey = monitoringSlotKey(now, monitoring, slot);
+    const existing = db
+      .prepare(`SELECT run_id FROM monitoring_executions WHERE slot_key = ?`)
+      .get(slotKey);
+    if (existing) continue;
+
+    const runId = randomUUID();
+    db.prepare(
+      `INSERT INTO runs (id, trigger, mode, status, frozen_config_json, scheduled_slot_key)
+       VALUES (?, 'monitoring', 'live', 'queued', ?, ?)`,
+    ).run(runId, JSON.stringify({ monitoring: true }), slotKey);
+
+    db.prepare(
+      `INSERT INTO monitoring_executions (slot_key, run_id, due_at) VALUES (?, ?, ?)`,
+    ).run(slotKey, runId, now.toISOString());
+
+    enqueueRun(runId);
+    logRunEvent(runId, "info", "Monitoring run enqueued", { slotKey });
+    return runId;
+  }
+  return null;
 }
 
 export function maybeEnqueueScheduledRun(now = new Date()): string | null {
@@ -81,7 +118,9 @@ export async function schedulerLoop(): Promise<void> {
     process.env.BRIEFLOOP_SCHEDULER_BOOT_AT = new Date().toISOString();
   }
   for (;;) {
-    maybeEnqueueScheduledRun(new Date());
+    const now = new Date();
+    maybeEnqueueMonitoringRun(now);
+    maybeEnqueueScheduledRun(now);
     await new Promise((r) => setTimeout(r, 15_000));
   }
 }

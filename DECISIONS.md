@@ -46,6 +46,8 @@ Engineering evidence for data traps lives in `SPOTTED.md`, `src/core/decide.ts` 
 
 **Approved revision (December 2026):** runtime OpenAI is limited to **pricing candidate extraction** from captured HTML/markdown — no browsing, tools, or market knowledge. All numbers in comparisons must pass independent validation (“no link, no number”). Offline CI and `npm run proof` use `PRICING_EXTRACTION_PROVIDER=dom` without an API key. Firecrawl Local runs with `FIRECRAWL_CLOUD=off` on the internal Docker network; **licensing review pending** before public deploy. Prefer explicit unknown over guessing; UI remains read-only viewer + history.
 
+**Continuous monitoring (December 2026):** Twice-daily (`monitoring` trigger) pricing-only runs enqueue from the existing scheduler/worker/queue; **no PPTX** per monitoring run. Immutable `pricing_snapshots` store regular baseline rows separately from `promotions_json`; `market_events` dedupe by fingerprint and track lifecycle (`active` / `expired` / `no_longer_observed` / `verification_unavailable`). Content-hash reuse skips OpenAI when verified snapshot hash unchanged (7-day forced refresh). Weekly/manual presentation runs unchanged for homepage collection; executive summary adds **Market activity this week** from DB events in the comparison window. No new external services.
+
 ## 4. What assumption could make this fail?
 
 **Risky assumption:** the default public pricing pages expose sufficiently stable, unambiguous plan/price/term associations that a deterministic parser can reliably detect useful changes and avoid false claims.

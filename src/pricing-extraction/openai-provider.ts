@@ -51,8 +51,11 @@ export async function extractPricingViaOpenAi(opts: {
     `Competitor: ${opts.competitorName}`,
     `Source URL: ${opts.sourceUrl}`,
     `Capture time: ${opts.capturedAt}`,
-    "Return null for unknown fields. Do not use outside knowledge. Do not invent plans.",
-    "Associate each plan with evidenceBlockId and evidenceText from the same pricing card/section.",
+    "Return null for unknown fields. Do not use outside knowledge. Do not invent plans, discounts, or expiration dates.",
+    "Scan pricing cards, banners, headers, and visible discount messaging on the pricing page.",
+    "Associate each plan and promotion with evidenceBlockId and supporting text from the capture only.",
+    "promotions: limited-time offers, coupons, intro pricing, trial extensions, bonus credits, annual discounts, billing-condition promos.",
+    "Do not treat generic marketing copy without a concrete offer as a promotion.",
     "",
     "--- PRICING MARKDOWN (if any) ---",
     opts.markdown?.slice(0, 12_000) ?? "",
@@ -92,7 +95,9 @@ export async function extractPricingViaOpenAi(opts: {
     if (opts.artifactDir) {
       fs.writeFileSync(path.join(opts.artifactDir, "openai-output.json"), text, "utf8");
     }
-    const parsed = PricingExtractionResponseSchema.parse(JSON.parse(text));
+    const rawJson = JSON.parse(text) as Record<string, unknown>;
+    if (!Array.isArray(rawJson.promotions)) rawJson.promotions = [];
+    const parsed = PricingExtractionResponseSchema.parse(rawJson);
     const usage = completion.usage;
     const meta: OpenAiExtractionMeta = {
       model,

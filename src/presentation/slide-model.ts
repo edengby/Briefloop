@@ -1,5 +1,6 @@
 import type { PricingPlanRow } from "@/src/core/pricing";
 import type { PricingChange } from "@/src/core/compare";
+import type { MarketActivitySlideItem } from "@/src/monitoring/market-event-types";
 
 export type CaptureStatus = "ok" | "failed" | "stale" | "unavailable";
 
@@ -27,6 +28,7 @@ export type SlideDefinition =
       noVerifiedChanges: boolean;
       partialWarning?: string;
       coverageGaps?: string[];
+      marketActivityThisWeek?: MarketActivitySlideItem[];
     }
   | {
       type: "competitor";

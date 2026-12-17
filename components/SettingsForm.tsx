@@ -19,6 +19,13 @@ type Settings = {
   scheduleHour: number;
   scheduleMinute: number;
   scheduleEnabled: number;
+  monitoringEnabled?: number;
+  monitoringHour1?: number;
+  monitoringMinute1?: number;
+  monitoringHour2?: number;
+  monitoringMinute2?: number;
+  lastMonitoringRunAt?: string | null;
+  nextMonitoringRunAt?: string;
   nextScheduledRunAt?: string;
 };
 
@@ -71,6 +78,11 @@ export function SettingsForm() {
         scheduleHour: settings.scheduleHour,
         scheduleMinute: settings.scheduleMinute,
         scheduleEnabled: Boolean(settings.scheduleEnabled),
+        monitoringEnabled: Boolean(settings.monitoringEnabled ?? 1),
+        monitoringHour1: settings.monitoringHour1 ?? 7,
+        monitoringMinute1: settings.monitoringMinute1 ?? 0,
+        monitoringHour2: settings.monitoringHour2 ?? 19,
+        monitoringMinute2: settings.monitoringMinute2 ?? 0,
       }),
     });
     setMessage(res.ok ? "Schedule saved." : "Could not save schedule.");
@@ -174,6 +186,65 @@ export function SettingsForm() {
             ))}
           </ul>
         )}
+      </section>
+
+      <section>
+        <h2 className="text-base font-semibold">Pricing monitoring</h2>
+        {settings ? (
+          <div className="mt-4 space-y-3 text-sm rounded-md border border-border bg-surface p-4">
+            <label className="flex items-center gap-2">
+              <input
+                type="checkbox"
+                checked={Boolean(settings.monitoringEnabled ?? 1)}
+                onChange={(e) =>
+                  setSettings({ ...settings, monitoringEnabled: e.target.checked ? 1 : 0 })
+                }
+              />
+              Twice-daily pricing monitoring
+            </label>
+            <p className="text-xs text-muted-foreground">Timezone: {settings.timezone}</p>
+            {settings.lastMonitoringRunAt ? (
+              <p className="text-xs text-muted-foreground">
+                Last run: {formatBriefingDate(settings.lastMonitoringRunAt)}
+              </p>
+            ) : (
+              <p className="text-xs text-muted-foreground">Last run: none yet</p>
+            )}
+            {settings.nextMonitoringRunAt ? (
+              <p className="text-xs text-muted-foreground">
+                Next run: {formatBriefingDate(settings.nextMonitoringRunAt)}
+              </p>
+            ) : null}
+            <div className="flex flex-wrap gap-4">
+              <label className="text-xs text-muted-foreground">
+                Morning hour
+                <input
+                  type="number"
+                  min={0}
+                  max={23}
+                  className="ml-2 w-16 rounded-md border border-border bg-background px-2 py-1"
+                  value={settings.monitoringHour1 ?? 7}
+                  onChange={(e) =>
+                    setSettings({ ...settings, monitoringHour1: Number(e.target.value) })
+                  }
+                />
+              </label>
+              <label className="text-xs text-muted-foreground">
+                Evening hour
+                <input
+                  type="number"
+                  min={0}
+                  max={23}
+                  className="ml-2 w-16 rounded-md border border-border bg-background px-2 py-1"
+                  value={settings.monitoringHour2 ?? 19}
+                  onChange={(e) =>
+                    setSettings({ ...settings, monitoringHour2: Number(e.target.value) })
+                  }
+                />
+              </label>
+            </div>
+          </div>
+        ) : null}
       </section>
 
       <section>
