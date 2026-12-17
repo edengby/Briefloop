@@ -5,6 +5,11 @@ import { classifyCapturedPageContent, isVerifiedCompetitorContent } from "@/src/
 import type { PricingExtractionResponse, PricingExtractionRow } from "@/src/pricing-extraction/schema";
 import { detectBillingToggleState, type BillingToggleState } from "@/src/pricing-extraction/billing-toggle-state";
 import { mapAiInterval } from "@/src/pricing-extraction/map-ai-interval";
+import {
+  attestModelEvidence,
+  modelPlanInEvidence,
+  quoteSubstringInCapture,
+} from "@/src/pricing-extraction/evidence-attestation";
 
 export type ValidatedExtraction = {
   verifiedPlans: PricingPlanRow[];
@@ -19,32 +24,6 @@ function mergeRowEvidence(blockText: string, rowText: string | null | undefined)
 
 function normalizeWs(text: string): string {
   return text.replace(/\s+/g, " ").trim();
-}
-
-/** Ensure the model quoted text that appears on the captured page (anti-hallucination, not re-extraction). */
-function modelQuoteInCapture(
-  quote: string,
-  evidenceBlob: string,
-  minLen = 8,
-): boolean {
-  const q = normalizeWs(quote);
-  if (q.length < minLen) return false;
-  const flat = normalizeWs(evidenceBlob);
-  const head = q.slice(0, Math.min(80, q.length));
-  return flat.includes(head);
-}
-
-function modelQuoteInEvidence(quote: string, evidence: string): boolean {
-  const q = normalizeWs(quote);
-  if (q.length < 8) return false;
-  const ev = normalizeWs(evidence);
-  return ev.includes(q.slice(0, Math.min(q.length, 120)));
-}
-
-function planMentionedInEvidence(planName: string, evidence: string): boolean {
-  const n = planName.toLowerCase().trim();
-  if (n.length < 2) return false;
-  return normalizeWs(evidence).toLowerCase().includes(n);
 }
 
 function displayAmountFromModel(
@@ -93,8 +72,8 @@ export function validateExtractionCandidates(opts: {
       const quote = row.evidenceText?.trim() ?? "";
       if (
         !quote ||
-        !planMentionedInEvidence(row.planName, evidence || quote) ||
-        !modelQuoteInCapture(quote, captureBlob, 8)
+        !modelPlanInEvidence(row.planName, evidence || quote) ||
+        !quoteSubstringInCapture(quote, captureBlob, 8)
       ) {
         rejected.push({ row, reason: "contact plan missing attested evidence" });
         continue;
@@ -138,17 +117,21 @@ export function validateExtractionCandidates(opts: {
     }
 
     const evidence = mergeRowEvidence(blockEvidence, quote);
-    if (!planMentionedInEvidence(row.planName, evidence || quote)) {
+    if (!modelPlanInEvidence(row.planName, evidence || quote)) {
       rejected.push({ row, reason: "plan name not in model evidence" });
       continue;
     }
 
-    if (blockEvidence && !modelQuoteInEvidence(quote, blockEvidence)) {
-      rejected.push({ row, reason: "model evidence quote not in cited evidence block" });
-      continue;
-    }
-    if (!modelQuoteInCapture(quote, captureBlob)) {
-      rejected.push({ row, reason: "model evidence quote not found in capture" });
+    const attested = attestModelEvidence({
+      quote,
+      captureBlob,
+      renderedText: opts.renderedText,
+      planName: row.planName,
+      price: row.price,
+      blockEvidence,
+    });
+    if (!attested.ok) {
+      rejected.push({ row, reason: attested.reason });
       continue;
     }
 
