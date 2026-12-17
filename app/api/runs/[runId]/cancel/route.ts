@@ -49,10 +49,17 @@ export async function POST(
     return NextResponse.json({ runId, status: "failed", cancelled: true });
   }
 
-  return NextResponse.json({
-    runId,
-    status: "running",
-    cancelled: true,
-    message: "Stop requested; worker will end the run shortly.",
-  });
+  db.prepare(
+    `UPDATE runs SET status = 'failed', completed_at = datetime('now'),
+     cancel_requested = 1,
+     error_summary = COALESCE(error_summary, 'Stopped by user.')
+     WHERE id = ? AND status = 'running'`,
+  ).run(runId);
+  if (job) {
+    db.prepare(
+      `UPDATE job_queue SET status = 'failed', lease_owner = NULL, lease_until = NULL, updated_at = datetime('now') WHERE id = ?`,
+    ).run(job.id);
+  }
+  releaseStaleJobLeases();
+  return NextResponse.json({ runId, status: "failed", cancelled: true });
 }
