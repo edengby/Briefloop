@@ -1,10 +1,12 @@
 import * as cheerio from "cheerio";
 import type { Element } from "domhandler";
-import fs from "node:fs";
-import sharp from "sharp";
-
 export type PricingRegionMeta = {
-  method: "playwright_locator" | "dom_fraction" | "site_fallback" | "unavailable";
+  method:
+    | "playwright_locator"
+    | "dom_fraction"
+    | "rendered_text_fraction"
+    | "site_fallback"
+    | "unavailable";
   selector?: string;
   /** 0–1 vertical span on full-page screenshot */
   yStart?: number;
@@ -54,9 +56,18 @@ export function collectPricingCardNodeIndices(html: string): number[] {
 
   const hits: number[] = [];
 
+  const isFaqOrCookieBlock = (el: CheerioEl) => {
+    const attrs = `${$(el).attr("id") ?? ""} ${$(el).attr("class") ?? ""} ${$(el).attr("aria-label") ?? ""}`.toLowerCase();
+    if (/faq|cookie|consent|accordion/i.test(attrs)) return true;
+    const sample = $(el).text().slice(0, 280).toLowerCase();
+    return /frequently asked questions|^faq\b|cookie preferences/i.test(sample);
+  };
+
   const consider = (el: CheerioEl) => {
+    if (isFaqOrCookieBlock(el)) return;
     const text = $(el).text().replace(/\s+/g, " ").trim();
-    if (text.length < 12 || text.length > 4_000) return;
+    if (text.length < 12 || text.length > 1_400) return;
+    if (/frequently asked questions/i.test(text)) return;
     const hasPrice = /(?:US\$|\$|€|£)\s*\d/.test(text);
     const hasPlan =
       PLAN_CARD_NAME_SIGNAL.test(text) ||
@@ -130,25 +141,13 @@ export async function cropPricingPresentationScreenshot(opts: {
   html: string;
   competitorId: string;
   paddingPx?: number;
+  finalUrl?: string;
+  overlayOutPath?: string;
 }): Promise<PricingRegionMeta> {
-  const band = estimatePricingVerticalBand(opts.html);
-  if (band.method === "unavailable" || band.yStart === undefined || band.yEnd === undefined) {
-    return band;
-  }
-  if (!fs.existsSync(opts.fullScreenshotPath)) {
-    return { method: "unavailable", limitation: "Full screenshot missing for crop." };
-  }
-  const meta = await sharp(opts.fullScreenshotPath).metadata();
-  const width = meta.width ?? 1280;
-  const height = meta.height ?? 720;
-  const pad = opts.paddingPx ?? 32;
-  const top = Math.max(0, Math.floor(band.yStart * height) - pad);
-  const bottom = Math.min(height, Math.ceil(band.yEnd * height) + pad);
-  const cropH = Math.max(280, bottom - top);
-  await sharp(opts.fullScreenshotPath)
-    .extract({ left: 0, top, width, height: Math.min(cropH, height - top) })
-    .toFile(opts.displayOutPath);
-  return { ...band, method: "dom_fraction" };
+  const { cropPricingPresentationFromCapture } = await import(
+    "@/src/collectors/pricing-crop-layout"
+  );
+  return cropPricingPresentationFromCapture(opts);
 }
 
 export function sanitizeHtmlForModelInput(html: string, maxChars = 48_000): string {

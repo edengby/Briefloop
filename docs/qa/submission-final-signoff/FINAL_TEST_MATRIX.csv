@@ -1,0 +1,10 @@
+test_id,area,command,status,notes
+P0-001,pricing-crop,npx vitest run tests/pricing-crop-semantic.test.ts,PASS,semantic + archived PNG
+P0-002,promotions,npx vitest run tests/promotion-archive-integration.test.ts,PASS,archived OpenAI JSON
+P1-003,injection,npx vitest run tests/extraction-prompt-injection.test.ts,PASS,price must exist in capture
+P1-001,e2e,playwright test,NOT_RUN,locator fix only
+P0-003,promo-week,controlled scenario docker,NOT_RUN,mandatory
+P0-004,scheduler,scheduler container RC,NOT_RUN,mandatory
+P1-004,fresh-install,clean clone compose,NOT_RUN,mandatory
+full-suite,vitest,npx vitest run,PASS,see test-logs/vitest-full.log
+build,next,npm run build,PASS,

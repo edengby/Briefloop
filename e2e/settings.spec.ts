@@ -46,12 +46,29 @@ test.describe("settings (AC08)", () => {
 
   test("schedule section shows next run when enabled", async ({ page }) => {
     await expect(page.getByRole("heading", { name: "Schedule" })).toBeVisible();
-    const enabled = page.getByRole("checkbox");
-    if (!(await enabled.isChecked())) {
-      await enabled.check();
+    const weekly = page.getByTestId("settings-weekly-enabled");
+    if (!(await weekly.isChecked())) {
+      await weekly.check();
       await page.getByRole("button", { name: /save schedule/i }).click();
       await page.waitForTimeout(500);
     }
-    await expect(page.getByText(/next run/i)).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByText(/next run/i).first()).toBeVisible({ timeout: 15_000 });
+  });
+
+  test("monitoring toggle is separate from weekly schedule", async ({ page }) => {
+    const weekly = page.getByTestId("settings-weekly-enabled");
+    const monitoring = page.getByTestId("settings-monitoring-enabled");
+    await expect(weekly).toBeVisible();
+    await expect(monitoring).toBeVisible();
+    await weekly.uncheck();
+    await monitoring.check();
+    await page.getByRole("button", { name: /save schedule/i }).click();
+    await expect(page.getByText("Schedule saved.")).toBeVisible({ timeout: 15_000 });
+    await page.reload();
+    await expect(page.getByTestId("settings-ready")).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByTestId("settings-weekly-enabled")).not.toBeChecked();
+    await expect(page.getByTestId("settings-monitoring-enabled")).toBeChecked();
+    await weekly.check();
+    await page.getByRole("button", { name: /save schedule/i }).click();
   });
 });

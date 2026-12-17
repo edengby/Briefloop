@@ -7,10 +7,17 @@ export type ValidatedPromotion = PromotionRow & { verified: boolean; rejectReaso
 
 function evidenceInHtml(html: string, snippet: string | null | undefined): boolean {
   if (!snippet?.trim()) return false;
-  const norm = snippet.replace(/\s+/g, " ").trim().slice(0, 120);
-  if (norm.length < 8) return false;
+  const norm = snippet.replace(/\s+/g, " ").trim();
   const flat = html.replace(/\s+/g, " ");
-  return flat.includes(norm.slice(0, 40));
+  const candidates = [
+    norm.slice(0, 120),
+    norm.split(/\.\s*(?:The FAQ|FAQ states)/i)[0]?.trim() ?? "",
+    norm.split(".")[0]?.trim() ?? "",
+  ].filter((c) => c.length >= 8);
+  for (const c of candidates) {
+    if (flat.includes(c.slice(0, Math.min(60, c.length)))) return true;
+  }
+  return false;
 }
 
 export function validatePromotionCandidates(opts: {

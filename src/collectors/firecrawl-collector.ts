@@ -116,9 +116,10 @@ export async function collectPageViaFirecrawl(
         displayOutPath: displayPath,
         html: htmlPayload,
         competitorId,
+        finalUrl,
       });
-      if (region.method === "unavailable") {
-        fs.copyFileSync(fullPath, displayPath);
+      if (region.method === "site_fallback" || region.method === "unavailable") {
+        /* displayPath already full-page fallback copy */
       }
       screenshotPath = displayPath;
     }

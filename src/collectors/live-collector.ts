@@ -7,6 +7,7 @@ import {
   classifyCapturedPageContent,
   type CaptureContentClass,
 } from "@/src/core/capture-content";
+import { pricingClipRectInDocument } from "@/src/collectors/pricing-clip-browser";
 import { cropPricingPresentationScreenshot } from "@/src/collectors/pricing-region";
 import { getArtifactRoot } from "@/src/storage/db";
 import { validateUrl } from "@/src/core/url-safety";
@@ -95,40 +96,7 @@ export async function collectPageViaPlaywright(
     if (kind === "pricing") {
       screenshotFullPath = path.join(runDir, `${kind}-full.png`);
       await page.screenshot({ path: screenshotFullPath, fullPage: true });
-      const clip = await page.evaluate(() => {
-        const els: Element[] = [];
-        for (const sel of [
-          '[class*="plan"]',
-          '[class*="pricing"]',
-          '[class*="tier"]',
-          '[data-testid*="plan"]',
-          '[data-testid*="pricing"]',
-          "#pricing",
-        ]) {
-          document.querySelectorAll(sel).forEach((el) => els.push(el));
-        }
-        const cards = els.filter((el) => {
-          const t = (el.textContent ?? "").replace(/\s+/g, " ");
-          return (
-            t.length >= 12 &&
-            t.length <= 4_000 &&
-            /\$\d/.test(t) &&
-            /free|pro|business|teams|enterprise|core|month|annual|seat/i.test(t)
-          );
-        });
-        if (cards.length === 0) return null;
-        const rects = cards.map((el) => el.getBoundingClientRect());
-        const top = Math.min(...rects.map((r) => r.top + window.scrollY));
-        const bottom = Math.max(...rects.map((r) => r.bottom + window.scrollY));
-        const pad = 48;
-        const width = Math.min(1280, document.documentElement.clientWidth || 1280);
-        const y = Math.max(0, top - pad);
-        const height = Math.min(
-          document.body.scrollHeight - y,
-          Math.max(420, bottom - top + pad * 2),
-        );
-        return { x: 0, y, width, height };
-      });
+      const clip = await page.evaluate(pricingClipRectInDocument);
       if (clip) {
         await page.screenshot({ path: screenshotPath, clip });
       } else {
@@ -137,6 +105,7 @@ export async function collectPageViaPlaywright(
           displayOutPath: screenshotPath,
           html: htmlPayload,
           competitorId,
+          finalUrl,
         });
       }
     } else {

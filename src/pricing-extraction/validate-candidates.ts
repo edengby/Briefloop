@@ -72,6 +72,11 @@ export function validateExtractionCandidates(opts: {
       rejected.push({ row, reason: "price not found in evidence block" });
       continue;
     }
+    const captureBlob = `${opts.renderedText} ${opts.html}`.replace(/\s+/g, " ");
+    if (!priceInEvidence(row.price, captureBlob)) {
+      rejected.push({ row, reason: "price not found in captured html" });
+      continue;
+    }
   if (row.billingBasis === "per_seat" && !/per\s+seat|\/\s*seat|paid seat/i.test(evidence)) {
       rejected.push({ row, reason: "per-seat basis not supported by evidence" });
       continue;

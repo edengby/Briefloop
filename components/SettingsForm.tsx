@@ -195,6 +195,7 @@ export function SettingsForm() {
             <label className="flex items-center gap-2">
               <input
                 type="checkbox"
+                data-testid="settings-monitoring-enabled"
                 checked={Boolean(settings.monitoringEnabled ?? 1)}
                 onChange={(e) =>
                   setSettings({ ...settings, monitoringEnabled: e.target.checked ? 1 : 0 })
@@ -254,6 +255,7 @@ export function SettingsForm() {
             <label className="flex items-center gap-2">
               <input
                 type="checkbox"
+                data-testid="settings-weekly-enabled"
                 checked={Boolean(settings.scheduleEnabled)}
                 onChange={(e) =>
                   setSettings({ ...settings, scheduleEnabled: e.target.checked ? 1 : 0 })
