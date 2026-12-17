@@ -1,7 +1,8 @@
 import fs from "node:fs";
-import { chromium, type Page } from "playwright";
+import type { Page } from "playwright";
 import sharp from "sharp";
 import { pricingClipRectInDocument, type PricingClipRect } from "@/src/collectors/pricing-clip-browser";
+import { launchCollectBrowser } from "@/src/collectors/playwright-launch";
 import type { PricingRegionMeta } from "@/src/collectors/pricing-region";
 
 export function stripBriefloopHtmlEnvelope(html: string): string {
@@ -112,7 +113,7 @@ export async function resolvePricingClipWithPlaywright(opts: {
   html: string;
   finalUrl?: string;
 }): Promise<{ clip: PricingClipRect; pageHeight: number } | null> {
-  const browser = await chromium.launch({ headless: true });
+  const browser = await launchCollectBrowser();
   try {
     const page = await browser.newPage();
     await loadCaptureInPage(page, opts.html, opts.finalUrl);

@@ -1,12 +1,13 @@
-import { chromium } from "playwright";
+import {
+  collectBrowserContextOptions,
+  launchCollectBrowser,
+} from "@/src/collectors/playwright-launch";
 
 async function main() {
-  const browser = await chromium.launch({
-    headless: true,
-    args: ["--no-sandbox", "--disable-setuid-sandbox"],
-  });
+  const browser = await launchCollectBrowser();
   try {
-    const page = await browser.newPage();
+    const context = await browser.newContext(collectBrowserContextOptions());
+    const page = await context.newPage();
     const res = await page.goto("https://example.com/", {
       waitUntil: "domcontentloaded",
       timeout: 60_000,

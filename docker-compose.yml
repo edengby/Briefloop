@@ -1,3 +1,6 @@
+# web, worker, and scheduler share briefloop-app image — one `docker compose build` updates all three.
+name: briefloop
+
 services:
   firecrawl:
     build:
@@ -22,7 +25,22 @@ services:
     restart: unless-stopped
 
   web:
-    build: .
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: briefloop-app:${BRIEFLOOP_IMAGE_TAG:-dev}
+    develop:
+      watch:
+        - action: rebuild
+          path: .
+          ignore:
+            - node_modules/
+            - .next/
+            - data/
+            - docs/qa/
+            - test-results/
+            - playwright-report/
+            - "*.zip"
     ports:
       - "127.0.0.1:${BRIEFLOOP_HOST_PORT:-3010}:3000"
     environment:
@@ -51,9 +69,15 @@ services:
     restart: unless-stopped
 
   worker:
-    build: .
+    image: briefloop-app:${BRIEFLOOP_IMAGE_TAG:-dev}
+    build:
+      context: .
+      dockerfile: Dockerfile
     environment:
       BRIEFLOOP_COLLECTION_PROVIDER: ${BRIEFLOOP_COLLECTION_PROVIDER:-firecrawl}
+      BRIEFLOOP_PLAYWRIGHT_HEADED: ${BRIEFLOOP_PLAYWRIGHT_HEADED:-}
+      BRIEFLOOP_PLAYWRIGHT_USER_AGENT: ${BRIEFLOOP_PLAYWRIGHT_USER_AGENT:-}
+      BRIEFLOOP_PLAYWRIGHT_CHANNEL: ${BRIEFLOOP_PLAYWRIGHT_CHANNEL:-}
       FIRECRAWL_API_URL: http://firecrawl:3002
       FIRECRAWL_LOCAL_TOKEN: ${FIRECRAWL_LOCAL_TOKEN:-briefloop-internal-firecrawl-token}
       PRICING_EXTRACTION_PROVIDER: ${PRICING_EXTRACTION_PROVIDER:-openai}
@@ -77,7 +101,10 @@ services:
     restart: unless-stopped
 
   scheduler:
-    build: .
+    image: briefloop-app:${BRIEFLOOP_IMAGE_TAG:-dev}
+    build:
+      context: .
+      dockerfile: Dockerfile
     environment:
       DATABASE_PATH: /data/monday-brief.db
       ARTIFACT_ROOT: /data/artifacts

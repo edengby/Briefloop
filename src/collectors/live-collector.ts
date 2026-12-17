@@ -1,8 +1,11 @@
 import fs from "node:fs";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
-import { chromium } from "playwright";
 import { applyBrowserNetworkPolicy, safeGoto } from "@/src/collectors/browser-policy";
+import {
+  collectBrowserContextOptions,
+  launchCollectBrowser,
+} from "@/src/collectors/playwright-launch";
 import {
   classifyCapturedPageContent,
   type CaptureContentClass,
@@ -49,16 +52,10 @@ export async function collectPageViaPlaywright(
   const host = await hostFromUrl(url);
   const allowedHosts = [host];
 
-  const browser = await chromium.launch({
-    headless: true,
-    args: ["--no-sandbox", "--disable-setuid-sandbox"],
-  });
+  const browser = await launchCollectBrowser();
 
   try {
-    const context = await browser.newContext({
-      viewport: { width: 1280, height: 720 },
-      locale: "en-US",
-    });
+    const context = await browser.newContext(collectBrowserContextOptions());
     await applyBrowserNetworkPolicy(context, { allowedHosts });
     const page = await context.newPage();
     const { finalUrl } = await safeGoto(page, url, { allowedHosts });
